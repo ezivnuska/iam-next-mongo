@@ -2,17 +2,19 @@
 
 import { useRef, useState, useCallback } from 'react';
 import clsx from 'clsx';
+import LoadingSpinner from './loading-spinner';
 
 interface PageContentProps {
     children: React.ReactNode;
     header?: React.ReactNode;
     fullscreen?: boolean;
     scrollable?: boolean;
+    loading?: boolean;
 }
 
 const ANIMATION_DURATION = 400;
 
-export default function PageContent({ children, header, fullscreen = false, scrollable = true }: PageContentProps) {
+export default function PageContent({ children, header, fullscreen = false, scrollable = true, loading = false }: PageContentProps) {
     const lastScrollRef = useRef(0);
     const lockedRef = useRef(false);
     const [headerVisible, setHeaderVisible] = useState(true);
@@ -49,7 +51,7 @@ export default function PageContent({ children, header, fullscreen = false, scro
                 </div>
             )}
             <div className={clsx('flex-1 min-h-0 flex flex-col', scrollable ? 'overflow-y-auto' : 'overflow-hidden')} onScroll={handleScroll}>
-                {children}
+                {loading ? <LoadingSpinner fullscreen={false} /> : children}
             </div>
         </div>
     );
