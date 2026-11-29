@@ -14,12 +14,9 @@ interface SignupFormProps {
   onCancel?: () => void;
   callbackUrl?: string;
   dark?: boolean;
-  isLandscape?: boolean;
-  isExpanded?: boolean;
-  onExpand?: () => void;
 }
 
-export default function SignupForm({ onToggleMode, onCancel, callbackUrl: propCallbackUrl, dark = false, isLandscape = false, isExpanded = false, onExpand }: SignupFormProps = {}) {
+export default function SignupForm({ onToggleMode, onCancel, callbackUrl: propCallbackUrl, dark = false }: SignupFormProps = {}) {
   const searchParams = useSearchParams();
   const callbackUrl = propCallbackUrl || searchParams.get('callbackUrl') || '/';
   const inviteToken = searchParams.get('invite') || '';
@@ -92,8 +89,8 @@ export default function SignupForm({ onToggleMode, onCancel, callbackUrl: propCa
     ? 'pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-white/40 peer-focus:text-white'
     : 'pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900';
 
-  const fields = (
-    <>
+  return (
+    <form action={formAction} className={`flex flex-col flex-1 ${dark ? '' : 'rounded-lg bg-gray-50 px-4 py-2'}`}>
       <label className={labelClass} htmlFor='username'>Username</label>
       <div className='relative'>
         <input
@@ -157,81 +154,55 @@ export default function SignupForm({ onToggleMode, onCancel, callbackUrl: propCa
         <KeyIcon className={iconClass} />
       </div>
 
-      {passwordError && (
-        <div className='flex h-8 items-end space-x-1 mt-1'>
-          <ExclamationCircleIcon className='h-5 w-5 text-red-500' />
-          <p className='text-sm text-red-500'>{passwordError}</p>
-        </div>
-      )}
-
       <input type='hidden' name='redirectTo' value={callbackUrl} />
       {inviteToken && <input type='hidden' name='inviteToken' value={inviteToken} />}
       {inviteEmail && <input type='hidden' name='email' value={inviteEmail} />}
-    </>
-  );
 
-  const actions = (
-    <>
-      <Button
-        type={isExpanded ? 'submit' : 'button'}
-        onClick={!isExpanded ? onExpand : undefined}
-        className={dark ? 'w-full bg-white text-gray-900 hover:bg-gray-100 active:bg-gray-200' : 'w-full'}
-        aria-disabled={isPending || !!passwordError}
-      >
-        Sign up
-      </Button>
-
-      {isExpanded && onCancel && (
-        <button
-          type='button'
-          onClick={onCancel}
-          className='mt-3 w-full text-sm text-white/40 hover:text-white/70 transition-colors cursor-pointer'
+      <div className='flex flex-col gap-2 mt-4 px-4'>
+        <Button
+          type='submit'
+          className={dark ? 'w-full bg-white text-gray-900 hover:bg-gray-100 active:bg-gray-200' : 'w-full'}
+          aria-disabled={isPending || !!passwordError}
         >
-          Cancel
-        </button>
-      )}
+          Sign up
+        </Button>
 
-      {isExpanded && errorMessage && (
-        <div className='flex h-8 items-end space-x-1 mt-2'>
-          <ExclamationCircleIcon className='h-5 w-5 text-red-500' />
-          <p className='text-sm text-red-500'>{errorMessage}</p>
-        </div>
-      )}
-
-      {onToggleMode && (
-        <div className={`mt-4 text-center text-sm ${dark ? 'text-white/60' : 'text-gray-600'}`}>
-          Already have an account?{' '}
+        {onCancel && (
           <button
             type='button'
-            onClick={onToggleMode}
-            className={dark ? 'text-blue-300 hover:text-blue-200 font-medium underline' : 'text-blue-600 hover:text-blue-500 font-medium underline'}
+            onClick={onCancel}
+            className='w-full text-sm text-white/40 hover:text-white/70 transition-colors cursor-pointer'
           >
-            Sign in
+            Cancel
           </button>
-        </div>
-      )}
-    </>
-  );
+        )}
 
-  return (
-    <form action={formAction} className='flex flex-col flex-1'>
-      <div className={`flex flex-1 ${isLandscape ? 'flex-row items-center' : 'flex-col'} ${dark ? '' : 'rounded-lg bg-gray-50 px-4 py-2'}`}>
-        <div
-          className={isExpanded ? 'px-4' : undefined}
-          style={{
-            flex: isExpanded ? 1 : 0,
-            width: isExpanded ? undefined : 0,
-            minWidth: 0,
-            minHeight: 0,
-            overflow: 'hidden',
-            transition: 'flex 400ms ease-in-out 500ms',
-          }}
-        >
-          {fields}
-        </div>
-        <div className={isLandscape ? 'flex flex-col' : 'px-4'} style={isLandscape ? { marginLeft: 'auto' } : undefined}>
-          {actions}
-        </div>
+        {passwordError && (
+          <div className='flex items-start gap-1 mt-1'>
+            <ExclamationCircleIcon className='h-4 w-4 text-red-400 mt-0.5 shrink-0' />
+            <p className='text-xs text-red-400'>{passwordError}</p>
+          </div>
+        )}
+
+        {errorMessage && (
+          <div className='flex items-start gap-1 mt-1'>
+            <ExclamationCircleIcon className='h-4 w-4 text-red-400 mt-0.5 shrink-0' />
+            <p className='text-xs text-red-400'>{errorMessage}</p>
+          </div>
+        )}
+
+        {onToggleMode && (
+          <div className={`mt-4 text-center text-sm ${dark ? 'text-white/60' : 'text-gray-600'}`}>
+            Already have an account?{' '}
+            <button
+              type='button'
+              onClick={onToggleMode}
+              className={dark ? 'text-blue-300 hover:text-blue-200 font-medium underline' : 'text-blue-600 hover:text-blue-500 font-medium underline'}
+            >
+              Sign in
+            </button>
+          </div>
+        )}
       </div>
     </form>
   );

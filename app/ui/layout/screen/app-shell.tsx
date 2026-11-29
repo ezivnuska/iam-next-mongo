@@ -6,6 +6,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Screen, FooterProvider, useFooter, useAppHeight } from '@iam/ui';
 import UserButton from '@/app/ui/header/user-button';
+import GuestSignInButton from '@/app/ui/header/guest-sign-in-button';
 import AuthRedirectHandler from '@/app/ui/auth/auth-redirect-handler';
 import { useUser } from '@/app/lib/providers/user-provider';
 import { getBestVariant } from '@iam/shared-types';
@@ -91,9 +92,9 @@ function AppShellInner({ children }: AppShellProps) {
         <Screen
             headerReady={headerReady}
             footer={footer}
-            chromeVisible={loggedIn}
+            chromeVisible={true}
             userControls={loggedIn ? (
-                <div className='flex flex-row landscape:flex-col items-center gap-2'>
+                <div className='flex flex-row landscape:flex-col-reverse items-center gap-2'>
                     <a
                         href='/messages'
                         className='relative flex items-center justify-center text-gray-300 hover:text-white transition-colors'
@@ -108,8 +109,10 @@ function AppShellInner({ children }: AppShellProps) {
                     </a>
                     <UserButton />
                 </div>
-            ) : undefined}
-            nav={loggedIn ? (
+            ) : (
+                <GuestSignInButton />
+            )}
+            nav={(
                 <div className='flex flex-row landscape:flex-col gap-4'>
                     <a
                         href={process.env.NEXT_PUBLIC_GAMES_URL ?? 'https://games.iameric.me'}
@@ -119,13 +122,13 @@ function AppShellInner({ children }: AppShellProps) {
                         <PuzzleIcon className='w-7 h-7' />
                     </a>
                 </div>
-            ) : undefined}
+            )}
             extras={
                 <Suspense fallback={null}>
                     <AuthRedirectHandler />
                 </Suspense>
             }
-            brandHref='/whois'
+            brandHref='/whoami'
         >
             {children}
         </Screen>

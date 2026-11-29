@@ -14,7 +14,7 @@ export default function AuthModal({ isOpen, onClose, callbackUrl = '/' }: AuthMo
   return (
     <Modal isOpen={isOpen} onClose={onClose}>
       <div className="max-w-md">
-        <SigninForm callbackUrl={callbackUrl} />
+        <SigninForm callbackUrl={callbackUrl} onCancel={onClose} />
       </div>
     </Modal>
   );

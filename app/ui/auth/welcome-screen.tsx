@@ -43,47 +43,10 @@ export default function WelcomeScreen() {
     const iconClass = 'pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-white/40 peer-focus:text-white';
     const labelClass = 'mb-2 mt-3 block text-s font-medium text-white';
 
-    const footer = (
-        <div className='flex flex-col gap-3 p-2'>
-            <Button
-                form='signin-form'
-                type='submit'
-                aria-disabled={isPending}
-                className='w-full bg-white text-gray-900 hover:bg-gray-100 active:bg-gray-200'
-            >
-                Sign in
-            </Button>
-            {displayError && (
-                <div className='space-y-1'>
-                    <div className='flex items-start gap-1'>
-                        <ExclamationCircleIcon className='h-4 w-4 text-red-400 mt-0.5 shrink-0' />
-                        <p className='text-xs text-red-400'>{displayError}</p>
-                    </div>
-                    {isVerifyError && (
-                        <div className='text-xs text-white/60'>
-                            {resendStatus === 'sent' ? (
-                                <span>Verification email sent.</span>
-                            ) : (
-                                <button
-                                    type='button'
-                                    onClick={handleResend}
-                                    disabled={resendStatus === 'sending'}
-                                    className='text-blue-300 underline disabled:opacity-50'
-                                >
-                                    {resendStatus === 'sending' ? 'Sending...' : 'Resend verification email'}
-                                </button>
-                            )}
-                        </div>
-                    )}
-                </div>
-            )}
-        </div>
-    );
-
     return (
-        <Screen footer={footer}>
+        <Screen>
             <div className='flex flex-col flex-1 bg-black px-4 py-6'>
-                <form id='signin-form' action={formAction} className='flex flex-col gap-1'>
+                <form action={formAction} className='flex flex-col gap-1'>
                     <label className={labelClass} htmlFor='email'>Email</label>
                     <div className='relative'>
                         <input
@@ -113,6 +76,40 @@ export default function WelcomeScreen() {
                     </div>
 
                     <input type='hidden' name='redirectTo' value={callbackUrl} />
+
+                    <div className='flex flex-col gap-3 mt-4'>
+                        <Button
+                            type='submit'
+                            aria-disabled={isPending}
+                            className='w-full bg-white text-gray-900 hover:bg-gray-100 active:bg-gray-200'
+                        >
+                            Sign in
+                        </Button>
+                        {displayError && (
+                            <div className='space-y-1'>
+                                <div className='flex items-start gap-1'>
+                                    <ExclamationCircleIcon className='h-4 w-4 text-red-400 mt-0.5 shrink-0' />
+                                    <p className='text-xs text-red-400'>{displayError}</p>
+                                </div>
+                                {isVerifyError && (
+                                    <div className='text-xs text-white/60'>
+                                        {resendStatus === 'sent' ? (
+                                            <span>Verification email sent.</span>
+                                        ) : (
+                                            <button
+                                                type='button'
+                                                onClick={handleResend}
+                                                disabled={resendStatus === 'sending'}
+                                                className='text-blue-300 underline disabled:opacity-50'
+                                            >
+                                                {resendStatus === 'sending' ? 'Sending...' : 'Resend verification email'}
+                                            </button>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                    </div>
                 </form>
             </div>
         </Screen>

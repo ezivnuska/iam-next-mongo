@@ -5,13 +5,13 @@ import { redirect } from 'next/navigation';
 import { getUserContent } from '@/app/lib/actions/user-content';
 import { fetchUserByUsername } from '@/app/lib/actions/users';
 import ProfilePage from '@/app/ui/user/profile-page';
-import WelcomeScreen from '@/app/ui/auth/welcome-screen';
+import AutoOpenAuthModal from '@/app/ui/auth/auto-open-auth-modal';
 
 export default async function Page() {
     const session = await auth();
 
     if (!session?.user?.username) {
-        return <WelcomeScreen />;
+        return <AutoOpenAuthModal />;
     }
 
     const { username } = session.user;
@@ -20,7 +20,7 @@ export default async function Page() {
         fetchUserByUsername(username),
     ]);
 
-    if (!profileUser) redirect('/whois');
+    if (!profileUser) redirect('/whoami');
 
     return (
         <ProfilePage

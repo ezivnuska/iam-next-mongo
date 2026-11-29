@@ -94,13 +94,10 @@ export default function Screen({
                 >
                     <div className={clsx('flex flex-col h-full w-full max-w-[150px] ml-auto px-2', { 'justify-between': loggedIn || !!headerEnd, 'items-center': centerAside })}>
                         {loggedIn ? (
-                            <>
-                                <div className='flex flex-col items-center gap-4'>
-                                    <Brand href={brandHref} compact short={isSmallScreen} />
-                                    {nav && <div className='flex flex-col w-full'>{nav}</div>}
-                                </div>
-                                <div>{userControls}</div>
-                            </>
+                            <div className='flex flex-col items-center gap-4'>
+                                <Brand href={brandHref} compact short={isSmallScreen} />
+                                {nav && <div className='flex flex-col w-full'>{nav}</div>}
+                            </div>
                         ) : (
                             <>
                                 <div>
@@ -172,7 +169,14 @@ export default function Screen({
                 >
                     {isLandscape ? (
                         <div className='flex flex-col h-full w-full max-w-[150px] mr-auto px-2'>
-                            {footer}
+                            {userControls && (
+                                <div className='flex items-center justify-center py-2 border-b border-gray-700'>
+                                    {userControls}
+                                </div>
+                            )}
+                            <div className='flex flex-col flex-1 items-center justify-center'>
+                                {footer}
+                            </div>
                         </div>
                     ) : footer}
                 </div>

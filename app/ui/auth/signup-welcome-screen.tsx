@@ -56,15 +56,8 @@ export default function SignupWelcomeScreen({ inviteError }: SignupWelcomeScreen
     const labelClass = 'mb-2 mt-3 block text-s font-medium text-white';
 
     if (state && 'success' in state) {
-        const footer = (
-            <div className='flex flex-col gap-3 p-2'>
-                <Link href='/signin' className='text-sm text-white/50 hover:text-white/80 transition-colors text-center'>
-                    Back to sign in
-                </Link>
-            </div>
-        );
         return (
-            <Screen footer={footer}>
+            <Screen>
                 <div className='flex flex-col flex-1 bg-black px-4 py-6'>
                     <h1 className={`${ubuntu.className} mb-3 text-2xl text-white`}>Check your email</h1>
                     <p className='text-sm text-white/70'>
@@ -73,40 +66,18 @@ export default function SignupWelcomeScreen({ inviteError }: SignupWelcomeScreen
                     <p className='mt-3 text-xs text-white/40'>
                         The link expires in 24 hours. Check your spam folder if you don&apos;t see it.
                     </p>
+                    <Link href='/signin' className='mt-4 text-sm text-white/50 hover:text-white/80 transition-colors'>
+                        Back to sign in
+                    </Link>
                 </div>
             </Screen>
         );
     }
 
-    const footer = (
-        <div className='flex flex-col gap-3 p-2'>
-            <Button
-                form='signup-form'
-                type='submit'
-                aria-disabled={isPending || !!passwordError}
-                className='w-full bg-white text-gray-900 hover:bg-gray-100 active:bg-gray-200'
-            >
-                Sign up
-            </Button>
-            {passwordError && (
-                <div className='flex items-start gap-1'>
-                    <ExclamationCircleIcon className='h-4 w-4 text-red-400 mt-0.5 shrink-0' />
-                    <p className='text-xs text-red-400'>{passwordError}</p>
-                </div>
-            )}
-            {errorMessage && (
-                <div className='flex items-start gap-1'>
-                    <ExclamationCircleIcon className='h-4 w-4 text-red-400 mt-0.5 shrink-0' />
-                    <p className='text-xs text-red-400'>{errorMessage}</p>
-                </div>
-            )}
-        </div>
-    );
-
     return (
-        <Screen footer={footer}>
+        <Screen>
             <div className='flex flex-col flex-1 bg-black px-4 py-6'>
-                <form id='signup-form' action={formAction} className='flex flex-col gap-1'>
+                <form action={formAction} className='flex flex-col gap-1'>
                     <label className={labelClass} htmlFor='username'>Username</label>
                     <div className='relative'>
                         <input
@@ -173,6 +144,28 @@ export default function SignupWelcomeScreen({ inviteError }: SignupWelcomeScreen
                     <input type='hidden' name='redirectTo' value={callbackUrl} />
                     {inviteToken && <input type='hidden' name='inviteToken' value={inviteToken} />}
                     {inviteEmail && <input type='hidden' name='email' value={inviteEmail} />}
+
+                    <div className='flex flex-col gap-3 mt-4'>
+                        <Button
+                            type='submit'
+                            aria-disabled={isPending || !!passwordError}
+                            className='w-full bg-white text-gray-900 hover:bg-gray-100 active:bg-gray-200'
+                        >
+                            Sign up
+                        </Button>
+                        {passwordError && (
+                            <div className='flex items-start gap-1'>
+                                <ExclamationCircleIcon className='h-4 w-4 text-red-400 mt-0.5 shrink-0' />
+                                <p className='text-xs text-red-400'>{passwordError}</p>
+                            </div>
+                        )}
+                        {errorMessage && (
+                            <div className='flex items-start gap-1'>
+                                <ExclamationCircleIcon className='h-4 w-4 text-red-400 mt-0.5 shrink-0' />
+                                <p className='text-xs text-red-400'>{errorMessage}</p>
+                            </div>
+                        )}
+                    </div>
                 </form>
             </div>
         </Screen>

@@ -7,10 +7,10 @@ export const metadata: Metadata = {
     description: 'Career history and open source projects',
 };
 
-export default function WhoisPage() {
+export default function WhoamiPage() {
     return (
         <PageContent header={<PageHeader subtitle='Project History' />}>
-            <PageContentList className='pb-8'>
+            <PageContentList className='px-4 pb-8'>
                 <TimelineFeed />
             </PageContentList>
         </PageContent>
