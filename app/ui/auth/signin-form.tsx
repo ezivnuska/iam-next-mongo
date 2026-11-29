@@ -2,7 +2,6 @@
 
 'use client';
 
-import { ubuntu } from '@iam/ui';
 import { AtSymbolIcon, KeyIcon, ExclamationCircleIcon } from '@heroicons/react/24/outline';
 import { Button } from '@iam/ui';
 import { useActionState, useState, useRef } from 'react';
@@ -12,9 +11,13 @@ import { useSearchParams } from 'next/navigation';
 interface SigninFormProps {
   callbackUrl?: string;
   dark?: boolean;
+  isLandscape?: boolean;
+  isExpanded?: boolean;
+  onExpand?: () => void;
+  onCancel?: () => void;
 }
 
-export default function SigninForm({ callbackUrl: propCallbackUrl, dark = false }: SigninFormProps = {}) {
+export default function SigninForm({ callbackUrl: propCallbackUrl, dark = false, isLandscape = false, isExpanded = false, onExpand, onCancel }: SigninFormProps = {}) {
   const searchParams = useSearchParams();
   const callbackUrl = propCallbackUrl || searchParams.get('callbackUrl') || '/';
   const emailRef = useRef<HTMLInputElement>(null);
@@ -62,81 +65,111 @@ export default function SigninForm({ callbackUrl: propCallbackUrl, dark = false 
     ? 'pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-white/40 peer-focus:text-white'
     : 'pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900';
 
-  return (
-    <form action={formAction} className='space-y-3'>
-      <div className={dark ? 'flex-1' : 'flex-1 rounded-lg bg-gray-50 px-4 py-2'}>
-        <h1 className={`${ubuntu.className} mb-1 text-2xl ${dark ? 'text-white' : 'text-gray-900'}`}>
-          Please log in to continue.
-        </h1>
+  const fields = (
+    <>
+      <label className={labelClass} htmlFor='email'>
+        Email
+      </label>
+      <div className='relative'>
+        <input
+          ref={emailRef}
+          id='email'
+          name='email'
+          type='email'
+          placeholder='Enter your email address'
+          required
+          className={inputClass}
+        />
+        <AtSymbolIcon className={iconClass} />
+      </div>
 
-        <div className='w-full'>
-          <label className={labelClass} htmlFor='email'>
-            Email
-          </label>
-          <div className='relative'>
-            <input
-              ref={emailRef}
-              id='email'
-              name='email'
-              type='email'
-              placeholder='Enter your email address'
-              required
-              className={inputClass}
-            />
-            <AtSymbolIcon className={iconClass} />
-          </div>
+      <label className={labelClass} htmlFor='password'>
+        Password
+      </label>
+      <div className='relative'>
+        <input
+          id='password'
+          name='password'
+          type='password'
+          placeholder='Enter password'
+          required
+          minLength={6}
+          className={inputClass}
+        />
+        <KeyIcon className={iconClass} />
+      </div>
 
-          <label className={labelClass} htmlFor='password'>
-            Password
-          </label>
-          <div className='relative'>
-            <input
-              id='password'
-              name='password'
-              type='password'
-              placeholder='Enter password'
-              required
-              minLength={6}
-              className={inputClass}
-            />
-            <KeyIcon className={iconClass} />
-          </div>
-        </div>
+      <input type='hidden' name='redirectTo' value={callbackUrl} />
+    </>
+  );
 
-        <input type='hidden' name='redirectTo' value={callbackUrl} />
+  const actions = (
+    <>
+      <Button
+        type={isExpanded ? 'submit' : 'button'}
+        onClick={!isExpanded ? onExpand : undefined}
+        className={dark ? 'w-full bg-white text-gray-900 hover:bg-gray-100 active:bg-gray-200' : 'w-full'}
+        aria-disabled={isPending}
+      >
+        Sign in
+      </Button>
 
-        <Button
-          className={dark ? 'mt-4 w-full bg-white text-gray-900 hover:bg-gray-100 active:bg-gray-200' : 'mt-4 w-full'}
-          aria-disabled={isPending}
+      {isExpanded && onCancel && (
+        <button
+          type='button'
+          onClick={onCancel}
+          className='mt-3 w-full text-sm text-white/40 hover:text-white/70 transition-colors cursor-pointer'
         >
-          Sign in
-        </Button>
+          Cancel
+        </button>
+      )}
 
-        {displayError && (
-          <div className='mt-2 space-y-1'>
-            <div className='flex h-8 items-end space-x-1'>
-              <ExclamationCircleIcon className='h-5 w-5 text-red-500' />
-              <p className='text-sm text-red-500'>{displayError}</p>
-            </div>
-            {isVerifyError && (
-              <div className={`text-xs ${dark ? 'text-white/60' : 'text-gray-500'}`}>
-                {resendStatus === 'sent' ? (
-                  <span>Verification email sent. Check your inbox.</span>
-                ) : (
-                  <button
-                    type='button'
-                    onClick={handleResend}
-                    disabled={resendStatus === 'sending'}
-                    className={dark ? 'text-blue-300 underline disabled:opacity-50' : 'text-blue-600 underline disabled:opacity-50'}
-                  >
-                    {resendStatus === 'sending' ? 'Sending...' : 'Resend verification email'}
-                  </button>
-                )}
-              </div>
-            )}
+      {isExpanded && displayError && (
+        <div className='mt-2 space-y-1'>
+          <div className='flex h-8 items-end space-x-1'>
+            <ExclamationCircleIcon className='h-5 w-5 text-red-500' />
+            <p className='text-sm text-red-500'>{displayError}</p>
           </div>
-        )}
+          {isVerifyError && (
+            <div className={`text-xs ${dark ? 'text-white/60' : 'text-gray-500'}`}>
+              {resendStatus === 'sent' ? (
+                <span>Verification email sent. Check your inbox.</span>
+              ) : (
+                <button
+                  type='button'
+                  onClick={handleResend}
+                  disabled={resendStatus === 'sending'}
+                  className={dark ? 'text-blue-300 underline disabled:opacity-50' : 'text-blue-600 underline disabled:opacity-50'}
+                >
+                  {resendStatus === 'sending' ? 'Sending...' : 'Resend verification email'}
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </>
+  );
 
+  return (
+    <form action={formAction} className='flex flex-col flex-1'>
+      <div className={`flex flex-1 ${isLandscape ? 'flex-row items-center' : 'flex-col'} ${dark ? '' : 'rounded-lg bg-gray-50 px-4 py-2'}`}>
+        <div
+          className={isExpanded ? 'px-4' : undefined}
+          style={{
+            flex: isExpanded ? 1 : 0,
+            width: isExpanded ? undefined : 0,
+            minWidth: 0,
+            minHeight: 0,
+            overflow: 'hidden',
+            transition: 'flex 400ms ease-in-out 500ms',
+          }}
+        >
+          {fields}
+        </div>
+        <div className={isLandscape ? 'flex flex-col' : 'px-4'} style={isLandscape && isExpanded ? { marginLeft: 'auto' } : undefined}>
+          {actions}
+        </div>
       </div>
     </form>
   );

@@ -1,102 +1,180 @@
 'use client';
 
-import { useState } from 'react';
+import { useActionState, useState, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Brand, useHorizontalLayout } from '@iam/ui';
-import SignupForm from '@/app/ui/auth/signup-form';
-
-type Phase = 'idle' | 'fading' | 'open';
+import { Screen, Button, ubuntu } from '@iam/ui';
+import { AtSymbolIcon, KeyIcon, ExclamationCircleIcon, UserIcon } from '@heroicons/react/24/outline';
+import { register, type RegisterResult } from '@/app/lib/actions/register';
 
 interface SignupWelcomeScreenProps {
     inviteError?: string;
 }
 
 export default function SignupWelcomeScreen({ inviteError }: SignupWelcomeScreenProps) {
-    const [phase, setPhase] = useState<Phase>('idle');
-    const [buttonMounted, setButtonMounted] = useState(true);
-    const isLandscape = useHorizontalLayout() === true;
+    const searchParams = useSearchParams();
+    const callbackUrl = searchParams.get('callbackUrl') || '/';
+    const inviteToken = searchParams.get('invite') || '';
+    const inviteEmail = searchParams.get('email') || '';
 
-    function handleSignUp() {
-        setPhase('fading');
-        setTimeout(() => {
-            setPhase('open');
-            setButtonMounted(false);
-        }, 150);
-    }
+    const [password, setPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
+    const [passwordError, setPasswordError] = useState<string | undefined>();
 
-    function handleCancel() {
-        setButtonMounted(true);
-        setPhase('idle');
-    }
+    const [state, formAction, isPending] = useActionState<RegisterResult, FormData>(
+        async (_prev, formData) => {
+            if (password !== confirmPassword) return { error: 'Passwords do not match' };
+            return await register(formData);
+        },
+        undefined
+    );
 
-    const paddingTop = phase === 'idle'
-        ? 'calc(50dvh - 6.25rem)'
-        : (isLandscape ? '10dvh' : '20dvh');
+    useEffect(() => {
+        if (confirmPassword && password !== confirmPassword) {
+            setPasswordError('Passwords do not match');
+        } else {
+            setPasswordError(undefined);
+        }
+    }, [password, confirmPassword]);
 
     if (inviteError) {
         return (
             <div className='flex flex-1 flex-col items-center justify-center bg-black px-6'>
-                <Brand />
-                <div className='mt-10 w-full max-w-sm'>
-                    <p className='text-sm text-red-400'>{inviteError}</p>
-                    <Link
-                        href='/signin'
-                        className='mt-3 inline-block text-sm text-white/50 hover:text-white/80 transition-colors'
-                    >
-                        Return to sign in
-                    </Link>
-                </div>
+                <p className='text-sm text-red-400'>{inviteError}</p>
+                <Link href='/signin' className='mt-3 inline-block text-sm text-white/50 hover:text-white/80 transition-colors'>
+                    Return to sign in
+                </Link>
             </div>
         );
     }
 
-    return (
-        <div
-            className='flex flex-1 flex-col items-center bg-black overflow-y-auto'
-            style={{
-                paddingTop,
-                transition: 'padding-top 500ms ease-in-out',
-            }}
-        >
-            <Brand />
+    const errorMessage = state && 'error' in state ? state.error : undefined;
 
-            {buttonMounted && (
-                <div
-                    className='mt-10'
-                    style={{
-                        opacity: phase === 'idle' ? 1 : 0,
-                        pointerEvents: phase !== 'idle' ? 'none' : 'auto',
-                        transition: 'opacity 150ms',
-                    }}
-                >
-                    <button
-                        onClick={handleSignUp}
-                        className='px-8 py-3 bg-white text-black font-semibold rounded-lg hover:bg-gray-100 transition-colors cursor-pointer'
-                    >
-                        Sign Up
-                    </button>
+    const inputClass = 'peer block w-full rounded-md border border-white/40 bg-transparent text-white py-[9px] pl-10 text-sm outline-2 placeholder:text-white/40';
+    const inputDisabledClass = 'peer block w-full rounded-md border border-white/20 bg-white/5 text-white/40 py-[9px] pl-10 text-sm outline-2 placeholder:text-white/20 cursor-not-allowed';
+    const iconClass = 'pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-white/40 peer-focus:text-white';
+    const labelClass = 'mb-2 mt-3 block text-s font-medium text-white';
+
+    if (state && 'success' in state) {
+        const footer = (
+            <div className='flex flex-col gap-3 p-2'>
+                <Link href='/signin' className='text-sm text-white/50 hover:text-white/80 transition-colors text-center'>
+                    Back to sign in
+                </Link>
+            </div>
+        );
+        return (
+            <Screen footer={footer}>
+                <div className='flex flex-col flex-1 bg-black px-4 py-6'>
+                    <h1 className={`${ubuntu.className} mb-3 text-2xl text-white`}>Check your email</h1>
+                    <p className='text-sm text-white/70'>
+                        We sent a verification link to your email address. Click the link to activate your account, then sign in.
+                    </p>
+                    <p className='mt-3 text-xs text-white/40'>
+                        The link expires in 24 hours. Check your spam folder if you don&apos;t see it.
+                    </p>
+                </div>
+            </Screen>
+        );
+    }
+
+    const footer = (
+        <div className='flex flex-col gap-3 p-2'>
+            <Button
+                form='signup-form'
+                type='submit'
+                aria-disabled={isPending || !!passwordError}
+                className='w-full bg-white text-gray-900 hover:bg-gray-100 active:bg-gray-200'
+            >
+                Sign up
+            </Button>
+            {passwordError && (
+                <div className='flex items-start gap-1'>
+                    <ExclamationCircleIcon className='h-4 w-4 text-red-400 mt-0.5 shrink-0' />
+                    <p className='text-xs text-red-400'>{passwordError}</p>
                 </div>
             )}
-
-            {phase !== 'idle' && (
-                <div
-                    className='mt-10 w-full max-w-sm px-6 pb-8'
-                    style={{
-                        opacity: phase === 'open' ? 1 : 0,
-                        transform: phase === 'open' ? 'translateY(0)' : 'translateY(8px)',
-                        transition: 'opacity 400ms 100ms, transform 400ms 100ms',
-                    }}
-                >
-                    <SignupForm dark />
-                    <button
-                        type='button'
-                        onClick={handleCancel}
-                        className='mt-3 w-full text-sm text-white/40 hover:text-white/70 transition-colors cursor-pointer'
-                    >
-                        Cancel
-                    </button>
+            {errorMessage && (
+                <div className='flex items-start gap-1'>
+                    <ExclamationCircleIcon className='h-4 w-4 text-red-400 mt-0.5 shrink-0' />
+                    <p className='text-xs text-red-400'>{errorMessage}</p>
                 </div>
             )}
         </div>
+    );
+
+    return (
+        <Screen footer={footer}>
+            <div className='flex flex-col flex-1 bg-black px-4 py-6'>
+                <form id='signup-form' action={formAction} className='flex flex-col gap-1'>
+                    <label className={labelClass} htmlFor='username'>Username</label>
+                    <div className='relative'>
+                        <input
+                            id='username'
+                            name='username'
+                            type='text'
+                            placeholder='Choose a username'
+                            required
+                            minLength={2}
+                            maxLength={20}
+                            autoFocus
+                            className={inputClass}
+                        />
+                        <UserIcon className={iconClass} />
+                    </div>
+
+                    <label className={labelClass} htmlFor='email'>Email</label>
+                    <div className='relative'>
+                        <input
+                            id='email'
+                            name='email'
+                            type='email'
+                            placeholder='Enter your email address'
+                            required
+                            defaultValue={inviteEmail}
+                            disabled={!!inviteEmail}
+                            className={!!inviteEmail ? inputDisabledClass : inputClass}
+                        />
+                        <AtSymbolIcon className={iconClass} />
+                    </div>
+
+                    <label className={labelClass} htmlFor='password'>Password</label>
+                    <div className='relative'>
+                        <input
+                            id='password'
+                            name='password'
+                            type='password'
+                            placeholder='Enter password'
+                            required
+                            minLength={6}
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            className={inputClass}
+                        />
+                        <KeyIcon className={iconClass} />
+                    </div>
+
+                    <label className={labelClass} htmlFor='confirmPassword'>Confirm Password</label>
+                    <div className='relative'>
+                        <input
+                            id='confirmPassword'
+                            name='confirmPassword'
+                            type='password'
+                            placeholder='Confirm password'
+                            required
+                            minLength={6}
+                            value={confirmPassword}
+                            onChange={(e) => setConfirmPassword(e.target.value)}
+                            className={inputClass}
+                        />
+                        <KeyIcon className={iconClass} />
+                    </div>
+
+                    <input type='hidden' name='redirectTo' value={callbackUrl} />
+                    {inviteToken && <input type='hidden' name='inviteToken' value={inviteToken} />}
+                    {inviteEmail && <input type='hidden' name='email' value={inviteEmail} />}
+                </form>
+            </div>
+        </Screen>
     );
 }

@@ -5,18 +5,21 @@
 import { ubuntu } from '@iam/ui';
 import { AtSymbolIcon, KeyIcon, ExclamationCircleIcon, UserIcon } from '@heroicons/react/24/outline';
 import { Button } from '@iam/ui';
-import { useActionState } from 'react';
+import { useActionState, useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { register, type RegisterResult } from '@/app/lib/actions/register';
-import { useState, useEffect } from 'react';
 
 interface SignupFormProps {
   onToggleMode?: () => void;
+  onCancel?: () => void;
   callbackUrl?: string;
   dark?: boolean;
+  isLandscape?: boolean;
+  isExpanded?: boolean;
+  onExpand?: () => void;
 }
 
-export default function SignupForm({ onToggleMode, callbackUrl: propCallbackUrl, dark = false }: SignupFormProps = {}) {
+export default function SignupForm({ onToggleMode, onCancel, callbackUrl: propCallbackUrl, dark = false, isLandscape = false, isExpanded = false, onExpand }: SignupFormProps = {}) {
   const searchParams = useSearchParams();
   const callbackUrl = propCallbackUrl || searchParams.get('callbackUrl') || '/';
   const inviteToken = searchParams.get('invite') || '';
@@ -89,115 +92,146 @@ export default function SignupForm({ onToggleMode, callbackUrl: propCallbackUrl,
     ? 'pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-white/40 peer-focus:text-white'
     : 'pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900';
 
-  return (
-    <form action={formAction} className='space-y-3'>
-      <div className={dark ? 'flex-1' : 'flex-1 rounded-lg bg-gray-50 px-4 py-2'}>
-        <h1 className={`${ubuntu.className} mb-1 text-2xl ${dark ? 'text-white' : 'text-gray-900'}`}>
-          Create an account
-        </h1>
+  const fields = (
+    <>
+      <label className={labelClass} htmlFor='username'>Username</label>
+      <div className='relative'>
+        <input
+          id='username'
+          name='username'
+          type='text'
+          placeholder='Choose a username'
+          required
+          minLength={2}
+          maxLength={20}
+          autoFocus
+          className={inputClass}
+        />
+        <UserIcon className={iconClass} />
+      </div>
 
-        <div className='w-full'>
-          <label className={labelClass} htmlFor='username'>Username</label>
-          <div className='relative'>
-            <input
-              id='username'
-              name='username'
-              type='text'
-              placeholder='Choose a username'
-              required
-              minLength={2}
-              maxLength={20}
-              autoFocus
-              className={inputClass}
-            />
-            <UserIcon className={iconClass} />
-          </div>
+      <label className={labelClass} htmlFor='email'>Email</label>
+      <div className='relative'>
+        <input
+          id='email'
+          name='email'
+          type='email'
+          placeholder='Enter your email address'
+          required
+          defaultValue={inviteEmail}
+          disabled={!!inviteEmail}
+          className={!!inviteEmail ? inputDisabledClass : inputClass}
+        />
+        <AtSymbolIcon className={iconClass} />
+      </div>
 
-          <label className={labelClass} htmlFor='email'>Email</label>
-          <div className='relative'>
-            <input
-              id='email'
-              name='email'
-              type='email'
-              placeholder='Enter your email address'
-              required
-              defaultValue={inviteEmail}
-              disabled={!!inviteEmail}
-              className={!!inviteEmail ? inputDisabledClass : inputClass}
-            />
-            <AtSymbolIcon className={iconClass} />
-          </div>
+      <label className={labelClass} htmlFor='password'>Password</label>
+      <div className='relative'>
+        <input
+          id='password'
+          name='password'
+          type='password'
+          placeholder='Enter password'
+          required
+          minLength={6}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          className={inputClass}
+        />
+        <KeyIcon className={iconClass} />
+      </div>
 
-          <label className={labelClass} htmlFor='password'>Password</label>
-          <div className='relative'>
-            <input
-              id='password'
-              name='password'
-              type='password'
-              placeholder='Enter password'
-              required
-              minLength={6}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className={inputClass}
-            />
-            <KeyIcon className={iconClass} />
-          </div>
+      <label className={labelClass} htmlFor='confirmPassword'>Confirm Password</label>
+      <div className='relative'>
+        <input
+          id='confirmPassword'
+          name='confirmPassword'
+          type='password'
+          placeholder='Confirm password'
+          required
+          minLength={6}
+          value={confirmPassword}
+          onChange={(e) => setConfirmPassword(e.target.value)}
+          className={inputClass}
+        />
+        <KeyIcon className={iconClass} />
+      </div>
 
-          <label className={labelClass} htmlFor='confirmPassword'>Confirm Password</label>
-          <div className='relative'>
-            <input
-              id='confirmPassword'
-              name='confirmPassword'
-              type='password'
-              placeholder='Confirm password'
-              required
-              minLength={6}
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              className={inputClass}
-            />
-            <KeyIcon className={iconClass} />
-          </div>
-
-          {passwordError && (
-            <div className='flex h-8 items-end space-x-1 mt-1'>
-              <ExclamationCircleIcon className='h-5 w-5 text-red-500' />
-              <p className='text-sm text-red-500'>{passwordError}</p>
-            </div>
-          )}
+      {passwordError && (
+        <div className='flex h-8 items-end space-x-1 mt-1'>
+          <ExclamationCircleIcon className='h-5 w-5 text-red-500' />
+          <p className='text-sm text-red-500'>{passwordError}</p>
         </div>
+      )}
 
-        <input type='hidden' name='redirectTo' value={callbackUrl} />
-        {inviteToken && <input type='hidden' name='inviteToken' value={inviteToken} />}
-        {inviteEmail && <input type='hidden' name='email' value={inviteEmail} />}
+      <input type='hidden' name='redirectTo' value={callbackUrl} />
+      {inviteToken && <input type='hidden' name='inviteToken' value={inviteToken} />}
+      {inviteEmail && <input type='hidden' name='email' value={inviteEmail} />}
+    </>
+  );
 
-        <Button
-          className={dark ? 'mt-4 w-full bg-white text-gray-900 hover:bg-gray-100 active:bg-gray-200' : 'mt-4 w-full'}
-          aria-disabled={isPending || !!passwordError}
+  const actions = (
+    <>
+      <Button
+        type={isExpanded ? 'submit' : 'button'}
+        onClick={!isExpanded ? onExpand : undefined}
+        className={dark ? 'w-full bg-white text-gray-900 hover:bg-gray-100 active:bg-gray-200' : 'w-full'}
+        aria-disabled={isPending || !!passwordError}
+      >
+        Sign up
+      </Button>
+
+      {isExpanded && onCancel && (
+        <button
+          type='button'
+          onClick={onCancel}
+          className='mt-3 w-full text-sm text-white/40 hover:text-white/70 transition-colors cursor-pointer'
         >
-          Sign up
-        </Button>
+          Cancel
+        </button>
+      )}
 
-        {errorMessage && (
-          <div className='flex h-8 items-end space-x-1 mt-2'>
-            <ExclamationCircleIcon className='h-5 w-5 text-red-500' />
-            <p className='text-sm text-red-500'>{errorMessage}</p>
-          </div>
-        )}
+      {isExpanded && errorMessage && (
+        <div className='flex h-8 items-end space-x-1 mt-2'>
+          <ExclamationCircleIcon className='h-5 w-5 text-red-500' />
+          <p className='text-sm text-red-500'>{errorMessage}</p>
+        </div>
+      )}
 
-        {onToggleMode && (
-          <div className={`mt-4 text-center text-sm ${dark ? 'text-white/60' : 'text-gray-600'}`}>
-            Already have an account?{' '}
-            <button
-              type='button'
-              onClick={onToggleMode}
-              className={dark ? 'text-blue-300 hover:text-blue-200 font-medium underline' : 'text-blue-600 hover:text-blue-500 font-medium underline'}
-            >
-              Sign in
-            </button>
-          </div>
-        )}
+      {onToggleMode && (
+        <div className={`mt-4 text-center text-sm ${dark ? 'text-white/60' : 'text-gray-600'}`}>
+          Already have an account?{' '}
+          <button
+            type='button'
+            onClick={onToggleMode}
+            className={dark ? 'text-blue-300 hover:text-blue-200 font-medium underline' : 'text-blue-600 hover:text-blue-500 font-medium underline'}
+          >
+            Sign in
+          </button>
+        </div>
+      )}
+    </>
+  );
+
+  return (
+    <form action={formAction} className='flex flex-col flex-1'>
+      <div className={`flex flex-1 ${isLandscape ? 'flex-row items-center' : 'flex-col'} ${dark ? '' : 'rounded-lg bg-gray-50 px-4 py-2'}`}>
+        <div
+          className={isExpanded ? 'px-4' : undefined}
+          style={{
+            flex: isExpanded ? 1 : 0,
+            width: isExpanded ? undefined : 0,
+            minWidth: 0,
+            minHeight: 0,
+            overflow: 'hidden',
+            transition: 'flex 400ms ease-in-out 500ms',
+          }}
+        >
+          {fields}
+        </div>
+        <div className={isLandscape ? 'flex flex-col' : 'px-4'} style={isLandscape ? { marginLeft: 'auto' } : undefined}>
+          {actions}
+        </div>
       </div>
     </form>
   );
