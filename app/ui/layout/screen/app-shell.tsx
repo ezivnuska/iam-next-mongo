@@ -92,9 +92,8 @@ function AppShellInner({ children }: AppShellProps) {
             headerReady={headerReady}
             footer={footer}
             chromeVisible={loggedIn}
-            userControls={loggedIn ? <UserButton /> : undefined}
-            nav={loggedIn ? (
-                <div className='flex flex-row landscape:flex-col gap-4'>
+            userControls={loggedIn ? (
+                <div className='flex flex-row landscape:flex-col items-center gap-2'>
                     <a
                         href='/messages'
                         className='relative flex items-center justify-center text-gray-300 hover:text-white transition-colors'
@@ -107,6 +106,11 @@ function AppShellInner({ children }: AppShellProps) {
                             </span>
                         )}
                     </a>
+                    <UserButton />
+                </div>
+            ) : undefined}
+            nav={loggedIn ? (
+                <div className='flex flex-row landscape:flex-col gap-4'>
                     <a
                         href={process.env.NEXT_PUBLIC_GAMES_URL ?? 'https://games.iameric.me'}
                         className='flex items-center justify-center text-gray-300 hover:text-white transition-colors'

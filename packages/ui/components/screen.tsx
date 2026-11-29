@@ -95,11 +95,11 @@ export default function Screen({
                     <div className={clsx('flex flex-col h-full w-full max-w-[150px] ml-auto px-2', { 'justify-between': loggedIn || !!headerEnd, 'items-center': centerAside })}>
                         {loggedIn ? (
                             <>
-                                <div>{userControls}</div>
                                 <div className='flex flex-col items-center gap-4'>
-                                    <div className='flex flex-col w-full'>{nav}</div>
                                     <Brand href={brandHref} compact short={isSmallScreen} />
+                                    {nav && <div className='flex flex-col w-full'>{nav}</div>}
                                 </div>
+                                <div>{userControls}</div>
                             </>
                         ) : (
                             <>
@@ -125,11 +125,11 @@ export default function Screen({
                     <div className='flex flex-row items-center justify-between py-2 gap-4 px-4 w-full'>
                         {loggedIn ? (
                             <>
-                                <div>{userControls}</div>
                                 <div className='flex flex-row items-center gap-4'>
-                                    {nav}
                                     <Brand href={brandHref} />
+                                    {nav}
                                 </div>
+                                <div>{userControls}</div>
                             </>
                         ) : (
                             <>
