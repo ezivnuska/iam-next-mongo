@@ -11,6 +11,14 @@
     --color-gray-400: oklch(0.551 0.027 264.364);  /* was 500 */
     --color-gray-500: oklch(0.446 0.03 256.802);   /* was 600 */
     --color-gray-600: oklch(0.373 0.034 259.733);  /* was 700 */
+
+    --animate-fade-in: fade-in 0.3s ease-out;
+    --animate-appear: appear 0.2s ease-out;
+}
+
+@keyframes appear {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
 @keyframes fade-in {
