@@ -17,7 +17,7 @@ import FindOrInviteForm from '@/app/ui/find-or-invite-form';
 import PendingInvitationsList from '@/app/ui/friends/pending-invitations-list';
 import { getPendingRequests } from '@/app/lib/actions/friendships';
 import { useFriendshipSocketEvents } from '@/app/lib/hooks/useFriendshipSocketEvents';
-import { MemoriesIcon, PostsIcon, ImagesIcon, FriendsIcon, SettingsIcon } from '@/app/ui/icons/tab-icons';
+import { PostsIcon, ImagesIcon, FriendsIcon, SettingsIcon } from '@/app/ui/icons/tab-icons';
 import SignOutButton from '@/app/ui/auth/signout-button';
 import DeleteAccountSection from '@/app/settings/delete-account-section';
 import AdminDeleteButton from '@/app/settings/admin-delete-button';
@@ -26,11 +26,10 @@ import type { ContentItem } from '@/app/lib/definitions/content';
 import type { FriendRequestPayload } from '@/app/lib/socket/events';
 import type { Image as ImageType } from '@/app/lib/definitions/image';
 
-type Tab = 'posts' | 'memories' | 'images' | 'friends' | 'settings';
+type Tab = 'posts' | 'images' | 'friends' | 'settings';
 
 const CONTENT_TABS: { value: Tab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { value: 'posts', label: 'Posts', icon: PostsIcon },
-    { value: 'memories', label: 'Memories', icon: MemoriesIcon },
     { value: 'images', label: 'Images', icon: ImagesIcon },
     { value: 'friends', label: 'Friends', icon: FriendsIcon },
     { value: 'settings', label: 'Settings', icon: SettingsIcon },
@@ -109,7 +108,7 @@ export default function ProfilePage({ username, userId, isOwnProfile, initialCon
     if (isOwnProfile) {
         if (activeTab === 'settings') {
             headerActions = <SignOutButton variant='labeled' />;
-        } else if (activeTab === 'posts' || activeTab === 'memories') {
+        } else if (activeTab === 'posts') {
             headerActions = (
                 <button
                     onClick={() => setEntryTrigger(n => n + 1)}
@@ -159,12 +158,11 @@ export default function ProfilePage({ username, userId, isOwnProfile, initialCon
     return (
         <>
         <PageContent key={activeTab} header={contentHeader}>
-            {(activeTab === 'posts' || activeTab === 'memories') && (
+            {activeTab === 'posts' && (
                 <PageContentList>
                     <EntryList
                         initialContent={initialContent}
                         editable={isOwnProfile}
-                        contentType={activeTab === 'posts' ? 'post' : 'memory'}
                         triggerAdd={entryTrigger}
                     />
                 </PageContentList>

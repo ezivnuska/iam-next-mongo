@@ -21,7 +21,7 @@ export async function PUT(req: Request) {
     if (!isValidObjectId(id)) return NextResponse.json({ error: "Invalid entry ID" }, { status: 400 });
 
     const body = await req.json();
-    const { content, imageId, date, title, shared } = body;
+    const { content, imageId, date, title } = body;
 
     if (imageId && imageId !== null && !isValidObjectId(imageId)) {
       return NextResponse.json({ error: "Invalid image ID" }, { status: 400 });
@@ -35,23 +35,28 @@ export async function PUT(req: Request) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    if (entry.contentType === 'memory') {
-      if (!content?.trim()) return NextResponse.json({ error: "Memory must have content" }, { status: 400 });
-      if (content.length > 5000) return NextResponse.json({ error: "Content must be 5000 characters or less" }, { status: 400 });
+    if (!content?.trim()) return NextResponse.json({ error: "Entry must have content" }, { status: 400 });
+    if (content.length > 5000) return NextResponse.json({ error: "Content must be 5000 characters or less" }, { status: 400 });
+
+    // Re-derive contentType from date presence (allows converting between types on edit)
+    const updatedContentType = date ? 'memory' : 'post';
+
+    if (updatedContentType === 'memory') {
       if (title && title.length > 200) return NextResponse.json({ error: "Title must be 200 characters or less" }, { status: 400 });
-      if (!date) return NextResponse.json({ error: "Memory must have a date" }, { status: 400 });
       const parsedDate = new Date(date);
       if (isNaN(parsedDate.getTime())) return NextResponse.json({ error: "Invalid date" }, { status: 400 });
 
+      entry.contentType = 'memory';
+      entry.content = content.trim();
       entry.date = parsedDate;
       entry.title = title?.trim() || "Untitled";
-      entry.content = content.trim();
-      entry.shared = shared ?? false;
+      entry.linkUrl = undefined;
+      entry.linkPreview = undefined;
     } else {
-      if (!content?.trim()) return NextResponse.json({ error: "Post must have content" }, { status: 400 });
-      if (content.length > 1000) return NextResponse.json({ error: "Content must be 1000 characters or less" }, { status: 400 });
-
+      entry.contentType = 'post';
       entry.content = content.trim();
+      entry.date = undefined;
+      entry.title = undefined;
 
       const matches = content.match(/https?:\/\/[^\s<>"{}|\\^`[\]]+/g) ?? [];
       const detectedUrl = matches.find((u: string) => isSafeExternalUrl(u));
@@ -109,7 +114,6 @@ export async function PUT(req: Request) {
       ...(doc.contentType === 'memory' && {
         date: doc.date?.toISOString(),
         title: doc.title,
-        shared: doc.shared ?? false,
       }),
       ...(doc.linkUrl ? { linkUrl: doc.linkUrl } : {}),
       ...(doc.linkPreview ? { linkPreview: doc.linkPreview } : {}),

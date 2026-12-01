@@ -34,7 +34,7 @@ export async function getUserContent(username?: string): Promise<ContentItem[]> 
 
   const entriesQuery = isOwnProfile
     ? { author: targetUserId }
-    : { author: targetUserId, $or: [{ contentType: 'post' }, { contentType: 'memory', shared: true }] };
+    : { author: targetUserId, contentType: 'post' };
 
   const entries = await EntryModel.find(entriesQuery)
     .populate(CONTENT_POPULATE_CONFIG)

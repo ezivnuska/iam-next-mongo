@@ -1,6 +1,7 @@
 'use client';
 
 import { ReactNode, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 
 interface ModalProps {
     children: ReactNode;
@@ -29,7 +30,7 @@ export default function Modal({
 
     if (!isOpen) return null;
 
-    return (
+    const overlay = (
         <div
             className={`${position} inset-0 z-50 max-w-screen flex items-center justify-center p-3 overflow-y-auto ${className}`}
             onClick={onClose}
@@ -39,4 +40,7 @@ export default function Modal({
             </div>
         </div>
     );
+
+    if (typeof document === 'undefined') return overlay;
+    return createPortal(overlay, document.body);
 }
