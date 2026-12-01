@@ -93,25 +93,21 @@ function AppShellInner({ children }: AppShellProps) {
             headerReady={headerReady}
             footer={footer}
             chromeVisible={true}
-            userControls={loggedIn ? (
-                <div className='flex flex-row landscape:flex-col-reverse items-center gap-2'>
-                    <a
-                        href='/messages'
-                        className='relative flex items-center justify-center text-gray-300 hover:text-white transition-colors'
-                        aria-label='Messages'
-                    >
-                        <ChatIcon className='w-7 h-7' />
-                        {unreadMessages > 0 && (
-                            <span className='absolute -top-1 -right-1 w-3 h-3 bg-red-500 text-white rounded-full text-[8px] font-bold flex items-center justify-center leading-none'>
-                                {unreadMessages > 9 ? '9+' : unreadMessages}
-                            </span>
-                        )}
-                    </a>
-                    <UserButton />
-                </div>
-            ) : (
-                <GuestSignInButton />
-            )}
+            userControls={loggedIn ? <UserButton /> : <GuestSignInButton />}
+            headerEnd={loggedIn ? (
+                <a
+                    href='/messages'
+                    className='relative flex items-center justify-center text-gray-300 hover:text-white transition-colors'
+                    aria-label='Messages'
+                >
+                    <ChatIcon className='w-7 h-7' />
+                    {unreadMessages > 0 && (
+                        <span className='absolute -top-1 -right-1 w-3 h-3 bg-red-500 text-white rounded-full text-[8px] font-bold flex items-center justify-center leading-none'>
+                            {unreadMessages > 9 ? '9+' : unreadMessages}
+                        </span>
+                    )}
+                </a>
+            ) : undefined}
             nav={(
                 <div className='flex flex-row landscape:flex-col gap-4'>
                     <a

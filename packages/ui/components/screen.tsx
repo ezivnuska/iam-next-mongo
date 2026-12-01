@@ -96,12 +96,15 @@ export default function Screen({
                 >
                     <div className={clsx('flex flex-col h-full w-full max-w-[150px] ml-auto px-2', { 'justify-between': loggedIn || !!headerEnd, 'items-center': centerAside })}>
                         {loggedIn ? (
-                            <div className='flex flex-col items-center gap-4'>
-                                <HeaderBar className='justify-center'>
-                                    <Brand href={brandHref} compact short={isSmallScreen} />
-                                </HeaderBar>
-                                {nav && <div className='flex flex-col w-full'>{nav}</div>}
-                            </div>
+                            <>
+                                <div className='flex flex-col items-center gap-4 w-full'>
+                                    <HeaderBar className='justify-center'>
+                                        <Brand href={brandHref} compact short={isSmallScreen} />
+                                    </HeaderBar>
+                                    {nav && <div className='flex flex-col w-full'>{nav}</div>}
+                                </div>
+                                {headerEnd && <div>{headerEnd}</div>}
+                            </>
                         ) : (
                             <>
                                 <div>
@@ -131,6 +134,7 @@ export default function Screen({
                                 <div className='flex flex-row items-center gap-4'>
                                     <Brand href={brandHref} />
                                     {nav}
+                                    {headerEnd && <div>{headerEnd}</div>}
                                 </div>
                                 <div>{userControls}</div>
                             </>
