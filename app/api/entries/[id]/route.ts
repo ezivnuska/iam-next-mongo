@@ -85,7 +85,6 @@ export async function PUT(req: Request) {
       likes?: { toString(): string }[];
       date?: Date;
       title?: string;
-      shared?: boolean;
       linkUrl?: string;
       linkPreview?: unknown;
       createdAt: Date;

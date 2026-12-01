@@ -16,12 +16,13 @@ export function isLikedByCurrentUser(
   return (likes || []).some(id => id.toString() === userId)
 }
 
-export function transformLinkPreview(linkPreview: { title?: string; description?: string; image?: string } | null | undefined) {
+export function transformLinkPreview(linkPreview: { title?: string; description?: string; image?: string; siteName?: string } | null | undefined) {
   if (!linkPreview) return undefined
   return {
     ...(linkPreview.title && { title: linkPreview.title }),
     ...(linkPreview.description && { description: linkPreview.description }),
     ...(linkPreview.image && { image: linkPreview.image }),
+    ...(linkPreview.siteName && { siteName: linkPreview.siteName }),
   }
 }
 
@@ -36,9 +37,8 @@ type RawDoc = {
   content?: string
   date?: { toISOString(): string }
   title?: string
-  shared?: boolean
   linkUrl?: string
-  linkPreview?: { title?: string; description?: string; image?: string }
+  linkPreview?: { title?: string; description?: string; image?: string; siteName?: string }
   userId?: { toString(): string }
   username?: string
   alt?: string
@@ -66,7 +66,6 @@ export function transformEntry(
     ...(entry.contentType === 'memory' && {
       date: entry.date?.toISOString(),
       title: entry.title,
-      shared: entry.shared ?? false,
     }),
     ...(entry.contentType === 'post' && {
       ...(entry.linkUrl ? { linkUrl: entry.linkUrl } : {}),

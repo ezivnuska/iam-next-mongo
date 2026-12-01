@@ -1,15 +1,3 @@
-export function MemoriesIcon({ className }: { className?: string }) {
-    return (
-        <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' strokeLinejoin='round' className={className}>
-            {/* polaroid body */}
-            <rect x='4' y='3' width='16' height='18' rx='1.5' fill='currentColor' stroke='none' opacity='0.15' />
-            <rect x='4' y='3' width='16' height='18' rx='1.5' />
-            {/* photo area */}
-            <rect x='6.5' y='5.5' width='11' height='10' rx='0.5' fill='currentColor' stroke='none' />
-        </svg>
-    );
-}
-
 export function PostsIcon({ className }: { className?: string }) {
     return (
         <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' strokeLinejoin='round' className={className}>

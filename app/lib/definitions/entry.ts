@@ -13,7 +13,6 @@ export interface IEntry extends Document {
   // memory-only
   date?: Date
   title?: string
-  shared?: boolean
   // post-only
   linkUrl?: string
   linkPreview?: {
@@ -38,12 +37,12 @@ export interface Entry {
   // memory-only
   date?: string
   title?: string
-  shared?: boolean
   // post-only
   linkUrl?: string
   linkPreview?: {
     title?: string
     description?: string
     image?: string
+    siteName?: string
   }
 }

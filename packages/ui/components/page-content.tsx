@@ -73,7 +73,7 @@ export default function PageContent({ children, header, fullscreen = false, scro
                 </div>
             )}
             <div
-                className={clsx('flex-1 min-h-0 flex flex-col', scrollable ? 'overflow-y-auto' : 'overflow-hidden')}
+                className={clsx('flex-1 min-h-0 flex flex-col scrollbar-hide', scrollable ? 'overflow-y-auto' : 'overflow-hidden')}
                 style={{ paddingTop: headerHeight || undefined }}
                 onScroll={handleScroll}
             >

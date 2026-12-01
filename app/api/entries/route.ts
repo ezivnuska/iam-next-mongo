@@ -80,7 +80,6 @@ export async function POST(req: Request) {
       author: unknown;
       date?: Date;
       title?: string;
-      shared?: boolean;
       linkUrl?: string;
       linkPreview?: unknown;
       createdAt: Date;

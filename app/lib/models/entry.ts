@@ -13,10 +13,9 @@ const entrySchema = new Schema<IEntry>(
     contentType: { type: String, enum: ['memory', 'post'], required: true },
     content: { type: String },
     image: { type: Schema.Types.ObjectId, ref: 'Image' },
-    likes: [{ type: Schema.Types.ObjectId, ref: 'User', default: [] }],
+    likes: { type: [{ type: Schema.Types.ObjectId, ref: 'User' }], default: [] },
     date: { type: Date },
     title: { type: String },
-    shared: { type: Boolean, default: false },
     linkUrl: { type: String },
     linkPreview: {
       title: String,

@@ -124,15 +124,13 @@ export async function getComments(refId: string, refType: CommentRefType) {
 	await connectToDatabase();
 
 	if (refType === 'Memory') {
-		const entry = await EntryModel.findById(refId).select('author shared').lean<{ author: { toString(): string }; shared: boolean }>();
+		const entry = await EntryModel.findById(refId).select('author').lean<{ author: { toString(): string } }>();
 		if (!entry) return [];
-		if (!entry.shared) {
-			try {
-				const { id: userId } = await requireAuth();
-				if (entry.author.toString() !== userId) return [];
-			} catch {
-				return [];
-			}
+		try {
+			const { id: userId } = await requireAuth();
+			if (entry.author.toString() !== userId) return [];
+		} catch {
+			return [];
 		}
 	}
 

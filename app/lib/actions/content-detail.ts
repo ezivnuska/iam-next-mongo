@@ -36,8 +36,7 @@ export async function getContentDetailByUsername(
   if (author.username !== username) return null;
 
   if (entry.contentType === 'memory') {
-    const isAuthor = currentUserId === author._id.toString();
-    if (!entry.shared && !isAuthor) return null;
+    if (currentUserId !== author._id.toString()) return null;
   }
 
   const commentCounts = await getCommentCountsForItems([id]);
