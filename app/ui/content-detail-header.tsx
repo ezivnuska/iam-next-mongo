@@ -44,10 +44,10 @@ export default function ContentDetailHeader({ item, avatar }: ContentDetailHeade
     const hasActions = canEdit || canDelete;
 
     return (
-        <div className='flex items-center justify-between py-2'>
+        <div className='flex items-center justify-between py-2 px-4 bg-gray-900 border-b border-gray-700'>
             <button
                 onClick={() => router.back()}
-                className='flex items-center justify-center text-gray-500 hover:text-gray-900 transition-colors cursor-pointer'
+                className='flex items-center justify-center text-gray-400 hover:text-white transition-colors cursor-pointer'
                 aria-label='Go back'
             >
                 <ChevronLeftIcon className='w-6 h-6' />
@@ -58,8 +58,8 @@ export default function ContentDetailHeader({ item, avatar }: ContentDetailHeade
                     <UserAvatar username={item.author.username} avatar={avatar} size={40} />
                 </div>
                 <div className='flex items-center gap-1.5 min-w-0'>
-                    <span className='font-semibold text-sm text-gray-900 leading-tight truncate'>{item.author.username}</span>
-                    <span className='text-gray-300 leading-tight select-none'>·</span>
+                    <span className='font-semibold text-sm text-white leading-tight truncate'>{item.author.username}</span>
+                    <span className='text-white/40 leading-tight select-none'>·</span>
                     <span className='text-xs text-gray-400 leading-tight whitespace-nowrap'>{formatRelativeTime(item.createdAt)}</span>
                 </div>
             </div>
@@ -68,7 +68,7 @@ export default function ContentDetailHeader({ item, avatar }: ContentDetailHeade
                 <div className='relative' ref={menuRef}>
                     <button
                         onClick={toggleMenu}
-                        className='flex items-center justify-center text-gray-500 hover:text-gray-900 transition-colors cursor-pointer'
+                        className='flex items-center justify-center text-gray-400 hover:text-white transition-colors cursor-pointer'
                         aria-label='More options'
                     >
                         <EllipsisIcon className='w-5 h-5' />

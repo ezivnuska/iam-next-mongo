@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 import { auth } from '@/app/lib/auth';
 import { redirect, notFound } from 'next/navigation';
 import { getContentDetailByUsername } from '@/app/lib/actions/content-detail';
-import { PageContent, PageContentRow, PageContentList, SetBreadcrumbLabel } from '@iam/ui';
+import { PageContent, PageContentList, SetBreadcrumbLabel } from '@iam/ui';
 import ContentDetailView from '@/app/ui/content-detail-view';
 import ContentDetailHeader from '@/app/ui/content-detail-header';
 import type { Metadata } from 'next';
@@ -74,12 +74,10 @@ export default async function ContentDetailPage({ params }: Props) {
 
     return (
         <PageContent header={
-            <PageContentRow>
-                <ContentDetailHeader
-                    item={content}
-                    avatar={content.author.avatar}
-                />
-            </PageContentRow>
+            <ContentDetailHeader
+                item={content}
+                avatar={content.author.avatar}
+            />
         }>
             <PageContentList>
                 <SetBreadcrumbLabel segment={id} label={contentLabel} />
