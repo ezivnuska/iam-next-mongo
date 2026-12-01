@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useModal } from '@/app/lib/hooks/use-modal';
 import type { ContentItem } from '@/app/lib/definitions/content';
 import type { Image } from '@/app/lib/definitions/image';
@@ -53,8 +53,12 @@ export default function EntryList({ initialContent, editable = false, contentTyp
 
     useCommentCountSocket(socket, setContent);
 
+    const triggerAddRef = useRef(triggerAdd ?? 0);
     useEffect(() => {
-        if (triggerAdd) openModal();
+        if (triggerAdd && triggerAdd !== triggerAddRef.current) {
+            triggerAddRef.current = triggerAdd;
+            openModal();
+        }
     }, [triggerAdd]);
 
     const isCurrentUserAuthor = (item: ContentItem) => {
