@@ -3,6 +3,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { ArrowUpTrayIcon } from '@heroicons/react/24/outline';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { PageContent, PageContentRow, PageContentList, PageHeader, useHorizontalLayout, useSmallScreen, useFooter } from '@iam/ui';
 import { useUser } from '@/app/lib/providers/user-provider';
@@ -118,9 +119,10 @@ export default function ProfilePage({ username, userId, isOwnProfile, initialCon
             headerActions = (
                 <button
                     onClick={() => setUploadTrigger(n => n + 1)}
-                    className='px-3 py-1.5 text-sm font-semibold text-white border border-white/50 rounded-lg hover:border-white hover:bg-white/10 transition-colors cursor-pointer'
+                    className='flex items-center text-white hover:text-sky-300 transition-colors cursor-pointer'
+                    aria-label='Upload image'
                 >
-                    + Upload
+                    <ArrowUpTrayIcon className='w-6 h-6' />
                 </button>
             );
         }
