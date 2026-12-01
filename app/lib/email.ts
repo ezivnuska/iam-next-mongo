@@ -26,8 +26,8 @@ export async function sendVerificationCodeEmail(email: string, code: string, use
     html: `
       <p>Hi ${safeUsername},</p>
       <p>Your verification code is:</p>
-      <p style="font-size: 2em; font-family: monospace; letter-spacing: 0.2em; font-weight: bold;">${safeCode}</p>
-      <p>Enter this code to complete your registration. It expires in 10 minutes.</p>
+      <p style="font-size: 2.5em; font-family: monospace; letter-spacing: 0.3em; font-weight: bold;">${safeCode}</p>
+      <p>Enter this 6-digit code to complete your registration. It expires in 10 minutes.</p>
       <p>If you didn't create an account, you can ignore this email.</p>
     `,
   });

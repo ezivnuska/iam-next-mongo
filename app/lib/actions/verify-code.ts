@@ -34,7 +34,7 @@ export async function verifyCode(email: string, code: string): Promise<VerifyCod
     return { error: "Too many attempts. Request a new code." };
   }
 
-  if (code.toUpperCase().trim() !== user.verifyToken) {
+  if (code.trim() !== user.verifyToken) {
     const newAttempts = attempts + 1;
     if (newAttempts >= MAX_ATTEMPTS) {
       await UserModel.updateOne({ _id: user._id }, {

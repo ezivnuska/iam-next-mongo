@@ -1,29 +1,82 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { ExclamationCircleIcon } from '@heroicons/react/24/outline';
 import { Button, ubuntu } from '@iam/ui';
 import { verifyCode } from '@/app/lib/actions/verify-code';
 
+const CODE_LENGTH = 6;
+
 interface VerificationCodeFormProps {
   email: string;
-  autoSend?: boolean; // triggers an immediate resend on mount (sign-in path)
+  autoSend?: boolean;
 }
 
 export default function VerificationCodeForm({ email, autoSend = false }: VerificationCodeFormProps) {
-  const [code, setCode] = useState('');
+  const [digits, setDigits] = useState<string[]>(Array(CODE_LENGTH).fill(''));
   const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState<string | undefined>();
   const [resendStatus, setResendStatus] = useState<'idle' | 'sending' | 'sent'>('idle');
+  const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+  const submittingRef = useRef(false);
 
   useEffect(() => {
     if (autoSend) handleResend();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const submit = useCallback(async (code: string) => {
+    if (submittingRef.current) return;
+    submittingRef.current = true;
+    setIsPending(true);
+    setError(undefined);
+    const result = await verifyCode(email, code);
+    setIsPending(false);
+    submittingRef.current = false;
+    if (result?.error) setError(result.error);
+  }, [email]);
+
+  const updateDigit = useCallback((index: number, value: string) => {
+    const digit = value.replace(/\D/g, '').slice(-1);
+    setDigits(prev => {
+      const next = [...prev];
+      next[index] = digit;
+      if (digit && index < CODE_LENGTH - 1) {
+        setTimeout(() => inputRefs.current[index + 1]?.focus(), 0);
+      }
+      const code = next.join('');
+      if (code.length === CODE_LENGTH && !next.includes('')) {
+        submit(code);
+      }
+      return next;
+    });
+  }, [submit]);
+
+  const handleKeyDown = useCallback((index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Backspace' && !digits[index] && index > 0) {
+      inputRefs.current[index - 1]?.focus();
+    }
+  }, [digits]);
+
+  const handlePaste = useCallback((e: React.ClipboardEvent) => {
+    e.preventDefault();
+    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, CODE_LENGTH);
+    if (!pasted) return;
+    const next = Array(CODE_LENGTH).fill('');
+    for (let i = 0; i < pasted.length; i++) next[i] = pasted[i];
+    setDigits(next);
+    const focusIndex = Math.min(pasted.length, CODE_LENGTH - 1);
+    setTimeout(() => inputRefs.current[focusIndex]?.focus(), 0);
+    if (pasted.length === CODE_LENGTH) {
+      submit(pasted);
+    }
+  }, [submit]);
+
   async function handleResend() {
     if (resendStatus === 'sending') return;
     setResendStatus('sending');
     setError(undefined);
+    setDigits(Array(CODE_LENGTH).fill(''));
+    setTimeout(() => inputRefs.current[0]?.focus(), 0);
     try {
       const res = await fetch('/api/resend-verification', {
         method: 'POST',
@@ -38,76 +91,53 @@ export default function VerificationCodeForm({ email, autoSend = false }: Verifi
     }
   }
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!code.trim() || isPending) return;
-    setIsPending(true);
-    setError(undefined);
-    const result = await verifyCode(email, code);
-    // If verifyCode redirects, we never reach here
-    setIsPending(false);
-    if (result?.error) setError(result.error);
-  }
-
-  const inputClass = 'block w-full rounded-md border border-white/40 bg-transparent text-white py-[9px] px-3 text-sm outline-2 placeholder:text-white/40 tracking-widest font-mono uppercase';
-
   return (
     <div className='flex flex-col flex-1 bg-black px-4 py-6'>
       <h1 className={`${ubuntu.className} mb-2 text-2xl text-white`}>Check your email</h1>
       <p className='text-sm text-white/70 mb-6'>
-        We sent an 8-character code to <span className='text-white'>{email}</span>.
+        We sent a 6-digit code to <span className='text-white'>{email}</span>.
       </p>
 
-      <form onSubmit={handleSubmit} className='flex flex-col gap-4'>
-        <div>
-          <label htmlFor='code' className='block text-sm font-medium text-white mb-1.5'>
-            Verification code
-          </label>
+      <div className='flex gap-2 mb-6' onPaste={handlePaste}>
+        {digits.map((digit, i) => (
           <input
-            id='code'
+            key={i}
+            ref={el => { inputRefs.current[i] = el; }}
             type='text'
-            value={code}
-            onChange={e => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
-            maxLength={8}
-            placeholder='XXXXXXXX'
-            autoFocus
-            autoComplete='one-time-code'
-            className={inputClass}
+            inputMode='numeric'
+            maxLength={2}
+            value={digit}
+            onChange={e => updateDigit(i, e.target.value)}
+            onKeyDown={e => handleKeyDown(i, e)}
+            autoFocus={i === 0}
+            autoComplete={i === 0 ? 'one-time-code' : 'off'}
+            disabled={isPending}
+            className='w-10 h-12 rounded-md border border-white/40 bg-transparent text-white text-center text-lg font-mono outline-2 disabled:opacity-50 focus:border-white focus:outline-none'
           />
-        </div>
+        ))}
+      </div>
 
-        <div className='flex flex-col gap-3 mt-2'>
-          <Button
-            type='submit'
-            aria-disabled={isPending || code.length < 8}
-            className='w-full bg-white text-gray-900 hover:bg-gray-100 active:bg-gray-200'
+      {error && (
+        <div className='flex items-start gap-1 mb-4'>
+          <ExclamationCircleIcon className='h-4 w-4 text-red-400 mt-0.5 shrink-0' />
+          <p className='text-xs text-red-400'>{error}</p>
+        </div>
+      )}
+
+      <div className='text-xs text-white/60'>
+        {resendStatus === 'sent' ? (
+          <span>Code sent. Check your inbox.</span>
+        ) : (
+          <button
+            type='button'
+            onClick={handleResend}
+            disabled={resendStatus === 'sending' || isPending}
+            className='text-white/60 hover:text-white underline disabled:opacity-50 cursor-pointer'
           >
-            {isPending ? 'Verifying…' : 'Verify'}
-          </Button>
-
-          {error && (
-            <div className='flex items-start gap-1'>
-              <ExclamationCircleIcon className='h-4 w-4 text-red-400 mt-0.5 shrink-0' />
-              <p className='text-xs text-red-400'>{error}</p>
-            </div>
-          )}
-
-          <div className='text-xs text-white/60'>
-            {resendStatus === 'sent' ? (
-              <span>Code sent. Check your inbox.</span>
-            ) : (
-              <button
-                type='button'
-                onClick={handleResend}
-                disabled={resendStatus === 'sending'}
-                className='text-white/60 hover:text-white underline disabled:opacity-50 cursor-pointer'
-              >
-                {resendStatus === 'sending' ? 'Sending…' : 'Resend code'}
-              </button>
-            )}
-          </div>
-        </div>
-      </form>
+            {resendStatus === 'sending' ? 'Sending…' : 'Resend code'}
+          </button>
+        )}
+      </div>
     </div>
   );
 }
