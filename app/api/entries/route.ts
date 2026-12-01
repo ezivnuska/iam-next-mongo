@@ -15,7 +15,7 @@ export async function POST(req: Request) {
   try {
     const { id: userId } = await requireAuth();
     const body = await req.json();
-    const { contentType, content, imageId, date, title, shared, linkUrl } = body;
+    const { contentType, content, imageId, date, title, shared } = body;
 
     if (contentType !== 'memory' && contentType !== 'post') {
       return NextResponse.json({ error: "Invalid contentType" }, { status: 400 });
@@ -48,18 +48,16 @@ export async function POST(req: Request) {
       if (content && content.length > 1000) {
         return NextResponse.json({ error: "Content must be 1000 characters or less" }, { status: 400 });
       }
-      if (linkUrl) {
-        if (!isSafeExternalUrl(linkUrl)) {
-          return NextResponse.json({ error: "Invalid link URL" }, { status: 400 });
-        }
-      }
     }
 
     await connectToDatabase();
 
+    let linkUrl: string | undefined;
     let linkPreview: Awaited<ReturnType<typeof fetchLinkPreview>> = null;
-    if (contentType === 'post' && linkUrl) {
-      linkPreview = await fetchLinkPreview(linkUrl);
+    if (contentType === 'post' && content) {
+      const matches = content.match(/https?:\/\/[^\s<>"{}|\\^`[\]]+/g) ?? [];
+      linkUrl = matches.find((url: string) => isSafeExternalUrl(url));
+      if (linkUrl) linkPreview = await fetchLinkPreview(linkUrl);
     }
 
     const newEntry = await EntryModel.create({
@@ -117,7 +115,7 @@ export async function POST(req: Request) {
         title: doc.title,
         shared: doc.shared ?? false,
       }),
-      ...(contentType === 'post' && doc.linkUrl ? { linkUrl: doc.linkUrl } : {}),
+      ...(doc.linkUrl ? { linkUrl: doc.linkUrl } : {}),
       ...(contentType === 'post' && doc.linkPreview ? { linkPreview: doc.linkPreview } : {}),
     });
   } catch (err: unknown) {

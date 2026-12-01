@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@iam/ui";
 import { uploadFile } from "@/app/lib/actions/upload";
 import ImageUploadInput from "@/app/ui/image-upload-input";
+import LinkPreviewCard from "@/app/ui/link-preview-card";
 import { getBestVariant, IMAGE_SIZES } from "@/app/lib/utils/images";
 import type { Entry } from "@/app/lib/definitions/entry";
 
@@ -24,7 +25,9 @@ export default function CreateEntryForm({ onSuccess, onClose, editItem }: Create
   const [title, setTitle] = useState(editItem?.title ?? "");
   const [content, setContent] = useState(editItem?.content ?? "");
   const [shared, setShared] = useState(editItem?.shared ?? false);
-  const [linkUrl, setLinkUrl] = useState(editItem?.linkUrl ?? "");
+  const [detectedLinkUrl, setDetectedLinkUrl] = useState<string | null>(editItem?.linkUrl ?? null);
+  const [detectedPreview, setDetectedPreview] = useState<Entry['linkPreview'] | null>(editItem?.linkPreview ?? null);
+  const [scanningLink, setScanningLink] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [removeExistingImage, setRemoveExistingImage] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -35,6 +38,33 @@ export default function CreateEntryForm({ onSuccess, onClose, editItem }: Create
     : undefined;
 
   const isEditing = !!editItem;
+
+  const handleContentBlur = async () => {
+    if (contentType !== 'post') return;
+    const urls = content.match(/https?:\/\/[^\s<>"{}|\\^`[\]]+/g) ?? [];
+    if (urls.length === 0) {
+      setDetectedLinkUrl(null);
+      setDetectedPreview(null);
+      return;
+    }
+    setScanningLink(true);
+    try {
+      for (const url of urls) {
+        const res = await fetch(`/api/link-preview?url=${encodeURIComponent(url)}`);
+        if (!res.ok) continue;
+        const preview = await res.json();
+        if (preview?.title && (preview.description || preview.image)) {
+          setDetectedLinkUrl(url);
+          setDetectedPreview(preview);
+          return;
+        }
+      }
+      setDetectedLinkUrl(null);
+      setDetectedPreview(null);
+    } finally {
+      setScanningLink(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,10 +91,6 @@ export default function CreateEntryForm({ onSuccess, onClose, editItem }: Create
         body.title = title;
         body.shared = shared;
       }
-      if (contentType === 'post' && linkUrl.trim()) {
-        body.linkUrl = linkUrl.trim();
-      }
-
       const response = await fetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
@@ -145,6 +171,7 @@ export default function CreateEntryForm({ onSuccess, onClose, editItem }: Create
           id="content"
           value={content}
           onChange={(e) => setContent(e.target.value)}
+          onBlur={handleContentBlur}
           required={contentType === 'memory'}
           rows={contentType === 'memory' ? 6 : 4}
           maxLength={contentType === 'memory' ? 5000 : 1000}
@@ -152,22 +179,13 @@ export default function CreateEntryForm({ onSuccess, onClose, editItem }: Create
           className="w-full px-3 py-2 border border-gray-300 bg-white text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-500"
         />
         <div className="text-sm text-gray-500 mt-1">{content.length}/{contentType === 'memory' ? 5000 : 1000}</div>
+        {contentType === 'post' && scanningLink && (
+          <p className="text-xs text-gray-400 mt-1">Fetching link preview…</p>
+        )}
+        {contentType === 'post' && !scanningLink && detectedLinkUrl && detectedPreview && (
+          <LinkPreviewCard linkUrl={detectedLinkUrl} linkPreview={detectedPreview} />
+        )}
       </div>
-
-      {/* Post-only: link URL */}
-      {contentType === 'post' && (
-        <div>
-          <label htmlFor="linkUrl" className="block text-sm font-medium text-gray-700 mb-2">Link (optional)</label>
-          <input
-            id="linkUrl"
-            type="url"
-            value={linkUrl}
-            onChange={(e) => setLinkUrl(e.target.value)}
-            placeholder="https://..."
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
-      )}
 
       {/* Memory-only: shared toggle */}
       {contentType === 'memory' && (

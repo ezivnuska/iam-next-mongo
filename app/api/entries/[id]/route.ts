@@ -9,6 +9,7 @@ import { logActivity, getRequestMetadata } from "@/app/lib/utils/activity-logger
 import { requireAuth, UnauthorizedError } from "@/app/lib/utils/auth";
 import { CONTENT_POPULATE_CONFIG } from "@/app/lib/utils/db-query-config";
 import { isValidObjectId } from "@iam/shared-types";
+import { fetchLinkPreview, isSafeExternalUrl } from "@/app/lib/utils/scrape-link-preview";
 
 export async function PUT(req: Request) {
   try {
@@ -51,6 +52,17 @@ export async function PUT(req: Request) {
       if (content.length > 1000) return NextResponse.json({ error: "Content must be 1000 characters or less" }, { status: 400 });
 
       entry.content = content.trim();
+
+      const matches = content.match(/https?:\/\/[^\s<>"{}|\\^`[\]]+/g) ?? [];
+      const detectedUrl = matches.find((u: string) => isSafeExternalUrl(u));
+      if (detectedUrl) {
+        const preview = await fetchLinkPreview(detectedUrl);
+        entry.linkUrl = detectedUrl;
+        entry.linkPreview = preview ?? undefined;
+      } else {
+        entry.linkUrl = undefined;
+        entry.linkPreview = undefined;
+      }
     }
 
     if (imageId !== undefined) {
@@ -99,7 +111,8 @@ export async function PUT(req: Request) {
         title: doc.title,
         shared: doc.shared ?? false,
       }),
-      ...(doc.contentType === 'post' && doc.linkUrl ? { linkUrl: doc.linkUrl } : {}),
+      ...(doc.linkUrl ? { linkUrl: doc.linkUrl } : {}),
+      ...(doc.linkPreview ? { linkPreview: doc.linkPreview } : {}),
     });
   } catch (err: unknown) {
     console.error("Error updating entry:", err);
