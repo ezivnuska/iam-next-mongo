@@ -1,7 +1,7 @@
 // app/ui/auth/auth-modal.tsx
 "use client";
 
-import { Modal } from '@iam/ui';
+import { Modal, useHorizontalLayout } from '@iam/ui';
 import SigninForm from './signin-form';
 
 interface AuthModalProps {
@@ -11,8 +11,9 @@ interface AuthModalProps {
 }
 
 export default function AuthModal({ isOpen, onClose, callbackUrl = '/' }: AuthModalProps) {
+  const isLandscape = useHorizontalLayout() === true;
   return (
-    <Modal isOpen={isOpen} onClose={onClose} className='bg-black/80' contentClassName='relative w-full max-w-md'>
+    <Modal isOpen={isOpen} onClose={onClose} className='bg-black/80' contentClassName={`relative w-full ${isLandscape ? 'max-w-md' : 'max-w-[375px]'}`}>
       <SigninForm callbackUrl={callbackUrl} onCancel={onClose} dark={true} />
     </Modal>
   );
