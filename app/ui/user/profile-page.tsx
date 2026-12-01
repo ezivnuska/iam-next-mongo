@@ -145,12 +145,9 @@ export default function ProfilePage({ username, userId, isOwnProfile, initialCon
     const contentHeader = isOwnProfile ? (
         <PageHeader subtitle={activeTabLabel} actions={headerActions} />
     ) : (
-        <PageContentRow className='py-4 border-b border-gray-200'>
-            <div className='flex items-center justify-between'>
-                <div className='flex items-center gap-2 text-gray-900'>
-                    <UserIdentity username={username} avatar={avatar} size={40} />
-                    {isAdmin && <AdminDeleteButton userId={userId} username={username} />}
-                </div>
+        <PageContentRow className='py-2 border-b border-gray-700 bg-gray-900'>
+            <div className='flex items-center justify-between text-white'>
+                <UserIdentity username={username} avatar={avatar} size={40} />
                 <div className='flex items-center gap-2'>
                     <MessageButton userId={userId} username={username} />
                     <FriendshipButton userId={userId} username={username} />

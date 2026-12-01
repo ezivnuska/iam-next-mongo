@@ -21,9 +21,9 @@ export default function MessageButton({ userId, username }: MessageButtonProps) 
     <Link
       href={`/messages?with=${userId}&u=${encodeURIComponent(username)}`}
       title='Send message'
-      className='flex items-center justify-center w-9 h-9 rounded-lg border border-gray-300 hover:border-gray-400 text-gray-500 hover:text-gray-900 transition-colors'
+      className='flex items-center justify-center hover:text-sky-200 transition-colors'
     >
-      <EnvelopeIcon className='w-6 h-6' />
+      <EnvelopeIcon className='w-7 h-7' />
     </Link>
   )
 }
