@@ -17,7 +17,7 @@ export default function Brand({ href = '/', compact = false, short = false }: Br
         >
             <span
                 className='font-bold leading-none text-white whitespace-nowrap'
-                style={{ fontSize: compact ? '18px' : 'clamp(18px, 4vw, 32px)' }}
+                style={{ fontSize: compact ? '20px' : 'clamp(18px, 4vw, 32px)' }}
             >
                 {short ? 'iam' : 'iameric'}
             </span>

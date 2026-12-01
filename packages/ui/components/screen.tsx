@@ -85,7 +85,7 @@ export default function Screen({
             {extras}
             {isLandscape && (
                 <aside
-                    style={{ width: leftAsideWidth, paddingTop: 'clamp(8px, 2vw, 16px)', paddingBottom: 'clamp(12px, 3vw, 24px)' }}
+                    style={{ width: leftAsideWidth, paddingBottom: 'clamp(12px, 3vw, 24px)' }}
                     className={clsx(
                         'fixed left-0 top-0 h-dvh flex flex-col bg-gray-900 text-white z-10',
                         'transition-transform duration-500',
@@ -95,13 +95,17 @@ export default function Screen({
                     <div className={clsx('flex flex-col h-full w-full max-w-[150px] ml-auto px-2', { 'justify-between': loggedIn || !!headerEnd, 'items-center': centerAside })}>
                         {loggedIn ? (
                             <div className='flex flex-col items-center gap-4'>
-                                <Brand href={brandHref} compact short={isSmallScreen} />
+                                <div className='flex items-center py-2 w-full justify-center'>
+                                    <Brand href={brandHref} compact short={isSmallScreen} />
+                                </div>
                                 {nav && <div className='flex flex-col w-full'>{nav}</div>}
                             </div>
                         ) : (
                             <>
                                 <div>
-                                    <Brand href={brandHref} compact short={isSmallScreen} />
+                                    <div className='flex items-center py-2 w-full justify-center'>
+                                        <Brand href={brandHref} compact short={isSmallScreen} />
+                                    </div>
                                     {nav && <div className='flex flex-col w-full'>{nav}</div>}
                                 </div>
                                 {headerEnd && <div>{headerEnd}</div>}
