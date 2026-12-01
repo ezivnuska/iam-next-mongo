@@ -15,27 +15,6 @@ function emailBaseUrl() {
   return process.env.EMAIL_BASE_URL || process.env.NEXTAUTH_URL || 'https://iameric.me';
 }
 
-export async function sendVerificationEmail(email: string, token: string, username: string) {
-  const verifyUrl = new URL('/verify', emailBaseUrl());
-  verifyUrl.searchParams.set('token', token);
-  const verifyUrlStr = verifyUrl.toString();
-  const safeUsername = escapeHtml(username);
-
-  const { error } = await resend.emails.send({
-    from: process.env.EMAIL_FROM!,
-    to: email,
-    subject: "Verify your email address",
-    html: `
-      <p>Hi ${safeUsername},</p>
-      <p>Click the link below to verify your email address:</p>
-      <p><a href="${verifyUrlStr}">${verifyUrlStr}</a></p>
-      <p>This link expires in 24 hours.</p>
-      <p>If you didn't create an account, you can ignore this email.</p>
-    `,
-  });
-
-  if (error) throw new Error(error.message);
-}
 
 export async function sendVerificationCodeEmail(email: string, code: string, username: string) {
   const safeUsername = escapeHtml(username);

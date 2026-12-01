@@ -2,6 +2,8 @@
 
 import { connectToDatabase } from "@/app/lib/mongoose";
 import UserModel from "@/app/lib/models/user";
+import Invitation from "@/app/lib/models/invitation";
+import Friendship from "@/app/lib/models/friendship";
 import crypto from "crypto";
 import { signIn } from "@/app/lib/auth";
 
@@ -54,6 +56,15 @@ export async function verifyCode(email: string, code: string): Promise<VerifyCod
     $set: { verified: true, emailVerified: new Date(), autoLoginToken, autoLoginTokenExpires },
     $unset: { verifyToken: 1, verifyTokenExpires: 1, verifyAttempts: 1 },
   });
+
+  // Accept the pending friendship created when this user signed up via invitation
+  const invitation = await Invitation.findOne({ inviteeEmail: email.toLowerCase().trim(), used: true }).lean<{ inviterId: unknown }>();
+  if (invitation) {
+    await Friendship.updateOne(
+      { requester: invitation.inviterId, recipient: user._id, status: 'pending' },
+      { $set: { status: 'accepted' } }
+    );
+  }
 
   await signIn("credentials", { autoLoginToken, redirectTo: "/" });
 }
