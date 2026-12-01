@@ -18,7 +18,7 @@ interface ContentTabBarProps {
 }
 
 export default function ContentTabBar({ tabs, activeTab, onTabChange }: ContentTabBarProps) {
-    const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
+    const buttonRefs = useRef<(HTMLDivElement | null)[]>([]);
     const indicatorRef = useRef<HTMLDivElement>(null);
     const prevPos = useRef<{ left: number; width: number } | null>(null);
     const tabsRef = useRef(tabs);
@@ -76,9 +76,12 @@ export default function ContentTabBar({ tabs, activeTab, onTabChange }: ContentT
             {tabs.map((tab, index) => {
                 const isActive = tab.value === activeTab;
                 return (
-                    <button
+                    <div
                         key={tab.value}
                         ref={el => { buttonRefs.current[index] = el; }}
+                        role='tab'
+                        aria-selected={isActive}
+                        tabIndex={isActive ? 0 : -1}
                         onClick={() => !isActive && onTabChange(tab.value)}
                         className={clsx(
                             'flex items-center overflow-hidden transition-all duration-300 ease-in-out cursor-pointer',
@@ -108,7 +111,7 @@ export default function ContentTabBar({ tabs, activeTab, onTabChange }: ContentT
                                 {tab.action}
                             </div>
                         )}
-                    </button>
+                    </div>
                 );
             })}
         </div>
