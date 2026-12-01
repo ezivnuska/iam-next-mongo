@@ -94,7 +94,7 @@ export default function ContentDetailHeader({ item, avatar }: ContentDetailHeade
             )}
 
             {showEditModal && (
-                <Modal isOpen={true} onClose={closeEditModal}>
+                <Modal isOpen={true} onClose={closeEditModal} className='bg-black/90' contentClassName='relative w-full max-w-md p-4'>
                     <CreateEntryForm
                         editItem={item}
                         onSuccess={() => { closeEditModal(); router.refresh(); }}

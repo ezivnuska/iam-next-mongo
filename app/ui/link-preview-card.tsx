@@ -11,10 +11,11 @@ interface LinkPreviewCardProps {
   linkUrl: string;
   linkPreview: LinkPreview;
   compact?: boolean;
+  dark?: boolean;
   onClick?: (e: React.MouseEvent) => void;
 }
 
-export default function LinkPreviewCard({ linkUrl, linkPreview, compact = false, onClick }: LinkPreviewCardProps) {
+export default function LinkPreviewCard({ linkUrl, linkPreview, compact = false, dark = false, onClick }: LinkPreviewCardProps) {
   const { title, description, siteName } = linkPreview;
   const image = linkPreview.image && /^https?:\/\//i.test(linkPreview.image) ? linkPreview.image : undefined;
   const domain = (() => {
@@ -27,7 +28,7 @@ export default function LinkPreviewCard({ linkUrl, linkPreview, compact = false,
       target='_blank'
       rel='noopener noreferrer'
       onClick={onClick}
-      className='block border border-gray-200 rounded-lg overflow-hidden hover:border-gray-400 transition-colors mt-2 no-underline'
+      className={`block rounded-lg overflow-hidden transition-colors mt-2 no-underline border ${dark ? 'border-white/20 hover:border-white/40' : 'border-gray-200 hover:border-gray-400'}`}
     >
       {!compact && image && (
         // eslint-disable-next-line @next/next/no-img-element
@@ -39,10 +40,10 @@ export default function LinkPreviewCard({ linkUrl, linkPreview, compact = false,
           <img src={image} alt='' className='w-12 h-12 object-cover rounded flex-shrink-0' />
         )}
         <div className='min-w-0'>
-          <p className='text-xs text-gray-500 truncate'>{siteName || domain}</p>
-          {title && <p className={`font-medium text-gray-900 ${compact ? 'text-sm truncate' : 'text-sm'}`}>{title}</p>}
+          <p className={`text-xs truncate ${dark ? 'text-white/40' : 'text-gray-500'}`}>{siteName || domain}</p>
+          {title && <p className={`font-medium text-sm ${compact ? 'truncate' : ''} ${dark ? 'text-white' : 'text-gray-900'}`}>{title}</p>}
           {!compact && description && (
-            <p className='text-xs text-gray-600 mt-0.5 line-clamp-2'>{description}</p>
+            <p className={`text-xs mt-0.5 line-clamp-2 ${dark ? 'text-white/60' : 'text-gray-600'}`}>{description}</p>
           )}
         </div>
       </div>
