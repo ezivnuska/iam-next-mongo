@@ -7,6 +7,7 @@ export { default as Modal } from './components/modal';
 export { default as PageContent } from './components/page-content';
 export { default as PageContentRow } from './components/page-content-row';
 export { default as PageContentList } from './components/page-content-list';
+export { default as HeaderBar } from './components/header-bar';
 export { default as PageHeader } from './components/page-header';
 export { default as UserAvatar } from './components/user-avatar';
 export { ThemeProvider, useTheme } from './providers/theme-provider';

@@ -5,7 +5,7 @@
 import { useState, useEffect } from 'react';
 import { ArrowUpTrayIcon, DocumentPlusIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { PageContent, PageContentRow, PageContentList, PageHeader, Modal, useHorizontalLayout, useSmallScreen, useFooter } from '@iam/ui';
+import { PageContent, PageContentList, PageHeader, HeaderBar, Modal, useHorizontalLayout, useSmallScreen, useFooter } from '@iam/ui';
 import { useUser } from '@/app/lib/providers/user-provider';
 import EntryList from '@/app/ui/user/entry-list';
 import ImagesClient from '@/app/ui/images/images-client';
@@ -144,15 +144,13 @@ export default function ProfilePage({ username, userId, isOwnProfile, initialCon
     const contentHeader = isOwnProfile ? (
         <PageHeader subtitle={activeTabLabel} actions={headerActions} />
     ) : (
-        <PageContentRow className='py-2 border-b border-gray-700 bg-gray-900'>
-            <div className='flex items-center justify-between text-white'>
-                <UserIdentity username={username} avatar={avatar} size={40} />
-                <div className='flex items-center gap-2'>
-                    <MessageButton userId={userId} username={username} />
-                    <FriendshipButton userId={userId} username={username} />
-                </div>
+        <HeaderBar className='px-4 justify-between text-white bg-gray-900 border-b border-gray-700'>
+            <UserIdentity username={username} avatar={avatar} size={40} />
+            <div className='flex items-center gap-2'>
+                <MessageButton userId={userId} username={username} />
+                <FriendshipButton userId={userId} username={username} />
             </div>
-        </PageContentRow>
+        </HeaderBar>
     );
 
     return (

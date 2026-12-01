@@ -6,6 +6,7 @@ import { useHorizontalLayout } from '../hooks/use-horizontal-layout';
 import { useSmallScreen } from '../hooks/use-small-screen';
 import { BreadcrumbProvider } from '../providers/breadcrumb-provider';
 import Brand from './brand';
+import HeaderBar from './header-bar';
 
 export interface ScreenProps {
     children: React.ReactNode;
@@ -96,17 +97,17 @@ export default function Screen({
                     <div className={clsx('flex flex-col h-full w-full max-w-[150px] ml-auto px-2', { 'justify-between': loggedIn || !!headerEnd, 'items-center': centerAside })}>
                         {loggedIn ? (
                             <div className='flex flex-col items-center gap-4'>
-                                <div className='flex items-center py-2 w-full justify-center'>
+                                <HeaderBar className='justify-center'>
                                     <Brand href={brandHref} compact short={isSmallScreen} />
-                                </div>
+                                </HeaderBar>
                                 {nav && <div className='flex flex-col w-full'>{nav}</div>}
                             </div>
                         ) : (
                             <>
                                 <div>
-                                    <div className='flex items-center py-2 w-full justify-center'>
+                                    <HeaderBar className='justify-center'>
                                         <Brand href={brandHref} compact short={isSmallScreen} />
-                                    </div>
+                                    </HeaderBar>
                                     {nav && <div className='flex flex-col w-full'>{nav}</div>}
                                 </div>
                                 {headerEnd && <div>{headerEnd}</div>}
@@ -124,7 +125,7 @@ export default function Screen({
                         chromeIn ? 'translate-y-0' : '-translate-y-full',
                     )}
                 >
-                    <div className='flex flex-row items-center justify-between py-2 gap-4 px-4 w-full'>
+                    <HeaderBar className='px-4 justify-between gap-4'>
                         {loggedIn ? (
                             <>
                                 <div className='flex flex-row items-center gap-4'>
@@ -142,7 +143,7 @@ export default function Screen({
                                 {headerEnd && <div>{headerEnd}</div>}
                             </>
                         )}
-                    </div>
+                    </HeaderBar>
                 </header>
             )}
             <main
@@ -176,9 +177,9 @@ export default function Screen({
                     {isLandscape ? (
                         <div className='flex flex-col h-full w-full max-w-[150px] mr-auto px-2'>
                             {userControls && (
-                                <div className='flex items-center justify-center py-2 border-b border-gray-700'>
+                                <HeaderBar className='justify-center border-b border-gray-700'>
                                     {userControls}
-                                </div>
+                                </HeaderBar>
                             )}
                             <div className='flex flex-col flex-1 items-center justify-center'>
                                 {footer}

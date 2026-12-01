@@ -5,7 +5,7 @@
 import { useRef, useEffect } from 'react';
 import { useModal } from '@/app/lib/hooks/use-modal';
 import { useRouter } from 'next/navigation';
-import { ChevronLeftIcon, EllipsisIcon, Modal } from '@iam/ui';
+import { ChevronLeftIcon, EllipsisIcon, Modal, HeaderBar } from '@iam/ui';
 import { UserAvatar } from '@iam/ui';
 import DeleteButtonWithConfirm from './delete-button-with-confirm';
 import { Button } from '@iam/ui';
@@ -44,7 +44,7 @@ export default function ContentDetailHeader({ item, avatar }: ContentDetailHeade
     const hasActions = canEdit || canDelete;
 
     return (
-        <div className='flex items-center justify-between py-2 px-4 bg-gray-900 border-b border-gray-700'>
+        <HeaderBar className='px-4 justify-between bg-gray-900 border-b border-gray-700'>
             <button
                 onClick={() => router.back()}
                 className='flex items-center justify-center text-gray-400 hover:text-white transition-colors cursor-pointer'
@@ -102,6 +102,6 @@ export default function ContentDetailHeader({ item, avatar }: ContentDetailHeade
                     />
                 </Modal>
             )}
-        </div>
+        </HeaderBar>
     );
 }
