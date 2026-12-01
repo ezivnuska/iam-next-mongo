@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/app/lib/mongoose";
 import UserModel from "@/app/lib/models/user";
-import crypto from "crypto";
-import { sendVerificationEmail } from "@/app/lib/email";
-import { checkResendRateLimit, getIp } from "@/app/lib/utils/rate-limit";
+import { sendVerificationCodeEmail } from "@/app/lib/email";
+import { checkVerifyCodeRateLimit, getIp } from "@/app/lib/utils/rate-limit";
+import { generateVerificationCode } from "@/app/lib/utils/verification-code";
 
 export async function POST(req: NextRequest) {
-  if (!checkResendRateLimit(getIp(req))) {
+  if (!checkVerifyCodeRateLimit(getIp(req))) {
     return NextResponse.json({ error: "Too many requests" }, { status: 429 });
   }
   try {
@@ -25,11 +25,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: true });
     }
 
-    user.verifyToken = crypto.randomBytes(32).toString("hex");
-    user.verifyTokenExpires = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    const verifyToken = generateVerificationCode();
+    const verifyTokenExpires = new Date(Date.now() + 10 * 60 * 1000);
+    user.verifyToken = verifyToken;
+    user.verifyTokenExpires = verifyTokenExpires;
+    user.verifyAttempts = 0;  // reset attempts on resend
     await user.save();
 
-    await sendVerificationEmail(email, user.verifyToken, user.username);
+    await sendVerificationCodeEmail(email, verifyToken, user.username);
 
     return NextResponse.json({ success: true });
   } catch (err) {

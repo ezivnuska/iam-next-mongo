@@ -39,7 +39,7 @@ export async function authenticate(formData: FormData): Promise<string | undefin
           if (user) {
             const passwordCorrect = await bcrypt.compare(password, user.password);
             if (passwordCorrect && user.createdAt >= VERIFICATION_CUTOFF && !user.verified) {
-              return "verify:Please verify your email before signing in.";
+              return `verify:${email}`;
             }
           }
           return "Invalid credentials.";

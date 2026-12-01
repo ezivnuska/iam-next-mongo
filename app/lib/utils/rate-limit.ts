@@ -36,8 +36,9 @@ function makeRateLimiter(maxRequests: number, windowMs: number, globalKey: strin
   }
 }
 
-export const checkRegisterRateLimit = makeRateLimiter(3, 3_600_000, '__rl_register')  // 3 req/hr per IP
-export const checkResendRateLimit   = makeRateLimiter(5, 3_600_000, '__rl_resend')    // 5 req/hr per IP
+export const checkRegisterRateLimit    = makeRateLimiter(3,  3_600_000, '__rl_register')     // 3 req/hr per IP
+export const checkResendRateLimit      = makeRateLimiter(5,  3_600_000, '__rl_resend')       // 5 req/hr per IP
+export const checkVerifyCodeRateLimit  = makeRateLimiter(10, 3_600_000, '__rl_verify_code')  // 10 req/hr per IP
 
 export function getIp(req: Request): string {
   // Prefer x-real-ip (set by trusted proxies like nginx).

@@ -3,9 +3,10 @@
 import { useActionState, useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Screen, Button, ubuntu } from '@iam/ui';
+import { Screen, Button } from '@iam/ui';
 import { AtSymbolIcon, KeyIcon, ExclamationCircleIcon, UserIcon } from '@heroicons/react/24/outline';
 import { register, type RegisterResult } from '@/app/lib/actions/register';
+import VerificationCodeForm from '@/app/ui/auth/verification-code-form';
 
 interface SignupWelcomeScreenProps {
     inviteError?: string;
@@ -58,18 +59,7 @@ export default function SignupWelcomeScreen({ inviteError }: SignupWelcomeScreen
     if (state && 'success' in state) {
         return (
             <Screen>
-                <div className='flex flex-col flex-1 bg-black px-4 py-6'>
-                    <h1 className={`${ubuntu.className} mb-3 text-2xl text-white`}>Check your email</h1>
-                    <p className='text-sm text-white/70'>
-                        We sent a verification link to your email address. Click the link to activate your account, then sign in.
-                    </p>
-                    <p className='mt-3 text-xs text-white/40'>
-                        The link expires in 24 hours. Check your spam folder if you don&apos;t see it.
-                    </p>
-                    <Link href='/signin' className='mt-4 text-sm text-white/50 hover:text-white/80 transition-colors'>
-                        Back to sign in
-                    </Link>
-                </div>
+                <VerificationCodeForm email={state.email} />
             </Screen>
         );
     }

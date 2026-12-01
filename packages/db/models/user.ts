@@ -15,6 +15,7 @@ export interface UserDocument extends Document {
   verified: boolean
   verifyToken?: string
   verifyTokenExpires?: Date
+  verifyAttempts?: number
   resetPasswordToken?: string
   resetPasswordExpires?: Date
   autoLoginToken?: string
@@ -40,6 +41,7 @@ const UserSchema = new Schema<UserDocument>(
     verified:                       { type: Boolean, default: false },
     verifyToken:                    String,
     verifyTokenExpires:             Date,
+    verifyAttempts:                 { type: Number, default: 0 },
     resetPasswordToken:             String,
     resetPasswordExpires:           Date,
     autoLoginToken:                 String,

@@ -8,11 +8,11 @@ import UserModel from "@/app/lib/models/user";
 import Invitation from "@/app/lib/models/invitation";
 import Friendship from "@/app/lib/models/friendship";
 import bcrypt from "bcrypt";
-import crypto from "crypto";
-import { sendVerificationEmail } from "@/app/lib/email";
+import { sendVerificationCodeEmail } from "@/app/lib/email";
+import { generateVerificationCode } from "@/app/lib/utils/verification-code";
 import { checkRegisterRateLimit } from "@/app/lib/utils/rate-limit";
 
-export type RegisterResult = { error: string } | { success: true } | undefined;
+export type RegisterResult = { error: string } | { success: true; email: string } | undefined;
 
 export async function register(formData: FormData): Promise<RegisterResult> {
   try {
@@ -61,8 +61,8 @@ export async function register(formData: FormData): Promise<RegisterResult> {
     if (existingUsername) return { error: "Username is already taken" };
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    const verifyToken = crypto.randomBytes(32).toString("hex");
-    const verifyTokenExpires = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    const verifyToken = generateVerificationCode();
+    const verifyTokenExpires = new Date(Date.now() + 10 * 60 * 1000);
 
     const newUser = new UserModel({
       email,
@@ -72,6 +72,7 @@ export async function register(formData: FormData): Promise<RegisterResult> {
       verified: false,
       verifyToken,
       verifyTokenExpires,
+      verifyAttempts: 0,
     });
 
     await newUser.save();
@@ -87,12 +88,12 @@ export async function register(formData: FormData): Promise<RegisterResult> {
     }
 
     try {
-      await sendVerificationEmail(email, verifyToken, username);
+      await sendVerificationCodeEmail(email, verifyToken, username);
     } catch (emailErr) {
       console.error("Verification email failed to send:", emailErr);
     }
 
-    return { success: true };
+    return { success: true, email };
   } catch (err) {
     console.error("Registration error:", err);
     return { error: "Failed to register. Please try again later." };

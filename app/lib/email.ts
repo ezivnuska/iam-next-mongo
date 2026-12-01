@@ -37,6 +37,24 @@ export async function sendVerificationEmail(email: string, token: string, userna
   if (error) throw new Error(error.message);
 }
 
+export async function sendVerificationCodeEmail(email: string, code: string, username: string) {
+  const safeUsername = escapeHtml(username);
+  const safeCode = escapeHtml(code);
+  const { error } = await resend.emails.send({
+    from: process.env.EMAIL_FROM!,
+    to: email,
+    subject: "Your verification code",
+    html: `
+      <p>Hi ${safeUsername},</p>
+      <p>Your verification code is:</p>
+      <p style="font-size: 2em; font-family: monospace; letter-spacing: 0.2em; font-weight: bold;">${safeCode}</p>
+      <p>Enter this code to complete your registration. It expires in 10 minutes.</p>
+      <p>If you didn't create an account, you can ignore this email.</p>
+    `,
+  });
+  if (error) throw new Error(error.message);
+}
+
 export async function sendInvitationEmail(to: string, inviterUsername: string, inviteToken: string) {
   const url = new URL('/signup', emailBaseUrl());
   url.searchParams.set('invite', inviteToken);
