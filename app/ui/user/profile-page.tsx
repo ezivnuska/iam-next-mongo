@@ -147,7 +147,7 @@ export default function ProfilePage({ username, userId, isOwnProfile, initialCon
     );
 
     return (
-        <PageContent header={contentHeader}>
+        <PageContent key={activeTab} header={contentHeader}>
             {(activeTab === 'posts' || activeTab === 'memories') && (
                 <PageContentList>
                     <EntryList
