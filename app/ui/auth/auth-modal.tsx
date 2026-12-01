@@ -12,10 +12,8 @@ interface AuthModalProps {
 
 export default function AuthModal({ isOpen, onClose, callbackUrl = '/' }: AuthModalProps) {
   return (
-    <Modal isOpen={isOpen} onClose={onClose}>
-      <div className="max-w-md">
-        <SigninForm callbackUrl={callbackUrl} onCancel={onClose} />
-      </div>
+    <Modal isOpen={isOpen} onClose={onClose} className='bg-black/80' contentClassName='relative w-full max-w-md'>
+      <SigninForm callbackUrl={callbackUrl} onCancel={onClose} dark={true} />
     </Modal>
   );
 }

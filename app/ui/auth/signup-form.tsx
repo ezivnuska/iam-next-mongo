@@ -2,9 +2,8 @@
 
 'use client';
 
-import { ubuntu } from '@iam/ui';
+import { ubuntu, Button, useHorizontalLayout } from '@iam/ui';
 import { AtSymbolIcon, KeyIcon, ExclamationCircleIcon, UserIcon } from '@heroicons/react/24/outline';
-import { Button } from '@iam/ui';
 import { useActionState, useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { register, type RegisterResult } from '@/app/lib/actions/register';
@@ -17,6 +16,7 @@ interface SignupFormProps {
 }
 
 export default function SignupForm({ onToggleMode, onCancel, callbackUrl: propCallbackUrl, dark = false }: SignupFormProps = {}) {
+  const isLandscape = useHorizontalLayout() === true;
   const searchParams = useSearchParams();
   const callbackUrl = propCallbackUrl || searchParams.get('callbackUrl') || '/';
   const inviteToken = searchParams.get('invite') || '';
@@ -74,8 +74,14 @@ export default function SignupForm({ onToggleMode, onCancel, callbackUrl: propCa
   const errorMessage = state && 'error' in state ? state.error : undefined;
 
   const labelClass = dark
-    ? 'mb-2 mt-3 block text-s font-medium text-white'
-    : 'mb-2 mt-3 block text-s font-medium text-gray-900';
+    ? `font-medium text-white text-s ${isLandscape ? '' : 'mb-2 mt-3 block'}`
+    : `font-medium text-gray-900 text-s ${isLandscape ? '' : 'mb-2 mt-3 block'}`;
+
+  const formClass = isLandscape
+    ? `grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 ${dark ? '' : 'rounded-lg bg-gray-50 px-4 py-2'}`
+    : `flex flex-col flex-1 ${dark ? '' : 'rounded-lg bg-gray-50 px-4 py-2'}`;
+
+  const colSpan2 = isLandscape ? 'col-span-2' : '';
 
   const inputClass = dark
     ? 'peer block w-full rounded-md border border-white/40 bg-transparent text-white py-[9px] pl-10 text-sm outline-2 placeholder:text-white/40'
@@ -90,7 +96,7 @@ export default function SignupForm({ onToggleMode, onCancel, callbackUrl: propCa
     : 'pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900';
 
   return (
-    <form action={formAction} className={`flex flex-col flex-1 ${dark ? '' : 'rounded-lg bg-gray-50 px-4 py-2'}`}>
+    <form action={formAction} className={formClass}>
       <label className={labelClass} htmlFor='username'>Username</label>
       <div className='relative'>
         <input
@@ -158,7 +164,7 @@ export default function SignupForm({ onToggleMode, onCancel, callbackUrl: propCa
       {inviteToken && <input type='hidden' name='inviteToken' value={inviteToken} />}
       {inviteEmail && <input type='hidden' name='email' value={inviteEmail} />}
 
-      <div className='flex flex-col gap-2 mt-4 px-4'>
+      <div className={`flex flex-col gap-2 mt-4 ${colSpan2}`}>
         <Button
           type='submit'
           className={dark ? 'w-full bg-white text-gray-900 hover:bg-gray-100 active:bg-gray-200' : 'w-full'}

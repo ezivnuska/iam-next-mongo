@@ -3,7 +3,7 @@
 'use client';
 
 import { AtSymbolIcon, KeyIcon, ExclamationCircleIcon } from '@heroicons/react/24/outline';
-import { Button } from '@iam/ui';
+import { Button, useHorizontalLayout } from '@iam/ui';
 import { useActionState, useState, useRef } from 'react';
 import { authenticate } from '@/app/lib/actions/authenticate';
 import { useSearchParams } from 'next/navigation';
@@ -19,6 +19,7 @@ export default function SigninForm({ callbackUrl: propCallbackUrl, dark = false,
   const callbackUrl = propCallbackUrl || searchParams.get('callbackUrl') || '/';
   const emailRef = useRef<HTMLInputElement>(null);
   const [resendStatus, setResendStatus] = useState<'idle' | 'sending' | 'sent'>('idle');
+  const isLandscape = useHorizontalLayout() === true;
 
   const [errorMessage, formAction, isPending] = useActionState<string | undefined, FormData>(
     async (_prevState, formData) => {
@@ -48,8 +49,8 @@ export default function SigninForm({ callbackUrl: propCallbackUrl, dark = false,
   }
 
   const labelClass = dark
-    ? 'mb-2 mt-3 block text-s font-medium text-white'
-    : 'mb-2 mt-3 block text-s font-medium text-gray-900';
+    ? `font-medium text-white text-s ${isLandscape ? '' : 'mb-2 mt-3 block'}`
+    : `font-medium text-gray-900 text-s ${isLandscape ? '' : 'mb-2 mt-3 block'}`;
 
   const inputClass = dark
     ? 'peer block w-full rounded-md border border-white/40 bg-transparent text-white py-[9px] pl-10 text-sm outline-2 placeholder:text-white/40'
@@ -59,8 +60,14 @@ export default function SigninForm({ callbackUrl: propCallbackUrl, dark = false,
     ? 'pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-white/40 peer-focus:text-white'
     : 'pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900';
 
+  const formClass = isLandscape
+    ? `grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 ${dark ? '' : 'rounded-lg bg-gray-50 px-4 py-2'}`
+    : `flex flex-col flex-1 ${dark ? '' : 'rounded-lg bg-gray-50 px-4 py-2'}`;
+
+  const colSpan2 = isLandscape ? 'col-span-2' : '';
+
   return (
-    <form action={formAction} className={`flex flex-col flex-1 ${dark ? '' : 'rounded-lg bg-gray-50 px-4 py-2'}`}>
+    <form action={formAction} className={formClass}>
       <label className={labelClass} htmlFor='email'>Email</label>
       <div className='relative'>
         <input
@@ -91,24 +98,25 @@ export default function SigninForm({ callbackUrl: propCallbackUrl, dark = false,
 
       <input type='hidden' name='redirectTo' value={callbackUrl} />
 
-      <div className='flex flex-col gap-2 mt-4 px-4'>
-        <Button
-          type='submit'
-          className={dark ? 'w-full bg-white text-gray-900 hover:bg-gray-100 active:bg-gray-200' : 'w-full'}
-          aria-disabled={isPending}
-        >
-          Sign in
-        </Button>
-
-        {onCancel && (
-          <button
-            type='button'
-            onClick={onCancel}
-            className={`w-full text-sm transition-colors cursor-pointer ${dark ? 'text-white/40 hover:text-white/70' : 'text-gray-400 hover:text-gray-600'}`}
+      <div className={`flex flex-col gap-2 mt-4 ${colSpan2}`}>
+        <div className='flex flex-row gap-2'>
+          {onCancel && (
+            <button
+              type='button'
+              onClick={onCancel}
+              className={`flex-1 text-sm transition-colors cursor-pointer ${dark ? 'text-white/40 hover:text-white/70' : 'text-gray-400 hover:text-gray-600'}`}
+            >
+              Cancel
+            </button>
+          )}
+          <Button
+            type='submit'
+            className={`flex-1 ${dark ? 'bg-white text-gray-900 hover:bg-gray-100 active:bg-gray-200' : ''}`}
+            aria-disabled={isPending}
           >
-            Cancel
-          </button>
-        )}
+            Sign in
+          </Button>
+        </div>
 
         {displayError && (
           <div className='space-y-1 mt-1'>
