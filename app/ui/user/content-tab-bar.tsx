@@ -84,10 +84,10 @@ export default function ContentTabBar({ tabs, activeTab, onTabChange }: ContentT
                         tabIndex={isActive ? 0 : -1}
                         onClick={() => !isActive && onTabChange(tab.value)}
                         className={clsx(
-                            'flex items-center overflow-hidden transition-all duration-300 ease-in-out cursor-pointer',
+                            'flex items-center basis-12 overflow-hidden transition-all duration-300 ease-in-out cursor-pointer',
                             isActive
-                                ? 'flex-1 px-4 justify-between text-white bg-gray-700'
-                                : 'flex-none w-12 justify-center text-gray-400 hover:text-white',
+                                ? 'grow shrink px-4 justify-between text-white bg-gray-700'
+                                : 'grow-0 shrink-0 justify-center text-gray-400 hover:text-white',
                         )}
                     >
                         <div className='flex items-center'>

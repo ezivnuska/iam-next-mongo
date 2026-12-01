@@ -122,21 +122,20 @@ export default function ProfilePage({ username, userId, isOwnProfile, initialCon
         },
     ];
 
-    const contentHeader = isOwnProfile ? (
-        <ContentTabBar tabs={headerTabs} activeTab={activeTab} onTabChange={(t) => router.push(`?t=${t}`, { scroll: false })} />
-    ) : (
-        <HeaderBar className='px-4 justify-between text-white bg-gray-900 border-b border-gray-700'>
-            <UserIdentity username={username} avatar={avatar} size={40} />
-            <div className='flex items-center gap-2'>
-                <MessageButton userId={userId} username={username} />
-                <FriendshipButton userId={userId} username={username} />
-            </div>
-        </HeaderBar>
-    );
-
     return (
         <>
-        <PageContent key={activeTab} header={contentHeader}>
+        {isOwnProfile ? (
+            <ContentTabBar tabs={headerTabs} activeTab={activeTab} onTabChange={(t) => router.push(`?t=${t}`, { scroll: false })} />
+        ) : (
+            <HeaderBar className='px-4 justify-between text-white bg-gray-900 border-b border-gray-700'>
+                <UserIdentity username={username} avatar={avatar} size={40} />
+                <div className='flex items-center gap-2'>
+                    <MessageButton userId={userId} username={username} />
+                    <FriendshipButton userId={userId} username={username} />
+                </div>
+            </HeaderBar>
+        )}
+        <PageContent key={activeTab}>
             {activeTab === 'posts' && (
                 <PageContentList>
                     <EntryList
