@@ -30,10 +30,10 @@ export default function CommentFormModal({
       onClose={onClose}
       position="fixed"
       className="bg-black bg-opacity-50"
-      contentClassName="bg-white rounded-lg p-6 max-w-lg w-full mx-4"
+      contentClassName="bg-gray-900 rounded-lg p-6 max-w-lg w-full mx-4"
       showCloseButton
     >
-      <h3 className="text-lg font-semibold mb-4">{title}</h3>
+      <h3 className="text-lg font-semibold text-white mb-4">{title}</h3>
       <CommentForm
         refId={refId}
         refType={refType}

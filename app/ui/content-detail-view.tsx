@@ -90,7 +90,7 @@ export default function ContentDetailView({ item }: ContentDetailViewProps) {
                 {item.contentType === 'post' && (
                     <div className='flex flex-col gap-2'>
                         {item.content && (
-                            <div className='text-gray-900'>
+                            <div className='text-white'>
                                 <p>{item.content}</p>
                                 {item.linkUrl && item.linkPreview ? (
                                     <LinkPreviewCard
@@ -114,7 +114,7 @@ export default function ContentDetailView({ item }: ContentDetailViewProps) {
                     </div>
                 )}
 
-                <div className='flex items-center gap-2 text-sm text-gray-600'>
+                <div className='flex items-center gap-2 text-sm text-gray-400'>
                     <LikeButton
                         itemId={item.id}
                         itemType={refType}
@@ -126,9 +126,9 @@ export default function ContentDetailView({ item }: ContentDetailViewProps) {
                         onClick={handleOpenCommentForm}
                         aria-label='Add comment'
                     >
-                        <CommentIcon className='w-5 h-5 text-gray-600 hover:text-blue-300' />
+                        <CommentIcon className='w-5 h-5 text-gray-400 hover:text-sky-400' />
                     </button>
-                    <span className='text-sm font-medium text-gray-700'>{commentCount}</span>
+                    <span className='text-sm font-medium text-gray-400'>{commentCount}</span>
                 </div>
 
                 <div className='pb-4'>
@@ -154,7 +154,7 @@ export default function ContentDetailView({ item }: ContentDetailViewProps) {
                             sizes='100vw'
                         />
                         <button
-                            className='absolute top-4 right-4 bg-white rounded-full px-3 py-1 shadow text-black z-10'
+                            className='absolute top-4 right-4 bg-gray-800 rounded-full px-3 py-1 shadow text-white z-10'
                             onClick={closeImageModal}
                         >✕</button>
                     </div>

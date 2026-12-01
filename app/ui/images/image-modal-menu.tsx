@@ -53,7 +53,7 @@ export default function ImageModalMenu({
 
 	return (
 		<div
-			className='absolute bottom-0 left-0 right-0 flex flex-col bg-white rounded-t-lg shadow-2xl'
+			className='absolute bottom-0 left-0 right-0 flex flex-col bg-gray-900 rounded-t-lg shadow-2xl'
 			onClick={e => e.stopPropagation()}
 		>
 			<CommentPanel
@@ -65,7 +65,7 @@ export default function ImageModalMenu({
 			/>
 
 			{/* Footer bar — always visible */}
-			<div className='flex items-center justify-between px-2 py-1 bg-gray-50 rounded-t-lg'>
+			<div className='flex items-center justify-between px-2 py-1 bg-gray-800 rounded-t-lg'>
 				<div className='flex items-center gap-1'>
 					<LikeButton
 						itemId={imageId}
@@ -77,7 +77,7 @@ export default function ImageModalMenu({
 					/>
 					<button
 						onClick={handleToggleExpanded}
-						className='flex items-center gap-1 p-1 text-gray-600 hover:text-blue-500 transition-colors'
+						className='flex items-center gap-1 p-1 text-gray-400 hover:text-sky-400 transition-colors'
 						aria-label={expanded ? 'Collapse comments' : 'Show comments'}
 					>
 						<CommentIcon className='w-5 h-5' />

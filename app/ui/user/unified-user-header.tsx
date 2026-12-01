@@ -76,11 +76,11 @@ export default function UnifiedUserHeader({
 
   const secondaryText = getSecondaryText();
 
-  const usernameClasses = `font-semibold text-md text-gray-900 ${
+  const usernameClasses = `font-semibold text-md text-white ${
     variant === 'compact' ? 'text-sm leading-tight' : ''
   }`;
 
-  const secondaryClasses = `text-xs text-gray-500 ${
+  const secondaryClasses = `text-xs text-gray-400 ${
     variant === 'compact' ? 'leading-tight' : ''
   }`;
 
@@ -141,7 +141,7 @@ export default function UnifiedUserHeader({
 
   return (
     <div
-      className={`${containerClasses[variant]} ${clickable ? 'cursor-pointer p-2 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors' : ''} ${className}`}
+      className={`${containerClasses[variant]} ${clickable ? 'cursor-pointer p-2 rounded-lg border border-gray-700 hover:bg-gray-800 transition-colors' : ''} ${className}`}
       onClick={clickable ? handleUsernameClick : undefined}
     >
       {renderAvatar()}

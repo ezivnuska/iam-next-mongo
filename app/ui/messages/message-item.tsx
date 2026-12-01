@@ -54,10 +54,10 @@ export default function MessageItem({ message, isSelf, onDelete }: MessageItemPr
       </div>
       <div className='flex flex-col min-w-0'>
         <div className='flex items-baseline gap-2 mb-1'>
-          <span className='text-xs font-medium text-gray-700'>{message.from.username}</span>
+          <span className='text-xs font-medium text-gray-300'>{message.from.username}</span>
           <span className='text-xs text-gray-400'>{formatRelativeTime(message.createdAt)}</span>
         </div>
-        <div className='px-3 py-2 rounded-2xl rounded-bl-sm text-sm break-words bg-gray-100 text-gray-900'>
+        <div className='px-3 py-2 rounded-2xl rounded-bl-sm text-sm break-words bg-gray-700 text-white'>
           {message.text}
         </div>
       </div>

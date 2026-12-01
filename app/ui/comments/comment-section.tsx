@@ -24,7 +24,7 @@ export default function CommentSection({
 }: CommentSectionProps) {
   if (loading) {
     return (
-      <div className={`text-center py-4 text-gray-500 ${className}`}>
+      <div className={`text-center py-4 text-gray-400 ${className}`}>
         {loadingMessage}
       </div>
     )
@@ -32,7 +32,7 @@ export default function CommentSection({
 
   if (comments.length === 0) {
     return (
-      <div className={`text-center py-4 text-gray-500 ${className}`}>
+      <div className={`text-center py-4 text-gray-400 ${className}`}>
         {emptyMessage}
       </div>
     )

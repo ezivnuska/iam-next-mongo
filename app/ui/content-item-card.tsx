@@ -77,7 +77,7 @@ export default function ContentItemCard({
       >
         {isCompact ? (
           <>
-            {item.content && <p className='text-sm text-gray-900 truncate'>{item.content}</p>}
+            {item.content && <p className='text-sm text-white truncate'>{item.content}</p>}
             {item.linkUrl && item.linkPreview ? (
               <LinkPreviewCard
                 linkUrl={item.linkUrl}
@@ -92,7 +92,7 @@ export default function ContentItemCard({
             )}
           </>
         ) : (
-          <div className='flex flex-col gap-1 py-1 text-gray-900'>
+          <div className='flex flex-col gap-1 py-1 text-white'>
             {item.content && <p>{item.content}</p>}
             {item.linkUrl && item.linkPreview ? (
               <LinkPreviewCard

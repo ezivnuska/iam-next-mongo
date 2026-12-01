@@ -38,7 +38,7 @@ export default function ComposeForm({ onSend, disabled }: ComposeFormProps) {
   const canSend = text.trim().length > 0 && !sending && !disabled
 
   return (
-    <div className='p-3 border-t border-gray-200 flex gap-2 items-end'>
+    <div className='p-3 border-t border-gray-700 flex gap-2 items-end'>
       <textarea
         ref={textareaRef}
         value={text}
@@ -47,7 +47,7 @@ export default function ComposeForm({ onSend, disabled }: ComposeFormProps) {
         placeholder='Write a message...'
         disabled={sending || disabled}
         rows={1}
-        className='flex-1 px-3 py-2 border border-gray-300 rounded-2xl text-sm resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-gray-900 placeholder:text-gray-400 max-h-32 overflow-y-auto'
+        className='flex-1 px-3 py-2 border border-gray-600 rounded-2xl text-sm resize-none focus:outline-none focus:ring-2 focus:ring-sky-500 bg-gray-800 text-white placeholder:text-gray-500 max-h-32 overflow-y-auto'
         style={{ minHeight: '36px' }}
       />
       <button

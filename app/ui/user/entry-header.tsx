@@ -18,7 +18,7 @@ export default function EntryHeader({ username, avatar, avatarSize = 36, created
                 <UserAvatar username={username} avatar={avatar} size={avatarSize} />
             </div>
             <div className='flex flex-col min-w-0'>
-                <span className='font-semibold text-sm text-gray-900 leading-tight truncate'>{username}</span>
+                <span className='font-semibold text-sm text-white leading-tight truncate'>{username}</span>
                 <span className='text-xs text-gray-400 leading-tight whitespace-nowrap'>{formatRelativeTime(createdAt)}</span>
             </div>
         </div>

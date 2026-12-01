@@ -29,17 +29,17 @@ export default function MemoryContent({
     return (
         <div className='flex flex-col gap-1 min-w-0'>
             {memoryDate && (
-                <p className={`font-bold text-gray-900${isDetail ? ' text-lg' : ' text-sm'}${isCompact ? ' truncate' : ''}`}>
+                <p className={`font-bold text-white${isDetail ? ' text-lg' : ' text-sm'}${isCompact ? ' truncate' : ''}`}>
                     {memoryDate}
                 </p>
             )}
             {title && (
-                <p className={`font-semibold text-gray-600${isDetail ? ' text-base' : ' text-sm'}${isCompact ? ' truncate' : ''}`}>
+                <p className={`font-semibold text-gray-300${isDetail ? ' text-base' : ' text-sm'}${isCompact ? ' truncate' : ''}`}>
                     {title}
                 </p>
             )}
             {isDetail && content && (
-                <p className='whitespace-pre-wrap font-normal text-gray-900'>
+                <p className='whitespace-pre-wrap font-normal text-white'>
                     {content}
                 </p>
             )}

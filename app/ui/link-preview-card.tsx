@@ -15,7 +15,7 @@ interface LinkPreviewCardProps {
   onClick?: (e: React.MouseEvent) => void;
 }
 
-export default function LinkPreviewCard({ linkUrl, linkPreview, compact = false, dark = false, onClick }: LinkPreviewCardProps) {
+export default function LinkPreviewCard({ linkUrl, linkPreview, compact = false, dark = true, onClick }: LinkPreviewCardProps) {
   const { title, description, siteName } = linkPreview;
   const image = linkPreview.image && /^https?:\/\//i.test(linkPreview.image) ? linkPreview.image : undefined;
   const domain = (() => {

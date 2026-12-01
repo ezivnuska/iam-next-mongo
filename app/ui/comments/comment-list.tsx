@@ -30,14 +30,14 @@ export default function CommentList({ comments, onDelete }: CommentListProps) {
 						</div>
 						<div className='flex-1 min-w-0'>
 							<div className='flex items-center gap-2 mb-1'>
-								<span className='font-semibold text-sm text-gray-900'>
+								<span className='font-semibold text-sm text-white'>
 									{comment.author.username}
 								</span>
-								<span className='text-xs text-gray-500'>
+								<span className='text-xs text-gray-400'>
 									{formatRelativeTime(comment.createdAt)}
 								</span>
 							</div>
-							<p className='text-sm whitespace-pre-wrap wrap-break-word text-gray-900'>
+							<p className='text-sm whitespace-pre-wrap wrap-break-word text-white'>
 								{comment.content}
 							</p>
 						</div>
@@ -48,7 +48,7 @@ export default function CommentList({ comments, onDelete }: CommentListProps) {
 										e.stopPropagation();
 										onDelete(comment.id);
 									}}
-									className='p-1 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors'
+									className='p-1 text-gray-400 hover:text-red-400 hover:bg-red-900/30 rounded transition-colors'
 									aria-label='Delete comment'
 								>
 									<TrashIcon className='w-5 h-5' />

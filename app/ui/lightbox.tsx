@@ -32,7 +32,7 @@ export default function Lightbox({ src, alt, onClose, positionText, touchHandler
           onClick={e => e.stopPropagation()}
         />
         <button
-          className='absolute top-4 right-4 bg-white rounded-full px-3 py-1 shadow text-black z-10'
+          className='absolute top-4 right-4 bg-gray-800 rounded-full px-3 py-1 shadow text-white z-10'
           onClick={onClose}
         >
           ✕

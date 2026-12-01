@@ -37,7 +37,7 @@ export default function DeleteAccountSection() {
     if (!confirming) {
         return (
             <div className='flex flex-col gap-2'>
-                <p className='text-sm text-gray-600'>Permanently deletes your account and all associated content.</p>
+                <p className='text-sm text-gray-400'>Permanently deletes your account and all associated content.</p>
                 <button
                     onClick={() => setConfirming(true)}
                     className='self-start px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 transition-colors'
@@ -50,10 +50,10 @@ export default function DeleteAccountSection() {
 
     return (
         <div className='flex flex-col gap-3'>
-            <p className='text-sm text-gray-700'>
+            <p className='text-sm text-gray-300'>
                 This cannot be undone. All your posts, memories, images, and account data will be permanently deleted.
             </p>
-            <p className='text-sm text-gray-700'>
+            <p className='text-sm text-gray-300'>
                 Type <span className='font-mono font-semibold'>{username}</span> to confirm.
             </p>
             <input
@@ -61,11 +61,11 @@ export default function DeleteAccountSection() {
                 value={input}
                 onChange={e => setInput(e.target.value)}
                 placeholder={username}
-                className='w-full max-w-xs border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-300'
+                className='w-full max-w-xs border border-gray-600 bg-gray-800 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 placeholder:text-gray-500'
                 disabled={loading}
                 autoFocus
             />
-            {error && <p className='text-sm text-red-600'>{error}</p>}
+            {error && <p className='text-sm text-red-400'>{error}</p>}
             <div className='flex gap-2'>
                 <button
                     onClick={handleDelete}
@@ -77,7 +77,7 @@ export default function DeleteAccountSection() {
                 <button
                     onClick={() => { setConfirming(false); setInput(''); }}
                     disabled={loading}
-                    className='px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors'
+                    className='px-4 py-2 text-sm font-medium text-gray-300 bg-gray-700 rounded-lg hover:bg-gray-600 transition-colors'
                 >
                     Cancel
                 </button>

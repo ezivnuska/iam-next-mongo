@@ -51,7 +51,7 @@ export default function PageContent({ children, header, scrollable = true, loadi
     const easing = headerVisible ? 'ease-out' : 'ease-in';
 
     return (
-        <div className='@container/page relative flex flex-1 flex-col min-h-0 min-w-0 w-full bg-white overflow-hidden'>
+        <div className='@container/page relative flex flex-1 flex-col min-h-0 min-w-0 w-full bg-gray-900 overflow-hidden'>
             {header && (
                 <div
                     ref={headerRef}

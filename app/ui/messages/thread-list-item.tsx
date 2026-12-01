@@ -22,8 +22,8 @@ export default function ThreadListItem({ thread, isActive, onSelect }: ThreadLis
   return (
     <button
       onClick={onSelect}
-      className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-gray-50 ${
-        isActive ? 'bg-blue-50 border-l-2 border-blue-500' : 'border-l-2 border-transparent'
+      className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-gray-800 ${
+        isActive ? 'bg-gray-700 border-l-2 border-blue-500' : 'border-l-2 border-transparent'
       }`}
     >
       <div className='w-10 h-10 shrink-0'>
@@ -34,7 +34,7 @@ export default function ThreadListItem({ thread, isActive, onSelect }: ThreadLis
         <div className='flex items-center justify-between gap-2 mb-0.5'>
           <span
             className={`text-sm truncate ${
-              unreadCount > 0 ? 'font-semibold text-gray-900' : 'font-medium text-gray-700'
+              unreadCount > 0 ? 'font-semibold text-white' : 'font-medium text-gray-300'
             }`}
           >
             {participant.username}
@@ -47,7 +47,7 @@ export default function ThreadListItem({ thread, isActive, onSelect }: ThreadLis
         <div className='flex items-center justify-between gap-2'>
           <p
             className={`text-xs truncate ${
-              unreadCount > 0 ? 'text-gray-800' : 'text-gray-500'
+              unreadCount > 0 ? 'text-gray-200' : 'text-gray-500'
             }`}
           >
             {isSelf ? `You: ${lastMessage.text}` : lastMessage.text}

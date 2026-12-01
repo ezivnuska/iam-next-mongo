@@ -94,7 +94,7 @@ export default function LikeButton({
 				strokeWidth={2}
 			/>
 			{data.likeCount > 0 && (
-				<span className={`text-sm font-medium ${data.liked ? 'text-red-500' : 'text-gray-700'}`}>
+				<span className={`text-sm font-medium ${data.liked ? 'text-red-500' : 'text-gray-300'}`}>
 					{data.likeCount}
 				</span>
 			)}

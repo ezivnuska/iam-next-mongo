@@ -83,7 +83,7 @@ export default function FriendsView({ userId, isOwnProfile = true }: FriendsView
         <div className='flex flex-col gap-6 px-4 py-4'>
             {pendingRequests.length > 0 && (
                 <section className='flex flex-col gap-3'>
-                    <h2 className='text-sm font-semibold text-gray-500 uppercase tracking-wide'>
+                    <h2 className='text-sm font-semibold text-gray-400 uppercase tracking-wide'>
                         Pending requests ({pendingRequests.length})
                     </h2>
                     <div className='flex flex-col gap-2'>

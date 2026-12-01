@@ -83,7 +83,7 @@ export default function ImageGallery({ authorized, images, onDeleted, onImageUpd
                     sizes='(max-width: 600px) 50vw, (max-width: 1024px) 33vw, 25vw'
                   />
                 ) : (
-                  <div className='w-full h-full flex items-center justify-center bg-gray-200 text-gray-500 text-sm'>
+                  <div className='w-full h-full flex items-center justify-center bg-gray-700 text-gray-400 text-sm'>
                     No preview
                   </div>
                 )}

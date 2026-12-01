@@ -106,7 +106,7 @@ export default function EntryList({ initialContent, editable = false, contentTyp
         <div>
             <div className='space-y-4 px-2'>
                 {filteredContent.length === 0 ? (
-                    <p className='text-gray-500'>No content to display</p>
+                    <p className='text-gray-400'>No content to display</p>
                 ) : (
                     filteredContent.map(item => (
                         <ContentItemCard
