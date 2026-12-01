@@ -3,9 +3,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { ArrowUpTrayIcon, DocumentPlusIcon } from '@heroicons/react/24/outline';
+import { ArrowUpTrayIcon, DocumentPlusIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { PageContent, PageContentRow, PageContentList, PageHeader, useHorizontalLayout, useSmallScreen, useFooter } from '@iam/ui';
+import { PageContent, PageContentRow, PageContentList, PageHeader, Modal, useHorizontalLayout, useSmallScreen, useFooter } from '@iam/ui';
 import { useUser } from '@/app/lib/providers/user-provider';
 import EntryList from '@/app/ui/user/entry-list';
 import ImagesClient from '@/app/ui/images/images-client';
@@ -14,6 +14,7 @@ import FriendshipButton from '@/app/ui/friendship/friendship-button'
 import MessageButton from '@/app/ui/messages/message-button';
 import UserIdentity from '@/app/ui/user/user-identity';
 import FindOrInviteForm from '@/app/ui/find-or-invite-form';
+import PendingInvitationsList from '@/app/ui/friends/pending-invitations-list';
 import { getPendingRequests } from '@/app/lib/actions/friendships';
 import { useFriendshipSocketEvents } from '@/app/lib/hooks/useFriendshipSocketEvents';
 import { MemoriesIcon, PostsIcon, ImagesIcon, FriendsIcon, SettingsIcon } from '@/app/ui/icons/tab-icons';
@@ -57,6 +58,8 @@ export default function ProfilePage({ username, userId, isOwnProfile, initialCon
     const [entryTrigger, setEntryTrigger] = useState(0);
     const [uploadTrigger, setUploadTrigger] = useState(0);
     const [pendingCount, setPendingCount] = useState(0);
+    const [findModalOpen, setFindModalOpen] = useState(false);
+    const [inviteRefreshTrigger, setInviteRefreshTrigger] = useState(0);
     const { setFooter } = useFooter();
 
     useEffect(() => {
@@ -126,6 +129,16 @@ export default function ProfilePage({ username, userId, isOwnProfile, initialCon
                     <ArrowUpTrayIcon className='w-6 h-6' />
                 </button>
             );
+        } else if (activeTab === 'friends') {
+            headerActions = (
+                <button
+                    onClick={() => setFindModalOpen(true)}
+                    className='flex items-center text-sky-200 hover:text-white transition-colors cursor-pointer'
+                    aria-label='Find users'
+                >
+                    <MagnifyingGlassIcon className='w-6 h-6' />
+                </button>
+            );
         }
     }
 
@@ -147,6 +160,7 @@ export default function ProfilePage({ username, userId, isOwnProfile, initialCon
     );
 
     return (
+        <>
         <PageContent key={activeTab} header={contentHeader}>
             {(activeTab === 'posts' || activeTab === 'memories') && (
                 <PageContentList>
@@ -169,7 +183,7 @@ export default function ProfilePage({ username, userId, isOwnProfile, initialCon
             )}
             {activeTab === 'friends' && (
                 <PageContentList>
-                    {isOwnProfile && <FindOrInviteForm />}
+                    {isOwnProfile && <PendingInvitationsList refreshTrigger={inviteRefreshTrigger} />}
                     <FriendsView userId={userId} isOwnProfile={isOwnProfile} />
                 </PageContentList>
             )}
@@ -182,5 +196,20 @@ export default function ProfilePage({ username, userId, isOwnProfile, initialCon
                 </PageContentList>
             )}
         </PageContent>
+        {isOwnProfile && (
+            <Modal
+                isOpen={findModalOpen}
+                onClose={() => setFindModalOpen(false)}
+                className='bg-black/80'
+                contentClassName='relative w-full max-w-[375px]'
+            >
+                <FindOrInviteForm
+                    dark
+                    onClose={() => setFindModalOpen(false)}
+                    onInviteSent={() => setInviteRefreshTrigger(n => n + 1)}
+                />
+            </Modal>
+        )}
+        </>
     );
 }

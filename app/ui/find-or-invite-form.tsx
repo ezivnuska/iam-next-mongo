@@ -17,7 +17,13 @@ type State =
     | { kind: 'invited'; email: string }
     | { kind: 'error'; message: string };
 
-export default function FindOrInviteForm() {
+interface FindOrInviteFormProps {
+    dark?: boolean;
+    onClose?: () => void;
+    onInviteSent?: () => void;
+}
+
+export default function FindOrInviteForm({ dark = false, onClose, onInviteSent }: FindOrInviteFormProps) {
     const [email, setEmail] = useState('');
     const [loading, setLoading] = useState(false);
     const [state, setState] = useState<State>({ kind: 'idle' });
@@ -45,6 +51,8 @@ export default function FindOrInviteForm() {
         try {
             await sendInviteAction(state.email);
             setState({ kind: 'invited', email: state.email });
+            onInviteSent?.();
+            onClose?.();
         } catch {
             setState({ kind: 'error', message: 'Failed to send invitation.' });
         } finally {
@@ -55,10 +63,17 @@ export default function FindOrInviteForm() {
     const reset = () => { setState({ kind: 'idle' }); setEmail(''); };
 
     return (
-        <div className='px-4 pb-4'>
-            <div className='mb-4'>
-                <h2 className='text-lg font-bold text-gray-900'>Find Users. Invite Friends.</h2>
-                <p className='mt-1 text-sm text-gray-500'>Search users by email. Ask them to connect, or invite them to join.</p>
+        <div className='px-4 py-6 flex flex-col gap-4'>
+            <div className='flex items-start justify-between gap-2'>
+                <div>
+                    <h2 className={`text-lg font-bold ${dark ? 'text-white' : 'text-gray-900'}`}>Find Users. Invite Friends.</h2>
+                    <p className={`mt-1 text-sm ${dark ? 'text-gray-300' : 'text-gray-500'}`}>Search by email to connect or invite.</p>
+                </div>
+                {onClose && (
+                    <button onClick={onClose} className={`shrink-0 mt-0.5 ${dark ? 'text-white/40 hover:text-white/70' : 'text-gray-400 hover:text-gray-600'}`} aria-label='Close'>
+                        ✕
+                    </button>
+                )}
             </div>
             <form onSubmit={handleSearch} className='flex gap-2'>
                 <input
@@ -66,56 +81,56 @@ export default function FindOrInviteForm() {
                     value={email}
                     onChange={e => setEmail(e.target.value)}
                     placeholder='Search by email'
-                    className='flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300'
+                    className={`flex-1 border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 ${dark ? 'border-white/40 bg-transparent text-white placeholder-white/40 focus:ring-white/30' : 'border-gray-300 focus:ring-blue-300'}`}
                     required
                     disabled={loading}
                 />
                 <button
                     type='submit'
                     disabled={loading}
-                    className='px-4 py-2 text-sm font-medium bg-gray-900 text-white rounded-lg disabled:opacity-50'
+                    className={`px-4 py-2 text-sm font-medium rounded-lg disabled:opacity-50 ${dark ? 'bg-white text-gray-900' : 'bg-gray-900 text-white'}`}
                 >
                     {loading ? '…' : 'Search'}
                 </button>
             </form>
 
             {state.kind === 'found' && (
-                <div className='mt-3 flex items-center justify-between gap-3'>
+                <div className='flex items-center justify-between gap-3'>
                     <div className='flex items-center gap-3 min-w-0'>
-                        <Link href={`/users/${state.user.username}`} className='text-sm font-medium text-blue-600 hover:underline truncate'>
+                        <Link href={`/users/${state.user.username}`} className={`text-sm font-medium hover:underline truncate ${dark ? 'text-sky-300' : 'text-blue-600'}`}>
                             {state.user.username}
                         </Link>
                         <FriendshipButton userId={state.user.id} username={state.user.username} />
                     </div>
-                    <button onClick={reset} className='text-xs text-gray-400 hover:text-gray-600 shrink-0'>Clear</button>
+                    <button onClick={reset} className={`text-xs shrink-0 ${dark ? 'text-white/40 hover:text-white/60' : 'text-gray-400 hover:text-gray-600'}`}>Clear</button>
                 </div>
             )}
 
             {state.kind === 'not-found' && (
-                <div className='mt-3 flex items-center justify-between text-sm'>
-                    <span className='text-gray-500'>No account found.</span>
+                <div className='flex items-center justify-between text-sm'>
+                    <span className={dark ? 'text-gray-300' : 'text-gray-500'}>No account found.</span>
                     <div className='flex gap-2'>
                         <button
                             onClick={handleInvite}
                             disabled={loading || state.alreadyInvited}
-                            className='text-sm font-medium text-blue-600 hover:underline disabled:opacity-50 disabled:cursor-not-allowed disabled:no-underline'
+                            className={`text-sm font-medium hover:underline disabled:opacity-50 disabled:cursor-not-allowed disabled:no-underline ${dark ? 'text-sky-300' : 'text-blue-600'}`}
                         >
                             {state.alreadyInvited ? 'Invitation sent' : 'Send invitation'}
                         </button>
-                        <button onClick={reset} className='text-xs text-gray-400 hover:text-gray-600'>Clear</button>
+                        <button onClick={reset} className={`text-xs ${dark ? 'text-white/40 hover:text-white/60' : 'text-gray-400 hover:text-gray-600'}`}>Clear</button>
                     </div>
                 </div>
             )}
 
             {state.kind === 'invited' && (
-                <div className='mt-3 flex items-center justify-between text-sm'>
-                    <span className='text-gray-600'>Invitation sent to <span className='font-medium'>{state.email}</span>.</span>
-                    <button onClick={reset} className='text-xs text-gray-400 hover:text-gray-600'>Clear</button>
+                <div className='flex items-center justify-between text-sm'>
+                    <span className={dark ? 'text-gray-300' : 'text-gray-600'}>Invitation sent to <span className='font-medium'>{state.email}</span>.</span>
+                    <button onClick={reset} className={`text-xs ${dark ? 'text-white/40 hover:text-white/60' : 'text-gray-400 hover:text-gray-600'}`}>Clear</button>
                 </div>
             )}
 
             {state.kind === 'error' && (
-                <p className='mt-3 text-sm text-red-600'>{state.message}</p>
+                <p className={`text-sm ${dark ? 'text-red-400' : 'text-red-600'}`}>{state.message}</p>
             )}
         </div>
     );
