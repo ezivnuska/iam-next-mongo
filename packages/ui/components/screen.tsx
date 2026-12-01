@@ -43,10 +43,11 @@ export default function Screen({
     const isPortrait = horizontalLayout === false;
 
     const isSmallScreen = useSmallScreen();
+    const isWideScreen = !useSmallScreen(1286);
 
-    const leftAsideWidth = isLandscape ? (layout === 'game' ? '10vw' : (isSmallScreen ? '10vw' : '15vw')) : undefined;
-    const rightAsideWidth = (isLandscape && layout !== 'game') ? (isSmallScreen ? '10vw' : '15vw') : undefined;
-    const mainMaxWidth = (isLandscape && layout !== 'game') ? (isSmallScreen ? '80vw' : '70vw') : undefined;
+    const leftAsideWidth = isLandscape ? (layout === 'game' ? '10vw' : (isSmallScreen ? '10vw' : (isWideScreen ? '20vw' : '15vw'))) : undefined;
+    const rightAsideWidth = (isLandscape && layout !== 'game') ? (isSmallScreen ? '10vw' : (isWideScreen ? '20vw' : '15vw')) : undefined;
+    const mainMaxWidth = (isLandscape && layout !== 'game') ? (isSmallScreen ? '80vw' : (isWideScreen ? '60vw' : '70vw')) : undefined;
 
     const chromeIn = chromeVisible && headerReady;
 
@@ -146,7 +147,8 @@ export default function Screen({
             )}
             <main
                 style={{
-                    ...(isLandscape ? { marginLeft: leftAsideWidth, marginRight: rightAsideWidth, maxWidth: mainMaxWidth } : {}),
+                    maxWidth: mainMaxWidth ? `min(${mainMaxWidth}, var(--max-width-content))` : 'var(--max-width-content)',
+                    ...(isLandscape ? { marginLeft: leftAsideWidth, marginRight: rightAsideWidth } : {}),
                     ...(isPortrait ? { paddingTop: chromeIn ? 'var(--nav-height)' : '0px' } : {}),
                     ...(isPortrait && footer ? { paddingBottom: chromeIn ? 'var(--footer-height)' : '0px' } : {}),
                 }}

@@ -7,14 +7,13 @@ import LoadingSpinner from './loading-spinner';
 interface PageContentProps {
     children: React.ReactNode;
     header?: React.ReactNode;
-    fullscreen?: boolean;
     scrollable?: boolean;
     loading?: boolean;
 }
 
 const ANIMATION_DURATION = 250;
 
-export default function PageContent({ children, header, fullscreen = false, scrollable = true, loading = false }: PageContentProps) {
+export default function PageContent({ children, header, scrollable = true, loading = false }: PageContentProps) {
     const lastScrollRef = useRef(0);
     const lockedRef = useRef(false);
     const [headerVisible, setHeaderVisible] = useState(true);
@@ -52,9 +51,7 @@ export default function PageContent({ children, header, fullscreen = false, scro
     const easing = headerVisible ? 'ease-out' : 'ease-in';
 
     return (
-        <div className={clsx('@container/page relative flex flex-1 flex-col min-h-0 min-w-0 w-full mx-auto bg-white overflow-hidden', {
-            'max-w-content': !fullscreen,
-        })}>
+        <div className='@container/page relative flex flex-1 flex-col min-h-0 min-w-0 w-full bg-white overflow-hidden'>
             {header && (
                 <div
                     ref={headerRef}
