@@ -1,5 +1,6 @@
 'use client';
 
+import { useRef, useLayoutEffect, useEffect } from 'react';
 import clsx from 'clsx';
 
 interface TabItem {
@@ -17,13 +18,67 @@ interface ContentTabBarProps {
 }
 
 export default function ContentTabBar({ tabs, activeTab, onTabChange }: ContentTabBarProps) {
+    const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
+    const indicatorRef = useRef<HTMLDivElement>(null);
+    const prevPos = useRef<{ left: number; width: number } | null>(null);
+    const tabsRef = useRef(tabs);
+    tabsRef.current = tabs;
+
+    useLayoutEffect(() => {
+        const activeIndex = tabsRef.current.findIndex(t => t.value === activeTab);
+        const btn = buttonRefs.current[activeIndex];
+        const ind = indicatorRef.current;
+        if (!btn || !ind) return;
+
+        const newLeft = btn.offsetLeft;
+        const newWidth = btn.offsetWidth;
+
+        if (prevPos.current) {
+            const { left: oldLeft, width: oldWidth } = prevPos.current;
+            ind.style.transition = 'none';
+            ind.style.left = `${oldLeft}px`;
+            ind.style.width = `${oldWidth}px`;
+            requestAnimationFrame(() => {
+                ind.style.transition = 'left 300ms ease-in-out, width 300ms ease-in-out';
+                ind.style.left = `${newLeft}px`;
+                ind.style.width = `${newWidth}px`;
+            });
+        } else {
+            ind.style.left = `${newLeft}px`;
+            ind.style.width = `${newWidth}px`;
+        }
+
+        prevPos.current = { left: newLeft, width: newWidth };
+    }, [activeTab]);
+
+    // Reposition without animation on resize
+    useEffect(() => {
+        const reposition = () => {
+            const activeIndex = tabsRef.current.findIndex(t => t.value === activeTab);
+            const btn = buttonRefs.current[activeIndex];
+            const ind = indicatorRef.current;
+            if (!btn || !ind) return;
+            ind.style.transition = 'none';
+            ind.style.left = `${btn.offsetLeft}px`;
+            ind.style.width = `${btn.offsetWidth}px`;
+            prevPos.current = { left: btn.offsetLeft, width: btn.offsetWidth };
+        };
+        window.addEventListener('resize', reposition);
+        return () => window.removeEventListener('resize', reposition);
+    }, [activeTab]);
+
     return (
-        <div className='flex w-full h-14 bg-gray-900 border-b border-gray-700 text-white'>
-            {tabs.map(tab => {
+        <div className='relative flex w-full h-14 bg-gray-900 border-b border-gray-700 text-white'>
+            <div
+                ref={indicatorRef}
+                className='absolute bottom-0 h-0.5 bg-white pointer-events-none'
+            />
+            {tabs.map((tab, index) => {
                 const isActive = tab.value === activeTab;
                 return (
                     <button
                         key={tab.value}
+                        ref={el => { buttonRefs.current[index] = el; }}
                         onClick={() => !isActive && onTabChange(tab.value)}
                         className={clsx(
                             'flex items-center overflow-hidden transition-all duration-300 ease-in-out cursor-pointer',
