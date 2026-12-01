@@ -61,10 +61,10 @@ export default function SigninForm({ callbackUrl: propCallbackUrl, dark = false,
     : 'pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900';
 
   const formClass = isLandscape
-    ? `grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 ${dark ? '' : 'rounded-lg bg-gray-50 px-4 py-2'}`
+    ? `grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-4 ${dark ? '' : 'rounded-lg bg-gray-50 px-4 py-2'}`
     : `flex flex-col flex-1 ${dark ? '' : 'rounded-lg bg-gray-50 px-4 py-2'}`;
 
-  const colSpan2 = isLandscape ? 'col-span-2' : '';
+  const colSpan2 = isLandscape ? 'col-start-2' : '';
 
   return (
     <form action={formAction} className={formClass}>

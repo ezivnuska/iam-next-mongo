@@ -78,10 +78,10 @@ export default function SignupForm({ onToggleMode, onCancel, callbackUrl: propCa
     : `font-medium text-gray-900 text-s ${isLandscape ? '' : 'mb-2 mt-3 block'}`;
 
   const formClass = isLandscape
-    ? `grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 ${dark ? '' : 'rounded-lg bg-gray-50 px-4 py-2'}`
+    ? `grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-4 ${dark ? '' : 'rounded-lg bg-gray-50 px-4 py-2'}`
     : `flex flex-col flex-1 ${dark ? '' : 'rounded-lg bg-gray-50 px-4 py-2'}`;
 
-  const colSpan2 = isLandscape ? 'col-span-2' : '';
+  const colSpan2 = isLandscape ? 'col-start-2' : '';
 
   const inputClass = dark
     ? 'peer block w-full rounded-md border border-white/40 bg-transparent text-white py-[9px] pl-10 text-sm outline-2 placeholder:text-white/40'
