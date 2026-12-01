@@ -134,9 +134,11 @@ export default function Screen({
                                 <div className='flex flex-row items-center gap-4'>
                                     <Brand href={brandHref} />
                                     {nav}
-                                    {headerEnd && <div>{headerEnd}</div>}
                                 </div>
-                                <div>{userControls}</div>
+                                <div className='flex flex-row items-center gap-2'>
+                                    {headerEnd && <div>{headerEnd}</div>}
+                                    <div>{userControls}</div>
+                                </div>
                             </>
                         ) : (
                             <>
