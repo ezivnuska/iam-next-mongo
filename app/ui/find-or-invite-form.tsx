@@ -88,7 +88,7 @@ export default function FindOrInviteForm({ dark = false, onClose, onInviteSent }
                 <button
                     type='submit'
                     disabled={loading}
-                    className={`px-4 py-2 text-sm font-medium rounded-lg disabled:opacity-50 ${dark ? 'bg-white text-gray-900' : 'bg-gray-900 text-white'}`}
+                    className={`px-4 py-2 text-sm font-medium rounded-lg disabled:opacity-50 ${dark ? 'bg-gray-700 text-white hover:bg-gray-600' : 'bg-gray-900 text-white'}`}
                 >
                     {loading ? '…' : 'Search'}
                 </button>

@@ -75,7 +75,7 @@ export default function ContentDetailHeader({ item, avatar }: ContentDetailHeade
                     </button>
 
                     {menuOpen && (
-                        <div className='absolute right-0 top-full mt-1 bg-white border border-gray-100 rounded-lg shadow-lg py-1 z-50'>
+                        <div className='absolute right-0 top-full mt-1 bg-gray-800 border border-gray-700 rounded-lg shadow-lg py-1 z-50'>
                             <div className='flex flex-col px-2 py-1'>
                                 {canEdit && (
                                     <Button size='sm' variant='ghost' onClick={() => { closeMenu(); openEditModal(); }}>

@@ -29,8 +29,8 @@ export function Button({
     };
 
     const variantClasses = {
-        default: 'bg-white text-blue-500 enabled:hover:bg-blue-50 active:bg-blue-100',
-        secondary: 'bg-gray-200 text-gray-900 hover:bg-gray-300 active:bg-gray-400',
+        default: 'bg-gray-800 text-blue-400 enabled:hover:bg-gray-700 active:bg-gray-600',
+        secondary: 'bg-gray-700 text-gray-300 hover:bg-gray-600 active:bg-gray-500',
         outline: 'border border-blue-500 text-blue-500 hover:bg-blue-50',
         ghost: 'bg-transparent text-blue-500',
         link: 'bg-transparent text-blue-500 hover:underline px-0',

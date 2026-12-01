@@ -48,10 +48,10 @@ export default function AdminDeleteAccountSection({ userId, username }: AdminDel
     return (
         <div className='flex flex-col gap-3'>
             <h3 className='text-sm font-semibold text-gray-500 uppercase tracking-wide'>Admin</h3>
-            <p className='text-sm text-gray-700'>
+            <p className='text-sm text-gray-300'>
                 Permanently delete <span className='font-semibold'>{username}</span>'s account and all associated content. This cannot be undone.
             </p>
-            <p className='text-sm text-gray-700'>
+            <p className='text-sm text-gray-300'>
                 Type <span className='font-mono font-semibold'>{username}</span> to confirm.
             </p>
             <input
@@ -59,7 +59,7 @@ export default function AdminDeleteAccountSection({ userId, username }: AdminDel
                 value={input}
                 onChange={e => setInput(e.target.value)}
                 placeholder={username}
-                className='w-full max-w-xs border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-300'
+                className='w-full max-w-xs border border-gray-600 bg-gray-800 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500/40 placeholder:text-gray-500'
                 disabled={loading}
                 autoFocus
             />
@@ -75,7 +75,7 @@ export default function AdminDeleteAccountSection({ userId, username }: AdminDel
                 <button
                     onClick={() => { setConfirming(false); setInput(''); }}
                     disabled={loading}
-                    className='px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors'
+                    className='px-4 py-2 text-sm font-medium text-gray-300 bg-gray-700 rounded-lg hover:bg-gray-600 transition-colors'
                 >
                     Cancel
                 </button>

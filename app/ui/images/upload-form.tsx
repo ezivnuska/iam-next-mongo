@@ -93,8 +93,8 @@ export default function UploadForm({ onUploadSuccess, onClose }: UploadFormProps
               disabled={isUploading}
               className={`px-6 py-2 rounded font-medium ${
                 isUploading
-                  ? 'bg-gray-400 text-white cursor-not-allowed'
-                  : 'bg-white text-black hover:bg-gray-100'
+                  ? 'bg-gray-600 text-white cursor-not-allowed'
+                  : 'bg-gray-700 text-white hover:bg-gray-600'
               }`}
             >
               {isUploading ? 'Uploading...' : 'Upload'}

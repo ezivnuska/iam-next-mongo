@@ -12,10 +12,10 @@ export default function NotFound() {
                     <h1 className='text-9xl font-bold text-gray-300'>
                         404
                     </h1>
-                    <h2 className='text-3xl font-bold text-gray-900'>
+                    <h2 className='text-3xl font-bold text-white'>
                         Page Not Found
                     </h2>
-                    <p className='text-lg text-gray-600 max-w-md'>
+                    <p className='text-lg text-gray-400 max-w-md'>
                         The page you&apos;re looking for doesn&apos;t exist or has been moved.
                     </p>
                 </div>

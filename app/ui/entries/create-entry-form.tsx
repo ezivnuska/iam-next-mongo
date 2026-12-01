@@ -225,7 +225,7 @@ export default function CreateEntryForm({ onSuccess, onClose, editItem }: Create
         <button
           type='submit'
           disabled={loading || !canSubmit}
-          className='flex-1 rounded-md bg-white px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-100 active:bg-gray-200 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-default'
+          className='flex-1 rounded-md bg-gray-700 px-4 py-2 text-sm font-medium text-white hover:bg-gray-600 active:bg-gray-500 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-default'
         >
           {loading ? 'Saving...' : isEditing ? `Update ${contentType}` : `Save ${contentType}`}
         </button>

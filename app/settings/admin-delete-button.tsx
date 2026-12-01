@@ -64,11 +64,11 @@ export default function AdminDeleteButton({ userId, username }: AdminDeleteButto
 
             <Modal isOpen={isOpen} onClose={handleClose}>
                 <div className='flex flex-col gap-3 p-4'>
-                    <h2 className='text-base font-semibold text-gray-900'>Delete account</h2>
-                    <p className='text-sm text-gray-700'>
+                    <h2 className='text-base font-semibold text-white'>Delete account</h2>
+                    <p className='text-sm text-gray-300'>
                         Permanently delete <span className='font-semibold'>{username}</span>'s account and all associated content. This cannot be undone.
                     </p>
-                    <p className='text-sm text-gray-700'>
+                    <p className='text-sm text-gray-300'>
                         Type <span className='font-mono font-semibold'>{username}</span> to confirm.
                     </p>
                     <input
@@ -76,7 +76,7 @@ export default function AdminDeleteButton({ userId, username }: AdminDeleteButto
                         value={input}
                         onChange={e => setInput(e.target.value)}
                         placeholder={username}
-                        className='w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-300'
+                        className='w-full border border-gray-600 bg-gray-800 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500/40 placeholder:text-gray-500'
                         disabled={loading}
                         autoFocus
                     />
@@ -92,7 +92,7 @@ export default function AdminDeleteButton({ userId, username }: AdminDeleteButto
                         <button
                             onClick={handleClose}
                             disabled={loading}
-                            className='px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors'
+                            className='px-4 py-2 text-sm font-medium text-gray-300 bg-gray-700 rounded-lg hover:bg-gray-600 transition-colors'
                         >
                             Cancel
                         </button>

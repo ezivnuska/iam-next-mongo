@@ -48,7 +48,7 @@ export default function SignOutButton({ variant = 'icon' }: { variant?: 'icon' |
             onClick={signOut}
             disabled={isSigningOut}
             aria-label='Sign out'
-            className='flex items-center justify-center text-gray-700 hover:text-red-600 active:text-red-700 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-default'
+            className='flex items-center justify-center text-gray-400 hover:text-red-500 active:text-red-600 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-default'
         >
             <svg xmlns='http://www.w3.org/2000/svg' className='w-7 h-7' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round'>
                 <path d='M18.364 5.636a9 9 0 1 1-12.728 0' />

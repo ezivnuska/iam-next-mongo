@@ -50,7 +50,7 @@ export default function UserAvatar({
     const validImageUrl = imageUrl && imageUrl !== 'null' && imageUrl !== 'undefined' ? imageUrl : null;
 
     return (
-        <div className={`flex flex-row items-center justify-center w-full h-full rounded-full bg-gray-400 text-gray-600 font-semibold border-2 border-white ${className}`}>
+        <div className={`flex flex-row items-center justify-center w-full h-full rounded-full bg-gray-700 text-gray-300 font-semibold border-2 border-gray-600 ${className}`}>
             {isAI
                 ? <ComputerDesktopIcon className="w-4 h-4 text-white" />
                 : validImageUrl
