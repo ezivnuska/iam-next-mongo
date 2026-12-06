@@ -54,4 +54,5 @@ ccswitch.sh
 
 *.conf
 
-#ecosystem.config.js.claude/
+#ecosystem.config.js
+.claude/
