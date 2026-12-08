@@ -691,14 +691,13 @@ export type PokerNotificationType =
 	| 'cards_dealt'
 	| 'winner_determined'
 	| 'game_tied'
-	| 'stage_advanced'
 	| 'player_joined'
 	| 'game_starting'
 	| 'game_shuffling';
 
 export interface PokerNotificationPayload {
 	notificationType: PokerNotificationType;
-	category: 'action' | 'info' | 'blind' | 'stage' | 'deal';
+	category: 'action' | 'info' | 'blind' | 'deal';
 
 	// Player action notifications
 	playerId?: string;
