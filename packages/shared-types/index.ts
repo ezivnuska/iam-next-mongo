@@ -693,6 +693,7 @@ export type PokerNotificationType =
 	| 'game_tied'
 	| 'player_joined'
 	| 'game_starting'
+	| 'waiting_for_humans'
 	| 'game_shuffling';
 
 export interface PokerNotificationPayload {
