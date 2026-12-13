@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { isValidObjectId } from 'mongoose';
 import { connectToDatabase } from '@/app/lib/mongoose';
 import UserModel from '@/app/lib/models/user';
 import ProductModel from '@/app/lib/models/product';
@@ -8,6 +9,7 @@ import type { ApiProduct } from '@iam/shared-types';
 export const dynamic = 'force-dynamic';
 
 async function getVendorWithProducts(vendorId: string) {
+  if (!isValidObjectId(vendorId)) return null;
   await connectToDatabase();
   const vendor = await UserModel.findById(vendorId)
     .populate({ path: 'avatar', select: '_id variants' })
