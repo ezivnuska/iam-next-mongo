@@ -691,7 +691,6 @@ export type PokerNotificationType =
 	| 'cards_dealt'
 	| 'winner_determined'
 	| 'game_tied'
-	| 'player_joined'
 	| 'game_starting'
 	| 'waiting_for_humans'
 	| 'game_shuffling';
