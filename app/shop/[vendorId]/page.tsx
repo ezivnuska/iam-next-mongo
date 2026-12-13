@@ -39,8 +39,9 @@ async function getVendorWithProducts(vendorId: string) {
   };
 }
 
-export default async function VendorPage({ params }: { params: { vendorId: string } }) {
-  const data = await getVendorWithProducts(params.vendorId);
+export default async function VendorPage({ params }: { params: Promise<{ vendorId: string }> }) {
+  const { vendorId } = await params;
+  const data = await getVendorWithProducts(vendorId);
   if (!data) notFound();
 
   const { username, bio, products } = data;

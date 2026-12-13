@@ -3,8 +3,9 @@ import { auth } from '@/app/lib/auth';
 import { connectToDatabase } from '@/app/lib/mongoose';
 import OrderModel from '@/app/lib/models/order';
 import ProductModel from '@/app/lib/models/product';
-import '@/app/lib/models/user';
+import UserModel from '@/app/lib/models/user';
 import OrderCard from '@/app/ui/shop/order-card';
+import DriverAvailabilityToggle from '@/app/ui/shop/driver-availability-toggle';
 import type { ApiOrder, UserRole } from '@iam/shared-types';
 
 export const dynamic = 'force-dynamic';
@@ -78,19 +79,33 @@ async function getOrdersForUser(userId: string, role: string) {
   return (docs as any[]).map(serializeOrder);
 }
 
+async function getDriverAvailable(userId: string): Promise<boolean> {
+  const user = await UserModel.findById(userId).select('available').lean() as any;
+  return user?.available ?? false;
+}
+
 export default async function OrdersPage() {
   const session = await auth();
   if (!session?.user?.id) redirect('/signin');
 
   const { id, role } = session.user;
-  const orders = await getOrdersForUser(id, role);
+  await connectToDatabase();
+  const [orders, driverAvailable] = await Promise.all([
+    getOrdersForUser(id, role),
+    role === 'driver' ? getDriverAvailable(id) : Promise.resolve(false),
+  ]);
 
   return (
     <div className='flex flex-col'>
-      <div className='px-4 py-3 border-b border-gray-800'>
-        <h1 className='text-white text-lg font-semibold'>Orders</h1>
+      <div className='px-4 py-3 border-b border-gray-800 flex items-center justify-between gap-3'>
+        <div>
+          <h1 className='text-white text-lg font-semibold'>Orders</h1>
+          {role === 'driver' && (
+            <p className='text-gray-400 text-sm'>Available deliveries + your assignments</p>
+          )}
+        </div>
         {role === 'driver' && (
-          <p className='text-gray-400 text-sm'>Available deliveries + your assignments</p>
+          <DriverAvailabilityToggle initialAvailable={driverAvailable} />
         )}
       </div>
 
