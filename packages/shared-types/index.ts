@@ -210,6 +210,8 @@ export interface GalleryImage {
 export enum UserRole {
   User = 'user',
   Admin = 'admin',
+  Vendor = 'vendor',
+  Driver = 'driver',
 }
 
 export interface AppUser {
@@ -729,4 +731,86 @@ export interface PokerNotificationPayload {
 	pot?: PokerBet[];
 	playerBets?: number[];
 	currentPlayerIndex?: number;
+}
+
+// ---------------------------------------------------------------------------
+// Commerce — Product
+// ---------------------------------------------------------------------------
+
+export interface ApiProduct {
+  id: string;
+  vendor: { id: string; username: string };
+  title: string;
+  blurb?: string;
+  desc?: string;
+  price: number;
+  category?: string;
+  image: ApiAvatar | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ProductsListResponse { products: ApiProduct[]; }
+export interface ProductResponse { product: ApiProduct; }
+
+// ---------------------------------------------------------------------------
+// Commerce — Order
+// ---------------------------------------------------------------------------
+
+export interface OrderAddress {
+  address1: string;
+  city: string;
+  state: string;
+  zip: string;
+}
+
+export interface ApiOrderItem {
+  product: ApiProduct;
+  quantity: number;
+}
+
+export type OrderStatus = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+
+export interface ApiOrder {
+  id: string;
+  customer: { id: string; username: string };
+  vendor: { id: string; username: string };
+  driver?: { id: string; username: string } | null;
+  items: ApiOrderItem[];
+  address: OrderAddress;
+  total: number;
+  status: OrderStatus;
+  confirmed?: string | null;
+  pickup?: string | null;
+  accepted?: string | null;
+  ready?: string | null;
+  arrived?: string | null;
+  received?: string | null;
+  delivered?: string | null;
+  closed?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface OrdersListResponse { orders: ApiOrder[]; }
+export interface OrderResponse { order: ApiOrder; }
+
+// ---------------------------------------------------------------------------
+// Commerce — utilities
+// ---------------------------------------------------------------------------
+
+export function getOrderTotal(items: Array<{ product: { price: number }; quantity: number }>): number {
+  return items.reduce((sum, { product, quantity }) => sum + product.price * quantity, 0)
+}
+
+export function getOrderStatusMessage(status: OrderStatus, driverUsername?: string): string {
+  switch (status) {
+    case 0: return 'Waiting on vendor confirmation...'
+    case 1: return 'Vendor confirmed. Looking for driver...'
+    case 2: return `${driverUsername ?? 'Driver'} is headed to pick-up location...`
+    case 3: return `${driverUsername ?? 'Driver'} is at pick-up location.`
+    case 4: return `${driverUsername ?? 'Driver'} is on the way.`
+    case 5: return 'Order delivered!'
+    case 6: return 'Order received.'
+  }
 }

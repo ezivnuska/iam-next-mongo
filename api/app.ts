@@ -27,6 +27,8 @@ import issueSub from './routes/mobile/issues/sub'
 import issueAllocation from './routes/mobile/issues/allocation'
 import stripeRoutes from './routes/mobile/stripe/index'
 import adminRoutes from './routes/mobile/admin/index'
+import products from './routes/mobile/products'
+import ordersRoutes from './routes/mobile/orders'
 
 const app = new Hono()
 
@@ -57,5 +59,7 @@ app.route('/', issueSub)
 app.route('/', issueAllocation)
 app.route('/', stripeRoutes)
 app.route('/', adminRoutes)
+app.route('/', products)
+app.route('/', ordersRoutes)
 
 export default app

@@ -4,6 +4,13 @@ import mongoose, { Schema, Model, Document, Types } from 'mongoose'
 import { UserRole } from '@iam/shared-types'
 import type { ImageDocument } from './image'
 
+export interface UserAddress {
+  address1: string
+  city: string
+  state: string
+  zip: string
+}
+
 export interface UserDocument extends Document {
   _id: Types.ObjectId
   username: string
@@ -25,6 +32,12 @@ export interface UserDocument extends Document {
   stripeAccountId?: string
   stripeAccountEnabled?: boolean
   expoPushToken?: string
+  // Commerce fields
+  deposit?: number
+  wages?: number
+  available?: boolean
+  location?: { latitude: string; longitude: string }
+  address?: UserAddress
   createdAt: Date
   updatedAt: Date
   emailVerified?: Date | null
@@ -51,6 +64,19 @@ const UserSchema = new Schema<UserDocument>(
     stripeAccountId:                { type: String },
     stripeAccountEnabled:           { type: Boolean, default: false },
     expoPushToken:                  { type: String },
+    deposit:                        { type: Number, default: 0 },
+    wages:                          { type: Number, default: 0 },
+    available:                      { type: Boolean, default: false },
+    location: {
+      latitude:  { type: String },
+      longitude: { type: String },
+    },
+    address: {
+      address1: { type: String },
+      city:     { type: String },
+      state:    { type: String },
+      zip:      { type: String },
+    },
   },
   {
     timestamps: true,
