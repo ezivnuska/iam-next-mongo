@@ -16,7 +16,7 @@ const ratingSchema = new Schema(
 )
 
 ratingSchema.index({ commissionId: 1, raterId: 1 }, { unique: true })
-ratingSchema.index({ workerId: 1 })
+ratingSchema.index({ workerId: 1, createdAt: -1 })
 
 const Rating: Model<any> = mongoose.models.Rating || mongoose.model('Rating', ratingSchema)
 export default Rating

@@ -26,6 +26,7 @@ const completionSchema = new Schema(
 
 completionSchema.index({ issueId: 1 })
 completionSchema.index({ status: 1, autoApproveAt: 1 })
+completionSchema.index({ workerUserId: 1, status: 1 })
 
 const Completion: Model<any> = mongoose.models.Completion || mongoose.model('Completion', completionSchema)
 export default Completion

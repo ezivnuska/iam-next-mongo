@@ -23,6 +23,8 @@ const pledgeSchema = new Schema<IPledge>(
 
 pledgeSchema.index({ issueId: 1 })
 pledgeSchema.index({ issueId: 1, applicantId: 1 })
+pledgeSchema.index({ userId: 1 })
+pledgeSchema.index({ issueId: 1, userId: 1 })
 
 const Pledge: Model<IPledge> = mongoose.models.Pledge || mongoose.model<IPledge>('Pledge', pledgeSchema)
 export default Pledge
