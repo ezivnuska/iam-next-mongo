@@ -94,6 +94,17 @@ const UserSchema = new Schema<UserDocument>(
         delete ret['_id']
         delete ret['__v']
         delete ret['password']
+        delete ret['verifyToken']
+        delete ret['verifyTokenExpires']
+        delete ret['verifyAttempts']
+        delete ret['resetPasswordToken']
+        delete ret['resetPasswordExpires']
+        delete ret['autoLoginToken']
+        delete ret['autoLoginTokenExpires']
+        delete ret['stripeCustomerId']
+        delete ret['stripeDefaultPaymentMethodId']
+        delete ret['stripeAccountId']
+        delete ret['expoPushToken']
         return ret
       },
     },
