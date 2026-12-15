@@ -369,6 +369,7 @@ export const VERIFICATION_CUTOFF = new Date('2026-10-24T00:00:00.000Z');
 // ---------------------------------------------------------------------------
 
 export * from './rate-limiter';
+export { socketEmit } from './socket-emit';
 
 // ---------------------------------------------------------------------------
 // Validation utilities

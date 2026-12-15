@@ -10,36 +10,12 @@
 // Issue events emit to `issue:{issueId}` rooms so every viewer receives
 // updates without the server computing a per-event audience list.
 
-const SOCKET_API = `http://localhost:${process.env.PORT ?? '3000'}/api/socket/emit`
+import { socketEmit } from '@iam/shared-types'
+
+const bridgeUrl = `http://localhost:${process.env.PORT ?? '3000'}/api/socket/emit`
 
 async function emit(event: string, data: any, room?: string, excludeUserId?: string) {
-  const io = (global as any).io
-
-  if (!io) {
-    const res = await fetch(SOCKET_API, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-internal-secret': process.env.INTERNAL_SECRET ?? '',
-      },
-      body: JSON.stringify({ event, data, room, excludeUserId }),
-    })
-    if (!res.ok) throw new Error(`Socket bridge error: ${await res.text()}`)
-    return
-  }
-
-  if (excludeUserId) {
-    const sockets = await io.fetchSockets()
-    for (const socket of sockets) {
-      if (socket.userId !== excludeUserId) {
-        if (!room || socket.rooms.has(room)) socket.emit(event, data)
-      }
-    }
-  } else if (room) {
-    io.to(room).emit(event, data)
-  } else {
-    io.emit(event, data)
-  }
+  await socketEmit(bridgeUrl, process.env.INTERNAL_SECRET ?? '', event, data, { room, excludeUserId })
 }
 
 // ─── Friendship events ───────────────────────────────────────────────────────
