@@ -186,6 +186,7 @@ admin.get('/api/mobile/admin/fees', authMiddleware, async (c) => {
 
     const rawFees = await Fee.find({})
       .sort({ createdAt: -1 })
+      .limit(500)
       .populate({ path: 'userId', select: '_id username avatar', populate: { path: 'avatar', select: '_id variants' } })
       .populate({ path: 'issueId', select: '_id issueType status' })
       .lean() as any[]

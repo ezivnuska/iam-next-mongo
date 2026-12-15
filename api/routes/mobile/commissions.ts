@@ -27,7 +27,7 @@ commissions.get('/api/mobile/commissions', authMiddleware, async (c) => {
 
     const userId = new mongoose.Types.ObjectId(rawId)
 
-    const acceptedApplications = await Applicant.find({ userId, status: 'accepted' }).lean()
+    const acceptedApplications = await Applicant.find({ userId, status: 'accepted' }).limit(100).lean()
     const issueIds = acceptedApplications.map((a: any) => a.issueId)
 
     if (issueIds.length === 0) return c.json({ issues: [] })

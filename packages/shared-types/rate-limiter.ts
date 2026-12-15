@@ -85,6 +85,7 @@ export function checkSocketRateLimit(
 
 export const RATE_LIMITS = {
   GAME_ACTION:  { maxRequests: 30,  windowMs: 60 * 1000 },
+  MUTATION:     { maxRequests: 30,  windowMs: 60 * 1000 },
   TIMER:        { maxRequests: 60,  windowMs: 60 * 1000 },
   READ:         { maxRequests: 120, windowMs: 60 * 1000 },
   DESTRUCTIVE:  { maxRequests: 5,   windowMs: 60 * 1000 },
