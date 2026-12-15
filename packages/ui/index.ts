@@ -1,3 +1,5 @@
+export { default as AuthControls } from './components/auth-controls';
+export type { AuthUser } from './components/auth-controls';
 export { default as LoadingSpinner } from './components/loading-spinner';
 export { default as Screen } from './components/screen';
 export type { ScreenProps } from './components/screen';

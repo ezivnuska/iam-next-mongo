@@ -4,10 +4,9 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { Screen, FooterProvider, useFooter, useAppHeight } from '@iam/ui';
-import UserButton from '@/app/ui/header/user-button';
-import GuestSignInButton from '@/app/ui/header/guest-sign-in-button';
+import { Screen, FooterProvider, useFooter, useAppHeight, AuthControls } from '@iam/ui';
 import AuthRedirectHandler from '@/app/ui/auth/auth-redirect-handler';
+import { useAuthModal } from '@/app/lib/providers/auth-modal-provider';
 import { useUser } from '@/app/lib/providers/user-provider';
 import { getBestVariant } from '@iam/shared-types';
 import { useSocket } from '@/app/lib/providers/socket-provider';
@@ -56,6 +55,7 @@ export default function AppShell({ children }: AppShellProps) {
 function AppShellInner({ children }: AppShellProps) {
     const { footer } = useFooter();
     const { user } = useUser();
+    const { openAuthModal } = useAuthModal();
     const loggedIn = !!user && !user.isGuest;
     const [headerReady, setHeaderReady] = useState(false);
     const [unreadMessages, setUnreadMessages] = useState(0);
@@ -102,7 +102,7 @@ function AppShellInner({ children }: AppShellProps) {
             headerReady={headerReady}
             footer={footer}
             chromeVisible={true}
-            userControls={loggedIn ? <UserButton /> : <GuestSignInButton />}
+            userControls={<AuthControls user={loggedIn ? user : null} onSignIn={openAuthModal} profileUrl={user?.username ? `/users/${user.username}` : '/profile'} />}
             headerEnd={loggedIn ? (
                 <a
                     href='/messages'

@@ -1,0 +1,45 @@
+'use client';
+
+import { useHorizontalLayout } from '../hooks/use-horizontal-layout';
+import UserAvatar from './user-avatar';
+import { Button } from './button';
+import type { Image as ImageType } from '@iam/shared-types';
+
+export interface AuthUser {
+    username: string;
+    avatar?: ImageType | null;
+}
+
+interface AuthControlsProps {
+    user: AuthUser | null;
+    onSignIn: () => void;
+    profileUrl?: string;
+}
+
+export default function AuthControls({ user, onSignIn, profileUrl }: AuthControlsProps) {
+    const isLandscape = useHorizontalLayout();
+    const size = isLandscape ? 56 : 40;
+
+    if (!user) {
+        return (
+            <Button
+                onClick={onSignIn}
+                size='sm'
+                className='bg-transparent text-sky-200 enabled:hover:bg-transparent hover:text-white active:bg-transparent'
+            >
+                Sign in
+            </Button>
+        );
+    }
+
+    return (
+        <a
+            href={profileUrl ?? '#'}
+            style={{ width: size, height: size }}
+            className='shrink-0 block'
+            title={user.username}
+        >
+            <UserAvatar username={user.username} avatar={user.avatar} size={size} />
+        </a>
+    );
+}
