@@ -5,6 +5,7 @@
 import { Hono } from 'hono'
 import { ZodError } from 'zod'
 import { authMiddleware, TokenPayload } from '../../middleware/auth'
+import { mutationRateLimit } from '../../middleware/rate-limit'
 import { connectToDatabase } from '@/app/lib/mongoose'
 import UserModel from '@/app/lib/models/user'
 import TileScoreModel from '@/api/models/tile-score'
@@ -41,7 +42,7 @@ scores.get('/api/mobile/scores', authMiddleware, async (c) => {
   }
 })
 
-scores.post('/api/mobile/scores', authMiddleware, async (c) => {
+scores.post('/api/mobile/scores', authMiddleware, mutationRateLimit, async (c) => {
   const token = c.get('token')
   try {
     const { score } = tileScoreRequestSchema.parse(await c.req.json())

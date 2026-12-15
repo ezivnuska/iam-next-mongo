@@ -6,6 +6,7 @@
 import { Hono } from 'hono'
 import { ZodError } from 'zod'
 import { authMiddleware, TokenPayload } from '../../middleware/auth'
+import { mutationRateLimit } from '../../middleware/rate-limit'
 import { connectToDatabase } from '@/app/lib/mongoose'
 import FriendshipModel from '@/app/lib/models/friendship'
 import UserModel from '@/app/lib/models/user'
@@ -37,7 +38,7 @@ async function emitFriendRequestSent(friendshipId: string, requesterId: string, 
   }
 }
 
-friendships.post('/api/mobile/friendships', authMiddleware, async (c) => {
+friendships.post('/api/mobile/friendships', authMiddleware, mutationRateLimit, async (c) => {
   const token = c.get('token')
   try {
     const { recipientId } = createFriendshipRequestSchema.parse(await c.req.json())
@@ -79,7 +80,7 @@ friendships.post('/api/mobile/friendships', authMiddleware, async (c) => {
   }
 })
 
-friendships.patch('/api/mobile/friendships/:id', authMiddleware, async (c) => {
+friendships.patch('/api/mobile/friendships/:id', authMiddleware, mutationRateLimit, async (c) => {
   const token = c.get('token')
   const id = c.req.param('id')
   if (!isValidObjectId(id)) return c.json({ error: 'Invalid friendship ID' }, 400)
@@ -116,7 +117,7 @@ friendships.patch('/api/mobile/friendships/:id', authMiddleware, async (c) => {
   }
 })
 
-friendships.delete('/api/mobile/friendships/:id', authMiddleware, async (c) => {
+friendships.delete('/api/mobile/friendships/:id', authMiddleware, mutationRateLimit, async (c) => {
   const token = c.get('token')
   const id = c.req.param('id')
   if (!isValidObjectId(id)) return c.json({ error: 'Invalid friendship ID' }, 400)

@@ -4,6 +4,7 @@
 import { Hono } from 'hono'
 import { ZodError } from 'zod'
 import { authMiddleware, TokenPayload } from '../../middleware/auth'
+import { mutationRateLimit } from '../../middleware/rate-limit'
 import { connectToDatabase } from '@/app/lib/mongoose'
 import UserModel from '@/app/lib/models/user'
 import TetrisScoreModel from '@/api/models/tetris-score'
@@ -45,7 +46,7 @@ tetrisScores.get('/api/mobile/tetris-scores', authMiddleware, async (c) => {
   }
 })
 
-tetrisScores.post('/api/mobile/tetris-scores', authMiddleware, async (c) => {
+tetrisScores.post('/api/mobile/tetris-scores', authMiddleware, mutationRateLimit, async (c) => {
   const token = c.get('token')
   try {
     const { score } = tetrisScoreRequestSchema.parse(await c.req.json())

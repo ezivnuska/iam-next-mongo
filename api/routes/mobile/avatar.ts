@@ -7,6 +7,7 @@ import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3'
 import { v4 as uuidv4 } from 'uuid'
 import sharp from 'sharp'
 import { authMiddleware, TokenPayload } from '../../middleware/auth'
+import { uploadRateLimit } from '../../middleware/rate-limit'
 import { connectToDatabase } from '@/app/lib/mongoose'
 import UserModel from '@/app/lib/models/user'
 import ImageModel from '@/app/lib/models/image'
@@ -36,7 +37,7 @@ function serializeAvatar(doc: any) {
 
 const avatar = new Hono<{ Variables: { token: TokenPayload } }>()
 
-avatar.post('/api/mobile/avatar', authMiddleware, async (c) => {
+avatar.post('/api/mobile/avatar', authMiddleware, uploadRateLimit, async (c) => {
   const token = c.get('token')
   try {
     const formData = await c.req.formData()
@@ -99,7 +100,7 @@ avatar.post('/api/mobile/avatar', authMiddleware, async (c) => {
   }
 })
 
-avatar.patch('/api/mobile/avatar', authMiddleware, async (c) => {
+avatar.patch('/api/mobile/avatar', authMiddleware, uploadRateLimit, async (c) => {
   const token = c.get('token')
   try {
     const { imageId } = await c.req.json()

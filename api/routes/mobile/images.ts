@@ -8,6 +8,7 @@ import { Hono } from 'hono'
 import sharp from 'sharp'
 import { Types } from 'mongoose'
 import { authMiddleware, TokenPayload } from '../../middleware/auth'
+import { uploadRateLimit } from '../../middleware/rate-limit'
 import { connectToDatabase } from '@/app/lib/mongoose'
 import UserModel from '@/app/lib/models/user'
 import ImageModel from '@/app/lib/models/image'
@@ -43,7 +44,7 @@ images.get('/api/mobile/images', authMiddleware, async (c) => {
   }
 })
 
-images.post('/api/mobile/images', authMiddleware, async (c) => {
+images.post('/api/mobile/images', authMiddleware, uploadRateLimit, async (c) => {
   const token = c.get('token')
   try {
     const formData = await c.req.formData()

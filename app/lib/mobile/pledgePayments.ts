@@ -25,11 +25,15 @@ export async function holdPledges(issueId: string): Promise<void> {
 
   if (pledges.length === 0) return
 
+  const userIds = pledges.map((p) => p.userId)
+  const userDocs = await UserModel.find({ _id: { $in: userIds } })
+    .select('stripeCustomerId stripeDefaultPaymentMethodId').lean() as (LeanUser & { _id: unknown })[]
+  const userMap = new Map(userDocs.map((u) => [String(u._id), u as LeanUser]))
+
   await Promise.allSettled(
     pledges.map(async (pledge) => {
       try {
-        const user = await UserModel.findById(pledge.userId)
-          .select('stripeCustomerId stripeDefaultPaymentMethodId').lean() as LeanUser | null
+        const user = userMap.get(String(pledge.userId)) ?? null
         if (!user?.stripeCustomerId || !user?.stripeDefaultPaymentMethodId) {
           console.warn(`[holdPledges] pledge ${pledge._id} owner has no payment method — skipping`)
           return

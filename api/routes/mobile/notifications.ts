@@ -6,6 +6,7 @@
 import { Hono } from 'hono'
 import { ZodError } from 'zod'
 import { authMiddleware, TokenPayload } from '../../middleware/auth'
+import { mutationRateLimit } from '../../middleware/rate-limit'
 import { connectToDatabase } from '@/app/lib/mongoose'
 import { isValidObjectId } from '@iam/shared-types'
 import UserModel from '@/app/lib/models/user'
@@ -19,7 +20,7 @@ const EXPO_PUSH_URL = 'https://exp.host/--/api/v2/push/send'
 
 const notifications = new Hono<{ Variables: { token: TokenPayload } }>()
 
-notifications.post('/api/mobile/notifications/token', authMiddleware, async (c) => {
+notifications.post('/api/mobile/notifications/token', authMiddleware, mutationRateLimit, async (c) => {
   const token = c.get('token')
   try {
     const { token: pushToken } = registerPushTokenRequestSchema.parse(await c.req.json())

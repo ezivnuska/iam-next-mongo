@@ -5,6 +5,7 @@
 import { Hono } from 'hono'
 import { ZodError } from 'zod'
 import { authMiddleware, TokenPayload } from '../../middleware/auth'
+import { mutationRateLimit } from '../../middleware/rate-limit'
 import { connectToDatabase } from '@/app/lib/mongoose'
 import UserModel from '@/app/lib/models/user'
 import '@/app/lib/models/image'
@@ -52,7 +53,7 @@ me.get('/api/mobile/me', authMiddleware, async (c) => {
   }
 })
 
-me.patch('/api/mobile/profile/bio', authMiddleware, async (c) => {
+me.patch('/api/mobile/profile/bio', authMiddleware, mutationRateLimit, async (c) => {
   const token = c.get('token')
   try {
     const { bio: rawBio } = updateBioRequestSchema.parse(await c.req.json())

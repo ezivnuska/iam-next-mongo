@@ -9,6 +9,7 @@ import { Hono } from 'hono'
 import { ZodError } from 'zod'
 import { Types } from 'mongoose'
 import { authMiddleware, TokenPayload } from '../../middleware/auth'
+import { mutationRateLimit } from '../../middleware/rate-limit'
 import { connectToDatabase } from '@/app/lib/mongoose'
 import MessageModel from '@/packages/db/models/message'
 import { normalizeMessage } from '@/packages/db/normalizers'
@@ -30,7 +31,7 @@ const populateParticipants = [
 
 // ── Send a message ────────────────────────────────────────────────────────────
 
-messages.post('/api/mobile/messages', authMiddleware, async (c) => {
+messages.post('/api/mobile/messages', authMiddleware, mutationRateLimit, async (c) => {
   const token = c.get('token')
   try {
     const { toId, text } = sendMessageRequestSchema.parse(await c.req.json())
