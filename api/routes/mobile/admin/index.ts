@@ -57,6 +57,7 @@ admin.post('/api/mobile/admin/cleanup', authMiddleware, async (c) => {
       stripePaymentIntentId: { $exists: true, $ne: null },
     }).lean()
 
+    let stripeFailures = 0
     await Promise.allSettled(
       (pledgesWithStripe as any[]).map(async (p) => {
         try {
@@ -66,10 +67,11 @@ admin.post('/api/mobile/admin/cleanup', authMiddleware, async (c) => {
           } else if (pi.status === 'succeeded') {
             await stripeClient.refunds.create({ payment_intent: p.stripePaymentIntentId })
           }
-          // canceled or other terminal states — nothing to do
         } catch (err: any) {
-          if (err?.code !== 'charge_already_refunded')
+          if (err?.code !== 'charge_already_refunded') {
             console.error(`[admin/cleanup] Failed to reverse pledge PI ${p.stripePaymentIntentId}:`, err)
+            stripeFailures++
+          }
         }
       })
     )
@@ -89,6 +91,7 @@ admin.post('/api/mobile/admin/cleanup', authMiddleware, async (c) => {
         applicants: applicantResult.deletedCount,
         ratings: ratingResult.deletedCount,
       },
+      ...(stripeFailures > 0 && { stripeWarnings: `${stripeFailures} Stripe reversal(s) failed — check server logs` }),
     })
   } catch (err) {
     console.error('[admin/cleanup POST]', err)
@@ -103,6 +106,7 @@ admin.post('/api/mobile/admin/reset', authMiddleware, async (c) => {
   try {
     await connectToDatabase()
 
+    let stripeFailures = 0
     const feesWithStripe = await Fee.find({ stripePaymentIntentId: { $exists: true, $ne: null } }).lean()
     await Promise.allSettled(
       (feesWithStripe as any[]).map(async (f) => {
@@ -111,6 +115,7 @@ admin.post('/api/mobile/admin/reset', authMiddleware, async (c) => {
           if (pi.status === 'requires_capture') await stripeClient.paymentIntents.capture(f.stripePaymentIntentId)
         } catch (err) {
           console.error(`[admin/reset] Failed to capture fee PI ${f.stripePaymentIntentId}:`, err)
+          stripeFailures++
         }
       })
     )
@@ -126,8 +131,10 @@ admin.post('/api/mobile/admin/reset', authMiddleware, async (c) => {
             await stripeClient.refunds.create({ payment_intent: p.stripePaymentIntentId })
           }
         } catch (err: any) {
-          if (err?.code !== 'charge_already_refunded')
+          if (err?.code !== 'charge_already_refunded') {
             console.error(`[admin/reset] Failed to reverse pledge PI ${p.stripePaymentIntentId}:`, err)
+            stripeFailures++
+          }
         }
       })
     )
@@ -170,6 +177,7 @@ admin.post('/api/mobile/admin/reset', authMiddleware, async (c) => {
         ratings: ratingResult.deletedCount,
         images: completionImageIds.length,
       },
+      ...(stripeFailures > 0 && { stripeWarnings: `${stripeFailures} Stripe operation(s) failed — check server logs` }),
     })
   } catch (err) {
     console.error('[admin/reset POST]', err)

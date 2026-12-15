@@ -7,6 +7,14 @@ interface RateEntry { count: number; resetAt: number }
 function makeRateLimiter(maxRequests: number, windowMs: number) {
   const store = new Map<string, RateEntry>()
 
+  // Sweep expired entries once per window to prevent unbounded growth.
+  setInterval(() => {
+    const now = Date.now()
+    for (const [ip, entry] of store) {
+      if (now > entry.resetAt) store.delete(ip)
+    }
+  }, windowMs).unref()
+
   return createMiddleware(async (c, next) => {
     let ip: string
     try {

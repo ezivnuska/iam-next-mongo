@@ -15,7 +15,9 @@ import { socketEmit } from '@iam/shared-types'
 const bridgeUrl = `http://localhost:${process.env.PORT ?? '3000'}/api/socket/emit`
 
 async function emit(event: string, data: any, room?: string, excludeUserId?: string) {
-  await socketEmit(bridgeUrl, process.env.INTERNAL_SECRET ?? '', event, data, { room, excludeUserId })
+  const secret = process.env.INTERNAL_SECRET
+  if (!secret) throw new Error('[socketEmit] INTERNAL_SECRET is not configured')
+  await socketEmit(bridgeUrl, secret, event, data, { room, excludeUserId })
 }
 
 // ─── Friendship events ───────────────────────────────────────────────────────
