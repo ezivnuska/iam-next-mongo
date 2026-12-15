@@ -74,6 +74,11 @@ const OrderSchema = new Schema<OrderDocument>(
   { timestamps: true, bufferCommands: false }
 )
 
+OrderSchema.index({ customer: 1, createdAt: -1 })
+OrderSchema.index({ vendor: 1, createdAt: -1 })
+OrderSchema.index({ driver: 1, createdAt: -1 })
+OrderSchema.index({ status: 1, driver: 1, createdAt: -1 })
+
 const OrderModel: Model<OrderDocument> =
   mongoose.models.Order || model<OrderDocument>('Order', OrderSchema)
 

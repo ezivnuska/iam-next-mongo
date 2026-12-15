@@ -30,6 +30,8 @@ const ProductSchema = new Schema<ProductDocument>(
   { timestamps: true, bufferCommands: false }
 )
 
+ProductSchema.index({ vendor: 1, createdAt: -1 })
+
 const ProductModel: Model<ProductDocument> =
   mongoose.models.Product || model<ProductDocument>('Product', ProductSchema)
 
