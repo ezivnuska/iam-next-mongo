@@ -1,0 +1,12 @@
+{
+  "name": "@iam/server-utils",
+  "version": "1.0.0",
+  "description": "Shared server startup utilities — env loading and Socket.IO online-user tracking",
+  "main": "./index.ts",
+  "types": "./index.ts",
+  "private": true,
+  "peerDependencies": {
+    "dotenv": ">=16",
+    "dotenv-expand": ">=11"
+  }
+}
