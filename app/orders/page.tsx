@@ -21,10 +21,10 @@ const orderPopulate = [
 function serializeOrder(o: any): ApiOrder {
   return {
     id:        o._id.toString(),
-    customer:  { id: o.customer._id.toString(), username: o.customer.username },
-    vendor:    { id: o.vendor._id.toString(),   username: o.vendor.username },
-    driver:    o.driver ? { id: o.driver._id.toString(), username: o.driver.username } : null,
-    items: (o.items ?? []).map((item: any) => ({
+    customer:  o.customer ? { id: o.customer._id.toString(), username: o.customer.username } : { id: '', username: '[deleted]' },
+    vendor:    o.vendor   ? { id: o.vendor._id.toString(),   username: o.vendor.username }   : { id: '', username: '[deleted]' },
+    driver:    o.driver   ? { id: o.driver._id.toString(),   username: o.driver.username }   : null,
+    items: (o.items ?? []).filter((item: any) => item.product != null).map((item: any) => ({
       quantity: item.quantity,
       product: {
         id:       item.product._id.toString(),
