@@ -23,7 +23,7 @@ users.get('/api/mobile/users', authMiddleware, async (c) => {
       UserModel.find({ _id: { $ne: token.id } }).populate('avatar', '_id variants').limit(100).lean(),
       FriendshipModel.find({
         $or: [{ requester: token.id }, { recipient: token.id }],
-      }).lean(),
+      }).limit(500).lean(),
     ])
 
     const friendshipMap = new Map<string, { id: string; status: string; role: 'requester' | 'recipient' }>()
