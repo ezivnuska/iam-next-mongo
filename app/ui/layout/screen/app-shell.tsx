@@ -24,6 +24,15 @@ function ChatIcon({ className }: { className?: string }) {
     );
 }
 
+function PlaceSettingIcon({ className }: { className?: string }) {
+    return (
+        <svg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' strokeWidth={1.5} stroke='currentColor' className={className}>
+            <path strokeLinecap='round' strokeLinejoin='round' d='M6.75 3v4.5m2.25-4.5v4.5m2.25-4.5v4.5M6.75 7.5h4.5M9 7.5V21' />
+            <path strokeLinecap='round' strokeLinejoin='round' d='M14.25 3c0 0 3.75 1.5 3.75 5.25h-3.75V21' />
+        </svg>
+    );
+}
+
 function PuzzleIcon({ className }: { className?: string }) {
     return (
         <svg xmlns='http://www.w3.org/2000/svg' fill='currentColor' viewBox='0 0 24 24' className={className}>
@@ -116,6 +125,13 @@ function AppShellInner({ children }: AppShellProps) {
                         aria-label='Games'
                     >
                         <PuzzleIcon className='w-7 h-7' />
+                    </a>
+                    <a
+                        href={process.env.NEXT_PUBLIC_EATS_URL ?? 'https://iameric.me/eats'}
+                        className='flex items-center justify-center text-gray-300 hover:text-white transition-colors'
+                        aria-label='Eats'
+                    >
+                        <PlaceSettingIcon className='w-7 h-7' />
                     </a>
                 </div>
             )}
