@@ -1,0 +1,12 @@
+{
+  "name": "@iam/auth",
+  "version": "1.0.0",
+  "main": "./index.ts",
+  "types": "./index.ts",
+  "private": true,
+  "peerDependencies": {
+    "jose": ">=4",
+    "next": ">=14",
+    "@iam/shared-types": "*"
+  }
+}
