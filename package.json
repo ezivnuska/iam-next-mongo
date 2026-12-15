@@ -12,6 +12,7 @@
     "@heroicons/react": "^2.2.0",
     "@hono/node-server": "^1.14.0",
     "@iam/db": "link:./packages/db",
+    "@iam/server-utils": "link:./packages/server-utils",
     "@iam/shared-types": "link:./packages/shared-types",
     "@iam/ui": "link:./packages/ui",
     "bcrypt": "^5.1.1",
