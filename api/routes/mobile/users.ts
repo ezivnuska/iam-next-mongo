@@ -99,14 +99,13 @@ users.get('/api/mobile/users/:id', authMiddleware, async (c) => {
           { requester: userId, recipient: token.id },
         ],
       }).lean(),
-      Rating.find({ workerId: userId }).lean() as Promise<any[]>,
+      Rating.find({ workerId: userId }).sort({ createdAt: -1 }).limit(100).lean() as Promise<any[]>,
     ])
 
     if (!userDoc) return c.json({ error: 'User not found' }, 404)
 
-    const window = ratings.slice(0, 100)
-    const approved = window.filter((r: any) => r.vote === 'approve').length
-    const reputation = window.length === 0 ? null : { approved, total: window.length }
+    const approved = ratings.filter((r: any) => r.vote === 'approve').length
+    const reputation = ratings.length === 0 ? null : { approved, total: ratings.length }
 
     return c.json({
       user: {

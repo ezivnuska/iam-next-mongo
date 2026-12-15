@@ -16,6 +16,9 @@ const tileScoreSchema = new Schema<TileScoreDocument>(
   { timestamps: true, bufferCommands: false }
 )
 
+tileScoreSchema.index({ score: 1 })
+tileScoreSchema.index({ userId: 1, createdAt: -1 })
+
 const TileScoreModel: Model<TileScoreDocument> =
   mongoose.models.TileScore ||
   mongoose.model<TileScoreDocument>('TileScore', tileScoreSchema)

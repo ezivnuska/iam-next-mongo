@@ -18,12 +18,12 @@ ratings.get('/api/mobile/ratings', authMiddleware, async (c) => {
 
     const raw = await Rating.find({ workerId: token.id })
       .sort({ createdAt: -1 })
+      .limit(REPUTATION_WINDOW)
       .populate({ path: 'issueId', select: 'issueType' })
       .lean() as any[]
 
-    const window = raw.slice(0, REPUTATION_WINDOW)
-    const total = window.length
-    const approved = window.filter((r) => r.vote === 'approve').length
+    const total = raw.length
+    const approved = raw.filter((r) => r.vote === 'approve').length
     const approvalPct = total === 0 ? null : Math.round((approved / total) * 100)
 
     const ratingList = raw.map((r) => ({
