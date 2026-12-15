@@ -73,23 +73,29 @@ sub.post('/api/mobile/issues/:id/applicants', authMiddleware, async (c) => {
 
     const applicant = await Applicant.create({ userId: token.id, issueId: id, rate })
 
-    // acceptPledge: accept immediately if sole applicant, otherwise join the queue
+    // acceptPledge: accept immediately if sole applicant, otherwise join the queue.
+    // Atomically claim the issue slot first to prevent a double-accept race where
+    // two concurrent requests both pass the "no other applicants" check.
     if (acceptPledge) {
       const otherApplicants = await Applicant.exists({ issueId: id, _id: { $ne: applicant._id }, status: 'pending' })
       if (!otherApplicants) {
-        const [accepted] = await Promise.all([
-          Applicant.findByIdAndUpdate(
+        const claimed = await Issue.findOneAndUpdate(
+          { _id: id, $or: [{ acceptedApplicantId: null }, { acceptedApplicantId: { $exists: false } }] },
+          { acceptedApplicantId: applicant._id }
+        )
+        if (claimed) {
+          const accepted = await Applicant.findByIdAndUpdate(
             applicant._id,
             { status: 'accepted', acceptedAt: new Date(), completionDeadline: midnightFollowingDay() },
             { new: true },
-          ).populate(APPLICANT_FULL_POPULATE),
-          Issue.findByIdAndUpdate(id, { acceptedApplicantId: applicant._id }),
-        ])
-        holdPledges(id).catch((err) => console.error('[acceptPledge] holdPledges failed:', err))
-        const serialized = serializeApplicant(accepted!.toObject() as unknown as LeanDoc)
-        emitIssueApplicantAccepted({ issueId: id, applicant: serialized })
-          .catch((err: any) => console.warn('[socket]', err?.message ?? err))
-        return c.json({ applicant: serialized }, 201)
+          ).populate(APPLICANT_FULL_POPULATE)
+          holdPledges(id).catch((err) => console.error('[acceptPledge] holdPledges failed:', err))
+          const serialized = serializeApplicant(accepted!.toObject() as unknown as LeanDoc)
+          emitIssueApplicantAccepted({ issueId: id, applicant: serialized })
+            .catch((err: any) => console.warn('[socket]', err?.message ?? err))
+          return c.json({ applicant: serialized }, 201)
+        }
+        // Slot already claimed by a concurrent request — fall through to regular queue
       }
     }
 

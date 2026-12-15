@@ -41,7 +41,17 @@ allocationRoutes.put('/api/mobile/issues/:id/allocation', authMiddleware, async 
     if (delta > available)
       return c.json({ error: `Insufficient credits. Available: ${available}` }, 400)
 
-    // Upsert allocation
+    // Update membership first with optimistic lock on creditsAllocated.
+    // If a concurrent request already modified it, return 409 before writing the allocation.
+    const updatedMembership = await MembershipModel.findOneAndUpdate(
+      { userId: token.id, creditsAllocated: membership.creditsAllocated },
+      [{ $set: { creditsAllocated: { $max: [0, { $add: ['$creditsAllocated', delta] }] } } }],
+      { new: true }
+    )
+    if (!updatedMembership)
+      return c.json({ error: 'Credits were modified concurrently, please retry' }, 409)
+
+    // Upsert allocation (membership already committed)
     if (amount === 0) {
       await AllocationModel.findOneAndDelete({ userId: token.id, issueId })
     } else {
@@ -51,12 +61,6 @@ allocationRoutes.put('/api/mobile/issues/:id/allocation', authMiddleware, async 
         { upsert: true }
       )
     }
-
-    // Update membership creditsAllocated
-    await MembershipModel.findOneAndUpdate(
-      { userId: token.id },
-      [{ $set: { creditsAllocated: { $max: [0, { $add: ['$creditsAllocated', delta] }] } } }]
-    )
 
     // Recompute issue totals for socket emit
     const [allAllocations, memberTotals, globalAllocTotals, openCount] = await Promise.all([
