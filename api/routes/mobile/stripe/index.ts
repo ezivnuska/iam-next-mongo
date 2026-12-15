@@ -472,7 +472,7 @@ stripeRoutes.get('/api/mobile/stripe/dashboard', authMiddleware, async (c) => {
   }
 })
 
-stripeRoutes.get('/api/mobile/stripe/config', async (c) => {
+stripeRoutes.get('/api/mobile/stripe/config', authMiddleware, async (c) => {
   return c.json({ publishableKey: process.env.STRIPE_PUBLISHABLE_KEY ?? null })
 })
 
