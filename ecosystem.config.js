@@ -17,7 +17,7 @@ module.exports = {
       env_production: {
         NODE_ENV: 'production',
       },
-      max_memory_restart: '512M',
+      max_memory_restart: '1024M',
     },
   ],
 }
