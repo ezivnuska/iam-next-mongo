@@ -19,13 +19,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     const { user } = useUser();
     const { openAuthModal } = useAuthModal();
     const authUser = toAuthUser(user);
+    const isLoggedIn = !!authUser;
     const [headerReady, setHeaderReady] = useState(false);
     const [unreadMessages, setUnreadMessages] = useState(0);
     const { socket } = useSocket();
     const pathname = usePathname();
 
     useEffect(() => {
-        if (!authUser) {
+        if (!isLoggedIn) {
             setHeaderReady(true);
             return;
         }
@@ -42,12 +43,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         img.onerror = () => setHeaderReady(true);
         img.src = avatarUrl;
         return () => { img.onload = null; img.onerror = null; };
-    }, [authUser, user?.createdAt, user?.avatar]);
+    }, [isLoggedIn, user?.createdAt, user?.avatar]);
 
     useEffect(() => {
-        if (!authUser) return;
+        if (!isLoggedIn) return;
         getUnreadCount().then(setUnreadMessages).catch(() => {});
-    }, [authUser]);
+    }, [isLoggedIn]);
 
     useSocketListener<MessageSentPayload>(socket, SOCKET_EVENTS.MESSAGE_SENT, () => {
         if (pathname !== '/messages') setUnreadMessages((n) => n + 1);
