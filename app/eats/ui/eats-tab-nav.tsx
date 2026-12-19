@@ -1,7 +1,8 @@
 'use client';
 
+import { useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { TabBar, StoreIcon, ReceiptIcon, CubeIcon, ClipboardIcon, TruckIcon, ClockIcon } from '@iam/ui';
+import { TabBar, StoreIcon, ReceiptIcon, CubeIcon, ClipboardIcon, TruckIcon, ClockIcon, useFooter } from '@iam/ui';
 
 type EatsRole = 'vendor' | 'customer' | 'driver';
 
@@ -25,15 +26,20 @@ const ROLE_TABS: Record<EatsRole, { href: string; label: string; icon: React.Com
 export default function EatsTabNav({ role }: { role: EatsRole }) {
     const pathname = usePathname();
     const router = useRouter();
+    const { setFooter } = useFooter();
     const tabs = ROLE_TABS[role];
-
     const activeTab = tabs.find(t => pathname.startsWith(t.href))?.href ?? tabs[0].href;
 
-    return (
-        <TabBar
-            tabs={tabs.map(t => ({ value: t.href, label: t.label, icon: t.icon }))}
-            activeTab={activeTab}
-            onTabChange={router.push}
-        />
-    );
+    useEffect(() => {
+        setFooter(
+            <TabBar
+                tabs={tabs.map(t => ({ value: t.href, label: t.label, icon: t.icon }))}
+                activeTab={activeTab}
+                onTabChange={router.push}
+            />
+        );
+        return () => setFooter(null);
+    }, [activeTab, role]);
+
+    return null;
 }
