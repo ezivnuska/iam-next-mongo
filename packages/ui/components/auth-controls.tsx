@@ -10,6 +10,11 @@ export interface AuthUser {
     avatar?: ImageType | null;
 }
 
+export function toAuthUser(user: { username: string; avatar?: ImageType | null; isGuest?: boolean } | null | undefined): AuthUser | null {
+    if (!user || user.isGuest) return null;
+    return { username: user.username, avatar: user.avatar };
+}
+
 interface AuthControlsProps {
     user: AuthUser | null;
     onSignIn: () => void;

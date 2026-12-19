@@ -1,8 +1,9 @@
-export { default as AuthControls } from './components/auth-controls';
+export { default as AuthControls, toAuthUser } from './components/auth-controls';
 export type { AuthUser } from './components/auth-controls';
 export { default as LoadingSpinner } from './components/loading-spinner';
 export { default as Screen } from './components/screen';
 export type { ScreenProps } from './components/screen';
+export { default as ShellScreen } from './components/shell-screen';
 export { default as Brand } from './components/brand';
 export { Button } from './components/button';
 export { default as Modal } from './components/modal';
@@ -40,4 +41,7 @@ export {
     ClipboardIcon,
     TruckIcon,
     ClockIcon,
+    PuzzleIcon,
+    PlaceSettingIcon,
+    ChatIcon,
 } from './icons';
