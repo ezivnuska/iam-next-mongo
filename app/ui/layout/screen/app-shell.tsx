@@ -4,6 +4,7 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import Link from 'next/link';
 import { ShellScreen, AuthControls, toAuthUser, ChatIcon, PuzzleIcon, PlaceSettingIcon } from '@iam/ui';
 import AuthRedirectHandler from '@/app/ui/auth/auth-redirect-handler';
 import { useAuthModal } from '@/app/lib/providers/auth-modal-provider';
@@ -67,7 +68,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             layout={screenLayout}
             userControls={<AuthControls user={authUser} onSignIn={openAuthModal} profileUrl={authUser ? `/users/${authUser.username}` : '/profile'} />}
             headerEnd={authUser ? (
-                <a
+                <Link
                     href='/messages'
                     className='relative flex items-center justify-center text-gray-300 hover:text-white transition-colors'
                     aria-label='Messages'
@@ -78,24 +79,24 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                             {unreadMessages > 9 ? '9+' : unreadMessages}
                         </span>
                     )}
-                </a>
+                </Link>
             ) : undefined}
             nav={(
                 <div className='flex flex-row landscape:flex-col gap-4'>
-                    <a
+                    <Link
                         href='/games'
                         className='flex items-center justify-center text-gray-300 hover:text-white transition-colors'
                         aria-label='Games'
                     >
                         <PuzzleIcon className='w-7 h-7' />
-                    </a>
-                    <a
+                    </Link>
+                    <Link
                         href='/eats'
                         className='flex items-center justify-center text-gray-300 hover:text-white transition-colors'
                         aria-label='Eats'
                     >
                         <PlaceSettingIcon className='w-7 h-7' />
-                    </a>
+                    </Link>
                 </div>
             )}
             extras={
