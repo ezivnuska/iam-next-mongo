@@ -5,9 +5,8 @@
 import { useState, useEffect } from 'react';
 import { ArrowUpTrayIcon, DocumentPlusIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { PageContent, PageContentList, HeaderBar, Modal } from '@iam/ui';
+import { PageContent, PageContentList, HeaderBar, Modal, TabBar } from '@iam/ui';
 import { useUser } from '@/app/lib/providers/user-provider';
-import ContentTabBar from '@/app/ui/user/content-tab-bar';
 import EntryList from '@/app/ui/user/entry-list';
 import ImagesClient from '@/app/ui/images/images-client';
 import FriendsView from '@/app/friends/friends-view';
@@ -125,7 +124,7 @@ export default function ProfilePage({ username, userId, isOwnProfile, initialCon
     return (
         <>
         {isOwnProfile ? (
-            <ContentTabBar tabs={headerTabs} activeTab={activeTab} onTabChange={(t) => router.push(`?t=${t}`, { scroll: false })} />
+            <TabBar tabs={headerTabs} activeTab={activeTab} onTabChange={(t) => router.push(`?t=${t}`, { scroll: false })} />
         ) : (
             <HeaderBar className='px-4 justify-between text-white bg-gray-900 border-b border-gray-700'>
                 <UserIdentity username={username} avatar={avatar} size={40} />

@@ -3,7 +3,7 @@
 import { useRef, useLayoutEffect, useEffect } from 'react';
 import clsx from 'clsx';
 
-interface TabItem {
+export interface TabItem {
     value: string;
     label: string;
     icon: React.ComponentType<{ className?: string }>;
@@ -11,13 +11,13 @@ interface TabItem {
     badge?: number;
 }
 
-interface ContentTabBarProps {
+interface TabBarProps {
     tabs: TabItem[];
     activeTab: string;
     onTabChange: (tab: string) => void;
 }
 
-export default function ContentTabBar({ tabs, activeTab, onTabChange }: ContentTabBarProps) {
+export default function TabBar({ tabs, activeTab, onTabChange }: TabBarProps) {
     const buttonRefs = useRef<(HTMLDivElement | null)[]>([]);
     const indicatorRef = useRef<HTMLDivElement>(null);
     const prevPos = useRef<{ left: number; width: number } | null>(null);
@@ -51,7 +51,6 @@ export default function ContentTabBar({ tabs, activeTab, onTabChange }: ContentT
         prevPos.current = { left: newLeft, width: newWidth };
     }, [activeTab]);
 
-    // Reposition without animation on resize
     useEffect(() => {
         const reposition = () => {
             const activeIndex = tabsRef.current.findIndex(t => t.value === activeTab);

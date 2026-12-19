@@ -12,6 +12,8 @@ export { default as PageContentList } from './components/page-content-list';
 export { default as HeaderBar } from './components/header-bar';
 export { default as PageHeader } from './components/page-header';
 export { default as UserAvatar } from './components/user-avatar';
+export { default as TabBar } from './components/tab-bar';
+export type { TabItem } from './components/tab-bar';
 export { ThemeProvider, useTheme } from './providers/theme-provider';
 export { BreadcrumbProvider, useSetBreadcrumbLabel } from './providers/breadcrumb-provider';
 export { FooterProvider, useFooter } from './providers/footer-provider';
@@ -32,4 +34,10 @@ export {
     MemoryIcon,
     ImageIcon,
     ProfileIcon,
+    StoreIcon,
+    ReceiptIcon,
+    CubeIcon,
+    ClipboardIcon,
+    TruckIcon,
+    ClockIcon,
 } from './icons';
