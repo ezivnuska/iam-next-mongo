@@ -100,7 +100,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                     <AuthRedirectHandler />
                 </Suspense>
             }
-            brandHref='/whoami'
+            brandHref='/'
         >
             {children}
         </ShellScreen>

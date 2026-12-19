@@ -11,6 +11,7 @@ import HeaderBar from './header-bar';
 export interface ScreenProps {
     children: React.ReactNode;
     userControls?: React.ReactNode;
+    appNav?: React.ReactNode;
     nav?: React.ReactNode;
     extras?: React.ReactNode;
     footer?: React.ReactNode;
@@ -25,6 +26,7 @@ export interface ScreenProps {
 export default function Screen({
     children,
     userControls,
+    appNav,
     nav,
     extras,
     footer,
@@ -101,6 +103,7 @@ export default function Screen({
                                     <HeaderBar className='justify-center'>
                                         <Brand href={brandHref} compact short={isSmallScreen} />
                                     </HeaderBar>
+                                    {appNav && <div className='flex flex-col w-full'>{appNav}</div>}
                                     {nav && <div className='flex flex-col w-full'>{nav}</div>}
                                 </div>
                                 {headerEnd && <div>{headerEnd}</div>}
@@ -111,6 +114,7 @@ export default function Screen({
                                     <HeaderBar className='justify-center'>
                                         <Brand href={brandHref} compact short={isSmallScreen} />
                                     </HeaderBar>
+                                    {appNav && <div className='flex flex-col w-full'>{appNav}</div>}
                                     {nav && <div className='flex flex-col w-full'>{nav}</div>}
                                 </div>
                                 {headerEnd && <div>{headerEnd}</div>}
@@ -133,6 +137,7 @@ export default function Screen({
                             <>
                                 <div className='flex flex-row items-center gap-4'>
                                     <Brand href={brandHref} />
+                                    {appNav}
                                     {nav}
                                 </div>
                                 <div className='flex flex-row items-center gap-2'>
@@ -144,6 +149,7 @@ export default function Screen({
                             <>
                                 <div className='flex flex-row items-center gap-2'>
                                     <Brand href={brandHref} />
+                                    {appNav}
                                     {nav}
                                 </div>
                                 {headerEnd && <div>{headerEnd}</div>}
