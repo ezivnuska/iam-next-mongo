@@ -93,6 +93,9 @@ export const SOCKET_EVENTS = {
 	POKER_NOTIFICATION: 'poker:notification', // Generic notification event
 	POKER_NOTIFICATION_CANCELED: 'poker:notification_canceled', // Cancel active notification
 	POKER_WINNER_NOTIFICATION_COMPLETE: 'poker:winner_notification_complete', // Client -> Server: Winner notification finished displaying
+
+	// Poker events - Watchers
+	POKER_WATCHER_COUNT: 'poker:watcher_count',
 } as const
 
 export type SocketEventType = typeof SOCKET_EVENTS[keyof typeof SOCKET_EVENTS]
@@ -233,6 +236,10 @@ export interface IssuePledgeRemovedPayload {
 }
 
 export type {
+	PokerWinner,
+	PokerPlayer,
+	PokerCard,
+	PokerBet,
 	PokerStateUpdatePayload,
 	PokerGameDeletedPayload,
 	PokerJoinGamePayload,

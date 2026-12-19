@@ -14,6 +14,10 @@ export function getIO(): SocketIOServer | null {
 	return global.io
 }
 
+export async function emitToRoom(event: string, data: unknown, room: string) {
+	return emitViaAPI(event, data, room)
+}
+
 export async function emitViaAPI(event: string, data: unknown, room?: string, excludeUserId?: string) {
 	const io = global.io
 	if (!io) {

@@ -183,6 +183,24 @@ app.prepare().then(() => {
       if (issueId) socket.leave(`issue:${issueId}`)
     })
 
+    socket.on('order:subscribe', async ({ orderId }: { orderId: string }) => {
+      if (!orderId || !socket.data.userId) return
+      try {
+        const { connectToDatabase } = await import('./app/lib/mongoose')
+        const { OrderModel } = await import('@iam/db')
+        await connectToDatabase()
+        const order = await OrderModel.findById(orderId).select('customer vendor driver').lean() as Record<string, unknown>
+        if (!order) return
+        const uid = socket.data.userId
+        const allowed = [String(order.customer), String(order.vendor), String(order.driver)].includes(uid)
+        if (allowed) socket.join(`order:${orderId}`)
+      } catch { /* deny subscription on any error */ }
+    })
+
+    socket.on('order:unsubscribe', ({ orderId }: { orderId: string }) => {
+      if (orderId) socket.leave(`order:${orderId}`)
+    })
+
     registerPokerHandlers(socket, postSignal)
 
     socket.on('disconnect', () => { tracker.disconnect(socket) })

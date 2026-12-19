@@ -3,6 +3,14 @@
 import { auth } from "@/app/lib/auth";
 import { UserRole } from "@/app/lib/definitions/user";
 
+export interface SessionUser {
+  id: string;
+  username: string;
+  role: UserRole;
+  email?: string | null;
+  name?: string | null;
+}
+
 export class UnauthorizedError extends Error {
   constructor(message = "Unauthorized") {
     super(message);
@@ -15,12 +23,20 @@ export class UnauthorizedError extends Error {
  * @throws Error if user is not authenticated
  * @returns The authenticated user's session data
  */
-export async function requireAuth() {
+export async function requireAuth(): Promise<SessionUser> {
   const session = await auth();
   if (!session?.user?.id) {
     throw new UnauthorizedError();
   }
-  return session.user;
+  return session.user as SessionUser;
+}
+
+export async function getSessionUser(): Promise<SessionUser | null> {
+  try {
+    return await requireAuth();
+  } catch {
+    return null;
+  }
 }
 
 /**

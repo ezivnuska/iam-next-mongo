@@ -8,6 +8,7 @@ import { ShellScreen, AuthControls, toAuthUser, ChatIcon, PuzzleIcon, PlaceSetti
 import AuthRedirectHandler from '@/app/ui/auth/auth-redirect-handler';
 import { useAuthModal } from '@/app/lib/providers/auth-modal-provider';
 import { useUser } from '@/app/lib/providers/user-provider';
+import { useTitle } from '@/app/games/lib/providers/title-provider';
 import { getBestVariant } from '@iam/shared-types';
 import { useSocket } from '@/app/lib/providers/socket-provider';
 import { useSocketListener } from '@/app/lib/hooks/use-socket-listener';
@@ -18,6 +19,7 @@ import type { MessageSentPayload } from '@/app/lib/socket/events';
 export default function AppShell({ children }: { children: React.ReactNode }) {
     const { user } = useUser();
     const { openAuthModal } = useAuthModal();
+    const { screenLayout } = useTitle();
     const authUser = toAuthUser(user);
     const isLoggedIn = !!authUser;
     const [headerReady, setHeaderReady] = useState(false);
@@ -62,6 +64,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <ShellScreen
             headerReady={headerReady}
             chromeVisible={true}
+            layout={screenLayout}
             userControls={<AuthControls user={authUser} onSignIn={openAuthModal} profileUrl={authUser ? `/users/${authUser.username}` : '/profile'} />}
             headerEnd={authUser ? (
                 <a
@@ -80,14 +83,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             nav={(
                 <div className='flex flex-row landscape:flex-col gap-4'>
                     <a
-                        href={process.env.NEXT_PUBLIC_GAMES_URL ?? 'https://games.iameric.me'}
+                        href='/games'
                         className='flex items-center justify-center text-gray-300 hover:text-white transition-colors'
                         aria-label='Games'
                     >
                         <PuzzleIcon className='w-7 h-7' />
                     </a>
                     <a
-                        href={process.env.NEXT_PUBLIC_EATS_URL ?? 'https://iameric.me/eats'}
+                        href='/eats'
                         className='flex items-center justify-center text-gray-300 hover:text-white transition-colors'
                         aria-label='Eats'
                     >
