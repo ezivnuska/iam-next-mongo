@@ -8,7 +8,6 @@ import type { CartItem } from '@/app/eats/ui/shop/cart-context';
 import type { ApiOrder, OrderAddress } from '@iam/shared-types';
 import { isValidObjectId } from '@iam/shared-types';
 import { serializeOrder, orderPopulate } from '@/app/api/orders/_serialize';
-import { emitToRoom } from '@/app/api/socket/io';
 
 export type SubmitOrderResult = { order: ApiOrder } | { error: string };
 
@@ -48,7 +47,9 @@ export async function submitOrder(
     const populated = await OrderModel.findById(doc._id).populate(orderPopulate as any);
     if (!populated) return { error: 'Failed to load created order.' };
     const order = serializeOrder(populated);
-    emitToRoom('order:new', order, `user:${vendorId}`).catch(() => {});
+    import('@/app/api/socket/io').then(({ emitToRoom }) =>
+      emitToRoom('order:new', order, `user:${vendorId}`)
+    ).catch(() => {});
     return { order };
   } catch (err: any) {
     if (err?.name === 'UnauthorizedError') return { error: 'Not signed in.' };
