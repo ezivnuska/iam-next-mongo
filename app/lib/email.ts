@@ -34,6 +34,25 @@ export async function sendVerificationCodeEmail(email: string, code: string, use
   if (error) throw new Error(error.message);
 }
 
+export async function sendPasswordResetEmail(email: string, token: string, username: string) {
+  const url = new URL('/reset-password', emailBaseUrl());
+  url.searchParams.set('token', token);
+  const resetUrl = url.toString();
+  const safeUsername = escapeHtml(username);
+  const { error } = await resend.emails.send({
+    from: process.env.EMAIL_FROM!,
+    to: email,
+    subject: 'Reset your password',
+    html: `
+      <p>Hi ${safeUsername},</p>
+      <p>We received a request to reset your password. Click the link below to choose a new one:</p>
+      <p><a href="${resetUrl}">Reset your password</a></p>
+      <p>This link expires in 1 hour. If you didn't request a password reset, you can ignore this email.</p>
+    `,
+  });
+  if (error) throw new Error(error.message);
+}
+
 export async function sendInvitationEmail(to: string, inviterUsername: string, inviteToken: string) {
   const url = new URL('/signup', emailBaseUrl());
   url.searchParams.set('invite', inviteToken);

@@ -6,6 +6,7 @@ import { Button, useHorizontalLayout, AtSymbolIcon, KeyIcon, ExclamationCircleIc
 import { useActionState, useState, useRef } from 'react';
 import { authenticate } from '@/app/lib/actions/authenticate';
 import { useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 
 interface SigninFormProps {
   callbackUrl?: string;
@@ -96,6 +97,15 @@ export default function SigninForm({ callbackUrl: propCallbackUrl, dark = false,
       </div>
 
       <input type='hidden' name='redirectTo' value={callbackUrl} />
+
+      <div className={`flex justify-end mt-1 ${colSpan2}`}>
+        <Link
+          href='/forgot-password'
+          className={`text-xs underline ${dark ? 'text-white/50 hover:text-white/80' : 'text-gray-400 hover:text-gray-600'} transition-colors`}
+        >
+          Forgot password?
+        </Link>
+      </div>
 
       <div className={`flex flex-col gap-2 mt-4 ${colSpan2}`}>
         <div className='flex flex-row gap-2'>
