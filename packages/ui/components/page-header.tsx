@@ -29,11 +29,11 @@ export default function PageHeader({
         <header className={clsx('bg-gray-900', className)}>
             <HeaderBar className='px-4 justify-between'>
                 {onBack ? (
-                    <div className='flex items-center gap-3'>
+                    <div className='flex items-center gap-4'>
                         <button
                             onClick={onBack}
-                            className='text-gray-400 hover:text-white transition-colors text-sm font-medium shrink-0'
-                            aria-label='Go back'
+                            className='text-gray-400 hover:text-white transition-colors text-lg font-semibold shrink-0 cursor-pointer'
+                            aria-label='Messages'
                         >
                             {subtitle || title}
                         </button>
@@ -42,16 +42,16 @@ export default function PageHeader({
                                 <div style={{ width: avatarSize, height: avatarSize }} className='shrink-0'>
                                     <UserAvatar username={username} avatarUrl={avatarUrl} size={avatarSize} />
                                 </div>
-                                <span className='font-semibold text-white text-sm truncate'>{username}</span>
+                                <span className='font-semibold text-white text-md text-lg truncate'>{username}</span>
                             </>
                         )}
                     </div>
                 ) : (
                     <div>
                         {title && (
-                            <h1 className='leading-none text-xl font-bold text-white'>
+                            <p className='leading-none text-lg font-semibold text-white'>
                                 {title}
-                            </h1>
+                            </p>
                         )}
                         {subtitle && (
                             <p className='text-lg font-semibold text-white'>

@@ -46,14 +46,14 @@ export default function Inbox({ initialThreads, withUserId, withUsername }: Inbo
 
   const header = selectedThreadId && participant ? (
     <PageHeader
-      subtitle='Messages'
+      title='Messages'
       onBack={handleBack}
       username={participant.username}
       avatarUrl={avatarUrl}
       avatarSize={32}
     />
   ) : (
-    <PageHeader subtitle='Messages' />
+    <PageHeader title='Messages' />
   )
 
   return (

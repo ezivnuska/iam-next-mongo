@@ -189,7 +189,7 @@ export default function Screen({
                     {isLandscape ? (
                         <div className='flex flex-col h-full w-full max-w-[150px] mr-auto px-2'>
                             {userControls && (
-                                <HeaderBar className='justify-center border-b border-gray-700'>
+                                <HeaderBar className='justify-center'>
                                     {userControls}
                                 </HeaderBar>
                             )}
