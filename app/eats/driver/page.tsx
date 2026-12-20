@@ -23,9 +23,8 @@ async function getDriverData(driverId: string) {
 
     return {
         currentOrders,
-        pendingOrders,
+        initialPendingOrders: pendingOrders,
         currentCount: currentOrders.length,
-        pendingCount: pendingOrders.length,
         available,
     };
 }

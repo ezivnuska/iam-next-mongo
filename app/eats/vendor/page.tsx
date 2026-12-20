@@ -40,7 +40,7 @@ export default async function Page() {
     return (
         <Suspense fallback={null}>
             <VendorPage
-                orders={orders}
+                initialOrders={orders}
                 products={products}
                 vendor={vendor}
                 currentUserId={session.id}

@@ -1,9 +1,11 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { TabBar, EmptyState, PageSectionHeader, ClipboardIcon, TruckIcon, ClockIcon } from '@iam/ui';
 import OrderCard from '@/app/eats/ui/shop/order-card';
 import DriverAvailabilityToggle from '@/app/eats/ui/shop/driver-availability-toggle';
+import { useSocket } from '@/app/lib/providers/socket-provider';
 import type { ApiOrder, UserRole } from '@iam/shared-types';
 
 type Tab = 'tasks' | 'current' | 'pending';
@@ -18,8 +20,7 @@ const VALID_TABS = new Set(TABS.map(t => t.value));
 
 interface DriverPageProps {
     currentOrders: ApiOrder[];
-    pendingOrders: ApiOrder[];
-    pendingCount: number;
+    initialPendingOrders: ApiOrder[];
     currentCount: number;
     available: boolean;
     currentUserId: string;
@@ -28,8 +29,7 @@ interface DriverPageProps {
 
 export default function DriverPage({
     currentOrders,
-    pendingOrders,
-    pendingCount,
+    initialPendingOrders,
     currentCount,
     available,
     currentUserId,
@@ -39,6 +39,21 @@ export default function DriverPage({
     const searchParams = useSearchParams();
     const rawTab = searchParams.get('t') as Tab | null;
     const activeTab: Tab = rawTab && VALID_TABS.has(rawTab) ? rawTab : 'tasks';
+    const [pendingOrders, setPendingOrders] = useState(initialPendingOrders);
+    const { socket } = useSocket();
+
+    useEffect(() => {
+        if (!socket) return;
+        socket.emit('driver:watch');
+        const handler = (order: ApiOrder) => setPendingOrders(prev =>
+            prev.some(o => o.id === order.id) ? prev : [order, ...prev]
+        );
+        socket.on('order:pending', handler);
+        return () => {
+            socket.emit('driver:unwatch');
+            socket.off('order:pending', handler);
+        };
+    }, [socket]);
 
     return (
         <>
@@ -72,8 +87,8 @@ export default function DriverPage({
                                 <span className='text-white font-medium'>Pending Deliveries</span>
                                 <span className='text-gray-400 text-sm'>Available to accept</span>
                             </div>
-                            <span className={`text-2xl font-bold ${pendingCount > 0 ? 'text-amber-400' : 'text-gray-600'}`}>
-                                {pendingCount}
+                            <span className={`text-2xl font-bold ${pendingOrders.length > 0 ? 'text-amber-400' : 'text-gray-600'}`}>
+                                {pendingOrders.length}
                             </span>
                         </button>
                     </div>

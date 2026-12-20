@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useSocket } from '@/app/lib/providers/socket-provider';
 import { TabBar, EmptyState, DocumentPlusIcon, ReceiptIcon, CubeIcon, StoreIcon, UserAvatar } from '@iam/ui';
 import Link from 'next/link';
 import VendorProducts from '@/app/eats/ui/shop/vendor-products';
@@ -27,19 +28,28 @@ interface VendorProfile {
 }
 
 interface VendorPageProps {
-    orders: ApiOrder[];
+    initialOrders: ApiOrder[];
     products: ApiProduct[];
     vendor: VendorProfile;
     currentUserId: string;
     currentUserRole: UserRole;
 }
 
-export default function VendorPage({ orders, products, vendor, currentUserId, currentUserRole }: VendorPageProps) {
+export default function VendorPage({ initialOrders, products, vendor, currentUserId, currentUserRole }: VendorPageProps) {
     const router = useRouter();
     const searchParams = useSearchParams();
     const rawTab = searchParams.get('t') as Tab | null;
     const activeTab: Tab = rawTab && VALID_TABS.has(rawTab) ? rawTab : 'orders';
     const [addTrigger, setAddTrigger] = useState(0);
+    const [orders, setOrders] = useState(initialOrders);
+    const { socket } = useSocket();
+
+    useEffect(() => {
+        if (!socket) return;
+        const handler = (order: ApiOrder) => setOrders(prev => [order, ...prev]);
+        socket.on('order:new', handler);
+        return () => { socket.off('order:new', handler); };
+    }, [socket]);
 
     const tabs = TABS.map(t => ({
         ...t,

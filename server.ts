@@ -195,6 +195,21 @@ app.prepare().then(() => {
       if (orderId) socket.leave(`order:${orderId}`)
     })
 
+    socket.on('driver:watch', async () => {
+      if (!socket.data.userId) return
+      try {
+        const { connectToDatabase } = await import('./app/lib/mongoose')
+        const { UserModel } = await import('@iam/db')
+        await connectToDatabase()
+        const user = await UserModel.findById(socket.data.userId).select('role').lean() as any
+        if (user?.role === 'driver') socket.join('role:driver')
+      } catch { /* deny on error */ }
+    })
+
+    socket.on('driver:unwatch', () => {
+      socket.leave('role:driver')
+    })
+
     registerPokerHandlers(socket, postSignal)
 
     socket.on('disconnect', () => { tracker.disconnect(socket) })
