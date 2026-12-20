@@ -3,7 +3,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { ScissorsIcon } from '@heroicons/react/24/outline'
+import { ScissorsIcon } from '@iam/ui'
 import { useModal } from '@/app/lib/hooks/use-modal'
 import { getFriendshipStatus } from '@/app/lib/actions/friendships'
 import { useFriendshipSocketEvents } from '@/app/lib/hooks/useFriendshipSocketEvents'

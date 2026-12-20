@@ -3,8 +3,7 @@
 import { useActionState, useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Screen, Button } from '@iam/ui';
-import { AtSymbolIcon, KeyIcon, ExclamationCircleIcon, UserIcon } from '@heroicons/react/24/outline';
+import { Screen, Button, AtSymbolIcon, KeyIcon, ExclamationCircleIcon, UserIcon } from '@iam/ui';
 import { register, type RegisterResult } from '@/app/lib/actions/register';
 import VerificationCodeForm from '@/app/ui/auth/verification-code-form';
 

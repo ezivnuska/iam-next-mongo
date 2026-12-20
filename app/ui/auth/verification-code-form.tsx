@@ -1,8 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { ExclamationCircleIcon } from '@heroicons/react/24/outline';
-import { Button, ubuntu } from '@iam/ui';
+import { Button, ubuntu, ExclamationCircleIcon } from '@iam/ui';
 import { verifyCode } from '@/app/lib/actions/verify-code';
 
 const CODE_LENGTH = 6;

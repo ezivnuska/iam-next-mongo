@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ExclamationCircleIcon } from "@heroicons/react/24/outline";
+import { ExclamationCircleIcon } from "@iam/ui";
 import { uploadFile } from "@/app/lib/actions/upload";
 import ImageUploadInput from "@/app/ui/image-upload-input";
 import LinkPreviewCard from "@/app/ui/link-preview-card";

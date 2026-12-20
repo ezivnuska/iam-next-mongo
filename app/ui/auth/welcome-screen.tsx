@@ -2,8 +2,7 @@
 
 import { useActionState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Screen, Button } from '@iam/ui';
-import { AtSymbolIcon, KeyIcon, ExclamationCircleIcon } from '@heroicons/react/24/outline';
+import { Screen, Button, AtSymbolIcon, KeyIcon, ExclamationCircleIcon } from '@iam/ui';
 import { authenticate } from '@/app/lib/actions/authenticate';
 import VerificationCodeForm from '@/app/ui/auth/verification-code-form';
 

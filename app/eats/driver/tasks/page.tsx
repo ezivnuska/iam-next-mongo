@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { requireAuth } from '@/app/lib/utils/auth';
 import { connectToDatabase } from '@/app/lib/mongoose';
 import { OrderModel, UserModel } from '@iam/db';
+import { PageSectionHeader } from '@iam/ui';
 import DriverAvailabilityToggle from '@/app/eats/ui/shop/driver-availability-toggle';
 
 async function getDriverTaskCounts(userId: string) {
@@ -26,13 +27,11 @@ export default async function DriverTasksPage() {
 
   return (
     <div className='flex flex-col'>
-      <div className='px-4 py-3 border-b border-gray-800 flex items-center justify-between gap-3'>
-        <div>
-          <h1 className='text-white text-lg font-semibold'>My Tasks</h1>
-          <p className='text-gray-400 text-sm'>Driver hub</p>
-        </div>
-        <DriverAvailabilityToggle initialAvailable={available} />
-      </div>
+      <PageSectionHeader
+        title='My Tasks'
+        subtitle='Driver hub'
+        actions={<DriverAvailabilityToggle initialAvailable={available} />}
+      />
 
       <div className='flex flex-col gap-2 p-4'>
         <Link

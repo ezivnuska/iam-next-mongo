@@ -3,10 +3,9 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from '@iam/ui'
+import { Button, UserCircleIcon } from '@iam/ui'
 import { setAvatar } from "@/app/lib/actions/profile";
 import { useUser } from "@/app/lib/providers/user-provider";
-import { UserCircleIcon } from "@heroicons/react/20/solid";
 
 interface AvatarButtonProps {
     imageId: string;

@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic';
 
 import { connectToDatabase } from '@/app/lib/mongoose';
 import { UserModel } from '@iam/db';
+import { EmptyState } from '@iam/ui';
 import VendorListItem from '@/app/eats/ui/shop/vendor-list-item';
 import { UserRole } from '@iam/shared-types';
 
@@ -24,7 +25,7 @@ export default async function CustomerVendorsPage() {
   return (
     <div className='flex flex-col'>
       {vendors.length === 0 ? (
-        <p className='text-gray-500 text-sm text-center py-12'>No vendors available yet.</p>
+        <EmptyState message='No vendors available yet.' />
       ) : (
         <div className='flex flex-col'>
           {vendors.map(v => (

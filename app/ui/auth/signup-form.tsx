@@ -2,8 +2,7 @@
 
 'use client';
 
-import { ubuntu, Button, useHorizontalLayout } from '@iam/ui';
-import { AtSymbolIcon, KeyIcon, ExclamationCircleIcon, UserIcon } from '@heroicons/react/24/outline';
+import { ubuntu, Button, useHorizontalLayout, AtSymbolIcon, KeyIcon, ExclamationCircleIcon, UserIcon } from '@iam/ui';
 import { useActionState, useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { register, type RegisterResult } from '@/app/lib/actions/register';

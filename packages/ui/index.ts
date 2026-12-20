@@ -15,6 +15,8 @@ export { default as PageHeader } from './components/page-header';
 export { default as UserAvatar } from './components/user-avatar';
 export { default as TabBar } from './components/tab-bar';
 export type { TabItem } from './components/tab-bar';
+export { default as EmptyState } from './components/empty-state';
+export { default as PageSectionHeader } from './components/page-section-header';
 export { ThemeProvider, useTheme } from './providers/theme-provider';
 export { BreadcrumbProvider, useSetBreadcrumbLabel } from './providers/breadcrumb-provider';
 export { FooterProvider, useFooter } from './providers/footer-provider';
@@ -45,3 +47,16 @@ export {
     PlaceSettingIcon,
     ChatIcon,
 } from './icons';
+export {
+    AtSymbolIcon,
+    KeyIcon,
+    ExclamationCircleIcon,
+    UserIcon,
+    XMarkIcon,
+    ScissorsIcon,
+    ArrowUpTrayIcon,
+    DocumentPlusIcon,
+    MagnifyingGlassIcon,
+    FlagIcon,
+    UserCircleIcon,
+} from './heroicons';

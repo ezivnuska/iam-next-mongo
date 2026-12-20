@@ -3,9 +3,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { ArrowUpTrayIcon, DocumentPlusIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { PageContent, PageContentList, HeaderBar, Modal, TabBar } from '@iam/ui';
+import { PageContent, PageContentList, HeaderBar, Modal, TabBar, ArrowUpTrayIcon, DocumentPlusIcon, MagnifyingGlassIcon } from '@iam/ui';
 import { useUser } from '@/app/lib/providers/user-provider';
 import EntryList from '@/app/ui/user/entry-list';
 import ImagesClient from '@/app/ui/images/images-client';

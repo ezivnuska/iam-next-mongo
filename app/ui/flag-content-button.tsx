@@ -2,8 +2,7 @@
 
 "use client";
 
-import { Button } from "@iam/ui";
-import { FlagIcon } from "@heroicons/react/24/solid";
+import { Button, FlagIcon } from "@iam/ui";
 
 interface FlagContentButtonProps {
     onFlag: () => void;

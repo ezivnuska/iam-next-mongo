@@ -5,6 +5,7 @@ import { requireAuth } from '@/app/lib/utils/auth';
 import { connectToDatabase } from '@/app/lib/mongoose';
 import { UserModel } from '@iam/db';
 import { getImageUrl } from '@/app/lib/utils/images';
+import { PageSectionHeader } from '@iam/ui';
 
 async function getVendorProfile(vendorId: string) {
   await connectToDatabase();
@@ -29,10 +30,7 @@ export default async function StorefrontPage() {
 
   return (
     <div className='flex flex-col'>
-      <div className='px-4 py-3 border-b border-gray-800'>
-        <h1 className='text-white text-lg font-semibold'>Storefront</h1>
-        <p className='text-gray-400 text-sm'>Your public listing</p>
-      </div>
+      <PageSectionHeader title='Storefront' subtitle='Your public listing' />
 
       <div className='flex items-center gap-4 px-4 py-6 border-b border-gray-800'>
         {imgUrl ? (

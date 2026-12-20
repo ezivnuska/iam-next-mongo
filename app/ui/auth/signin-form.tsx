@@ -2,8 +2,7 @@
 
 'use client';
 
-import { AtSymbolIcon, KeyIcon, ExclamationCircleIcon } from '@heroicons/react/24/outline';
-import { Button, useHorizontalLayout } from '@iam/ui';
+import { Button, useHorizontalLayout, AtSymbolIcon, KeyIcon, ExclamationCircleIcon } from '@iam/ui';
 import { useActionState, useState, useRef } from 'react';
 import { authenticate } from '@/app/lib/actions/authenticate';
 import { useSearchParams } from 'next/navigation';
