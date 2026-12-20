@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { useHorizontalLayout } from '../hooks/use-horizontal-layout';
 import UserAvatar from './user-avatar';
 import { Button } from './button';
 import type { Image as ImageType } from '@iam/shared-types';
@@ -23,8 +22,7 @@ interface AuthControlsProps {
 }
 
 export default function AuthControls({ user, onSignIn, profileUrl }: AuthControlsProps) {
-    const isLandscape = useHorizontalLayout();
-    const size = isLandscape ? 56 : 40;
+    const size = 40;
 
     if (!user) {
         return (
