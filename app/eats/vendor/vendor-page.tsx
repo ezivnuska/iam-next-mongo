@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { TabBar, EmptyState, PageSectionHeader, DocumentPlusIcon, ReceiptIcon, CubeIcon, StoreIcon } from '@iam/ui';
+import { TabBar, EmptyState, DocumentPlusIcon, ReceiptIcon, CubeIcon, StoreIcon } from '@iam/ui';
 import Link from 'next/link';
 import VendorProducts from '@/app/eats/ui/shop/vendor-products';
 import OrderCard from '@/app/eats/ui/shop/order-card';
@@ -60,7 +60,6 @@ export default function VendorPage({ orders, products, vendor, currentUserId, cu
 
             {activeTab === 'orders' && (
                 <div className='flex flex-col'>
-                    <PageSectionHeader title='Orders' subtitle='Incoming orders for your products' />
                     {orders.length === 0 ? (
                         <EmptyState message='No orders yet.' />
                     ) : (
@@ -84,7 +83,6 @@ export default function VendorPage({ orders, products, vendor, currentUserId, cu
 
             {activeTab === 'storefront' && (
                 <div className='flex flex-col'>
-                    <PageSectionHeader title='Storefront' subtitle='Your public listing' />
                     <div className='flex items-center gap-4 px-4 py-6 border-b border-gray-800'>
                         {vendor.imgUrl ? (
                             <img src={vendor.imgUrl} alt={vendor.username} className='w-16 h-16 rounded-full object-cover shrink-0' />
