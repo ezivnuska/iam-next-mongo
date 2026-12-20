@@ -112,7 +112,11 @@ admin.post('/api/mobile/admin/reset', authMiddleware, async (c) => {
       (feesWithStripe as any[]).map(async (f) => {
         try {
           const pi = await stripeClient.paymentIntents.retrieve(f.stripePaymentIntentId)
-          if (pi.status === 'requires_capture') await stripeClient.paymentIntents.capture(f.stripePaymentIntentId)
+          if (pi.status === 'requires_capture') {
+            await stripeClient.paymentIntents.cancel(f.stripePaymentIntentId)
+          } else if (pi.status === 'succeeded') {
+            await stripeClient.refunds.create({ payment_intent: f.stripePaymentIntentId })
+          }
         } catch (err) {
           console.error(`[admin/reset] Failed to capture fee PI ${f.stripePaymentIntentId}:`, err)
           stripeFailures++
