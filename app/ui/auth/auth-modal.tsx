@@ -1,6 +1,7 @@
 // app/ui/auth/auth-modal.tsx
 "use client";
 
+import { Suspense } from 'react';
 import { Modal, useHorizontalLayout } from '@iam/ui';
 import SigninForm from './signin-form';
 
@@ -14,7 +15,9 @@ export default function AuthModal({ isOpen, onClose, callbackUrl = '/' }: AuthMo
   const isLandscape = useHorizontalLayout() === true;
   return (
     <Modal isOpen={isOpen} onClose={onClose} className='bg-black/80' contentClassName={`relative w-full ${isLandscape ? 'max-w-md' : 'max-w-[375px]'}`}>
-      <SigninForm callbackUrl={callbackUrl} onCancel={onClose} dark={true} />
+      <Suspense fallback={null}>
+        <SigninForm callbackUrl={callbackUrl} onCancel={onClose} dark={true} />
+      </Suspense>
     </Modal>
   );
 }
