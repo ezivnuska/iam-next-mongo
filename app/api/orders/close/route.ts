@@ -22,6 +22,8 @@ export const POST = withRateLimit(RATE_LIMITS.MUTATION, async (req: NextRequest)
     if (!existing) return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     if (existing.customer.toString() !== user.id && user.role !== 'admin')
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    if (user.role !== 'admin' && existing.status !== 0 && existing.status !== 5)
+      return NextResponse.json({ error: 'Order cannot be closed at this stage' }, { status: 409 });
 
     const doc = await OrderModel.findByIdAndUpdate(
       id,

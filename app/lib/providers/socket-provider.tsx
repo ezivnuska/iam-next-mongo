@@ -11,12 +11,14 @@ import type { PokerPlayerLeftPayload } from '@iam/shared-types'
 interface SocketContextValue {
 	socket: Socket | null
 	isConnected: boolean
+	isRegistered: boolean
 	onlineUsers: Set<string>
 }
 
 const SocketContext = createContext<SocketContextValue>({
 	socket: null,
 	isConnected: false,
+	isRegistered: false,
 	onlineUsers: new Set(),
 })
 
@@ -27,6 +29,7 @@ export function useSocket() {
 export function SocketProvider({ children }: { children: ReactNode }) {
 	const [socket, setSocket] = useState<Socket | null>(null)
 	const [isConnected, setIsConnected] = useState(false)
+	const [isRegistered, setIsRegistered] = useState(false)
 	const [onlineUsers, setOnlineUsers] = useState<Set<string>>(new Set())
 	const { user } = useUser()
 
@@ -51,15 +54,18 @@ export function SocketProvider({ children }: { children: ReactNode }) {
 
 		socketInstance.on('disconnect', () => {
 			setIsConnected(false)
+			setIsRegistered(false)
 		})
 
 		socketInstance.on('connect_error', (error) => {
 			console.error('Socket connection error:', error)
 		})
 
-		// Listen for initial online users list
+		// users:online is sent by the server immediately after tracker.register() completes,
+		// confirming that socket.data.userId is set and room subscriptions will succeed.
 		socketInstance.on('users:online', ({ users }: { users: { id: string; username: string }[] }) => {
 			setOnlineUsers(new Set(users.map(u => u.id)))
+			setIsRegistered(true)
 		})
 
 		// Listen for user online/offline events
@@ -127,7 +133,7 @@ export function SocketProvider({ children }: { children: ReactNode }) {
 	}, [user?.id, user?.username, user?.isGuest, socket, isConnected])
 
 	return (
-		<SocketContext.Provider value={{ socket, isConnected, onlineUsers }}>
+		<SocketContext.Provider value={{ socket, isConnected, isRegistered, onlineUsers }}>
 			{children}
 		</SocketContext.Provider>
 	)

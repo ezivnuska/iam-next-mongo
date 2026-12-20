@@ -40,10 +40,10 @@ export default function DriverPage({
     const rawTab = searchParams.get('t') as Tab | null;
     const activeTab: Tab = rawTab && VALID_TABS.has(rawTab) ? rawTab : 'tasks';
     const [pendingOrders, setPendingOrders] = useState(initialPendingOrders);
-    const { socket } = useSocket();
+    const { socket, isRegistered } = useSocket();
 
     useEffect(() => {
-        if (!socket) return;
+        if (!socket || !isRegistered) return;
         socket.emit('driver:watch');
         const handler = (order: ApiOrder) => setPendingOrders(prev =>
             prev.some(o => o.id === order.id) ? prev : [order, ...prev]
@@ -53,7 +53,7 @@ export default function DriverPage({
             socket.emit('driver:unwatch');
             socket.off('order:pending', handler);
         };
-    }, [socket]);
+    }, [socket, isRegistered]);
 
     return (
         <>
