@@ -22,7 +22,12 @@ import Pledge from '@/app/lib/models/pledge'
 
 async function emitToUsers(event: string, data: unknown, userIds: string[]): Promise<void> {
 	const unique = [...new Set(userIds.filter(Boolean))]
-	await Promise.allSettled(unique.map((id) => emitViaAPI(event, data, `user:${id}`).catch(() => {})))
+	await Promise.allSettled(
+		unique.map((id) =>
+			emitViaAPI(event, data, `user:${id}`)
+				.catch((err) => console.warn(`[socket] ${event} → user:${id}:`, err instanceof Error ? err.message : err))
+		)
+	)
 }
 
 export async function getIssueAudienceIds(issueId: string, ...extra: string[]): Promise<string[]> {

@@ -36,7 +36,7 @@ export const POST = withRateLimit(RATE_LIMITS.MUTATION, async (req: NextRequest)
 
     const order = serializeOrder(doc);
     await emitToRoom('order:updated', order, `order:${id}`);
-    emitToRoom('order:pending', order, 'role:driver').catch(() => {});
+    emitToRoom('order:pending', order, 'role:driver').catch((err) => console.warn('[socket] order:pending emit failed:', err instanceof Error ? err.message : err));
     return NextResponse.json({ order });
   } catch (err) {
     console.error('[POST /api/orders/confirm]', err);

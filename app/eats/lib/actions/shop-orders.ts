@@ -49,7 +49,7 @@ export async function submitOrder(
     const order = serializeOrder(populated);
     import('@/app/api/socket/io').then(({ emitToRoom }) =>
       emitToRoom('order:new', order, `user:${vendorId}`)
-    ).catch(() => {});
+    ).catch((err) => console.warn('[socket] order:new emit failed:', err instanceof Error ? err.message : err));
     return { order };
   } catch (err: any) {
     if (err?.name === 'UnauthorizedError') return { error: 'Not signed in.' };
