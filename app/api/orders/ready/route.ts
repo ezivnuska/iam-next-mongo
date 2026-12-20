@@ -22,7 +22,7 @@ export const POST = withRateLimit(RATE_LIMITS.MUTATION, async (req: NextRequest)
     await connectToDatabase();
     const filter = user.role === 'admin'
       ? { _id: id }
-      : { _id: id, vendor: user.id };
+      : { _id: id, vendor: user.id, status: { $gte: 1, $lt: 4 } };
     const doc = await OrderModel.findOneAndUpdate(
       filter,
       { $set: { ready: new Date() } },
