@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useHorizontalLayout } from '../hooks/use-horizontal-layout';
 import UserAvatar from './user-avatar';
 import { Button } from './button';
@@ -38,13 +39,13 @@ export default function AuthControls({ user, onSignIn, profileUrl }: AuthControl
     }
 
     return (
-        <a
+        <Link
             href={profileUrl ?? '#'}
             style={{ width: size, height: size }}
             className='shrink-0 block'
             title={user.username}
         >
             <UserAvatar username={user.username} avatar={user.avatar} size={size} />
-        </a>
+        </Link>
     );
 }
