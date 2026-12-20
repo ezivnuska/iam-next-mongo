@@ -16,13 +16,13 @@ export async function GET() {
         const userDoc = await UserModel.findById(userId).populate(
             "avatar",
             "_id variants"
-        );
+        ).lean();
 
         if (!userDoc) {
             return NextResponse.json({ error: "User not found" }, { status: 404 });
         }
 
-        return NextResponse.json(normalizeUser(userDoc));
+        return NextResponse.json(normalizeUser(userDoc as any));
     } catch (err) {
         console.error("Failed to fetch full user:", err);
         if (err instanceof UnauthorizedError) {
