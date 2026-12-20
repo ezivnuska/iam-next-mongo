@@ -47,55 +47,6 @@ export interface UserDetail extends PublicUser {
 export interface UsersListResponse { users: PublicUser[]; }
 export interface UserDetailResponse { user: UserDetail; }
 
-// ---------------------------------------------------------------------------
-// API contract — scores
-// ---------------------------------------------------------------------------
-
-export interface TileScoreRequest { score: string; }
-export interface TetrisScoreRequest { score: number; }
-
-export interface TileScoreEntry {
-  _id: string;
-  score: string;
-  user: { id: string; username: string; avatar: ApiAvatar | null };
-  createdAt: string | Date;
-}
-
-export interface TetrisScoreEntry {
-  _id: string;
-  score: number;
-  user: { id: string; username: string; avatar: ApiAvatar | null };
-  createdAt: string;
-}
-
-// ---------------------------------------------------------------------------
-// API contract — leaderboard
-// ---------------------------------------------------------------------------
-
-export interface TilePuzzleEntry {
-  userId: string;
-  username: string;
-  bestTime: string;
-  timesPlayed: number;
-  game: 'tile-puzzle';
-  rank: number;
-  avatar: ApiAvatar | null;
-}
-
-export interface TetrisEntry {
-  userId: string;
-  username: string;
-  bestScore: number;
-  gamesPlayed: number;
-  game: 'tetris';
-  rank: number;
-  avatar: ApiAvatar | null;
-}
-
-export interface LeaderboardResponse {
-  tileEntries: TilePuzzleEntry[];
-  tetrisEntries: TetrisEntry[];
-}
 
 // ---------------------------------------------------------------------------
 // API contract — membership
