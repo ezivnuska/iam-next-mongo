@@ -31,7 +31,7 @@ export default function TabBar({ tabs, activeTab, onTabChange }: TabBarProps) {
                         className={clsx(
                             'relative flex items-center basis-12 overflow-hidden transition-all duration-300 ease-in-out cursor-pointer py-3',
                             isActive
-                                ? 'grow shrink px-2 justify-between text-white rounded-lg'
+                                ? 'grow shrink px-2 justify-between text-white bg-gray-700 rounded-lg'
                                 : 'grow-0 shrink-0 justify-center text-gray-400 hover:text-white',
                         )}
                     >
