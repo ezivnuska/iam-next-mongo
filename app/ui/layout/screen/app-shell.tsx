@@ -5,7 +5,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { ShellScreen, AuthControls, toAuthUser, ChatIcon, PuzzleIcon, PlaceSettingIcon } from '@iam/ui';
+import { ShellScreen, AuthControls, toAuthUser, ChatIcon, PuzzleIcon, PlaceSettingIcon, useHorizontalLayout } from '@iam/ui';
 import AuthRedirectHandler from '@/app/ui/auth/auth-redirect-handler';
 import { useAuthModal } from '@/app/lib/providers/auth-modal-provider';
 import { useUser } from '@/app/lib/providers/user-provider';
@@ -27,6 +27,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     const [unreadMessages, setUnreadMessages] = useState(0);
     const { socket } = useSocket();
     const pathname = usePathname();
+    const isLandscape = useHorizontalLayout();
 
     useEffect(() => {
         if (!isLoggedIn) {
@@ -82,7 +83,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 </Link>
             ) : undefined}
             nav={(
-                <div className='flex flex-row landscape:flex-col gap-4'>
+                <div className={`flex ${isLandscape ? 'flex-col' : 'flex-row'} gap-4`}>
                     <Link
                         href='/games'
                         className='flex items-center justify-center text-gray-300 hover:text-white transition-colors'
