@@ -9,8 +9,7 @@ export default async function VendorLayout({ children }: { children: React.React
     try {
         session = await requireAuth();
     } catch {
-        const mainAppUrl = process.env.NEXT_PUBLIC_MAIN_APP_URL;
-        redirect(mainAppUrl ? `${mainAppUrl}/signin?callbackUrl=/eats/vendor` : '/');
+        redirect('/signin?callbackUrl=/eats/vendor');
     }
 
     if (session.role !== 'vendor' && session.role !== 'admin') redirect('/');

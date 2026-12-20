@@ -9,8 +9,7 @@ export default async function DriverLayout({ children }: { children: React.React
     try {
         session = await requireAuth();
     } catch {
-        const mainAppUrl = process.env.NEXT_PUBLIC_MAIN_APP_URL;
-        redirect(mainAppUrl ? `${mainAppUrl}/signin?callbackUrl=/eats/driver` : '/');
+        redirect('/signin?callbackUrl=/eats/driver');
     }
 
     if (session.role !== 'driver' && session.role !== 'admin') redirect('/');

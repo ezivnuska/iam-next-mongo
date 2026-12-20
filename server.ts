@@ -11,8 +11,7 @@ import next from 'next'
 import { Server, Socket } from 'socket.io'
 import { getRequestListener } from '@hono/node-server'
 import honoApp from './api/app'
-import { verifyMobileToken, getGamesSecret } from './app/lib/jwt'
-import { jwtVerify } from 'jose'
+import { verifyMobileToken } from './app/lib/jwt'
 import { isValidObjectId } from '@iam/shared-types'
 import { createOnlineTracker } from '@iam/server-utils'
 
@@ -159,15 +158,10 @@ app.prepare().then(() => {
         if (!isValidObjectId(userId)) return
         if (!token) return
         try {
-          const { payload } = await jwtVerify(token, getGamesSecret())
+          const payload = await verifyMobileToken(token)
           if (payload.id !== userId) return
         } catch {
-          try {
-            const payload = await verifyMobileToken(token)
-            if (payload.id !== userId) return
-          } catch {
-            return
-          }
+          return
         }
       }
 

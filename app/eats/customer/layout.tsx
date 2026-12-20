@@ -10,8 +10,7 @@ export default async function CustomerLayout({ children }: { children: React.Rea
     try {
         await requireAuth();
     } catch {
-        const mainAppUrl = process.env.NEXT_PUBLIC_MAIN_APP_URL;
-        redirect(mainAppUrl ? `${mainAppUrl}/signin?callbackUrl=/eats/customer` : '/');
+        redirect('/signin?callbackUrl=/eats/customer');
     }
 
     return (

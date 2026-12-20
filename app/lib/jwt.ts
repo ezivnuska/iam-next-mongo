@@ -1,7 +1,5 @@
 // app/lib/jwt.ts
 // Centralized JWT helpers — single place for all secret access and token ops.
-// Imported by server.ts, api/middleware/auth.ts, api/routes/mobile/auth.ts,
-// and app/api/auth/games-token/route.ts.
 
 import { SignJWT, jwtVerify } from 'jose'
 
@@ -31,19 +29,3 @@ export async function verifyMobileToken(token: string) {
   return payload
 }
 
-// ---- Games SSO JWT (GAMES_TOKEN_SECRET) ----
-
-export function getGamesSecret(): Uint8Array {
-  return requireSecret(process.env.GAMES_TOKEN_SECRET, 'GAMES_TOKEN_SECRET')
-}
-
-export async function signGamesToken(
-  payload: Record<string, unknown>,
-  expiry = '5m'
-): Promise<string> {
-  return new SignJWT(payload)
-    .setProtectedHeader({ alg: 'HS256' })
-    .setIssuedAt()
-    .setExpirationTime(expiry)
-    .sign(getGamesSecret())
-}
