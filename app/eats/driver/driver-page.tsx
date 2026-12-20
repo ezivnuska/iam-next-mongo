@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { TabBar, EmptyState, TruckIcon, ClockIcon } from '@iam/ui';
 import OrderCard from '@/app/eats/ui/shop/order-card';
+import DriverAvailabilityToggle from '@/app/eats/ui/shop/driver-availability-toggle';
 import { useSocket } from '@/app/lib/providers/socket-provider';
 import type { ApiOrder, UserRole } from '@iam/shared-types';
 
@@ -19,6 +20,7 @@ const VALID_TABS = new Set(TABS.map(t => t.value));
 interface DriverPageProps {
     currentOrders: ApiOrder[];
     initialPendingOrders: ApiOrder[];
+    available: boolean;
     currentUserId: string;
     currentUserRole: UserRole;
 }
@@ -26,6 +28,7 @@ interface DriverPageProps {
 export default function DriverPage({
     currentOrders,
     initialPendingOrders,
+    available,
     currentUserId,
     currentUserRole,
 }: DriverPageProps) {
@@ -51,7 +54,12 @@ export default function DriverPage({
 
     return (
         <>
-            <TabBar tabs={TABS} activeTab={activeTab} onTabChange={t => router.push(`?t=${t}`, { scroll: false })} />
+            <div className='flex items-center pr-2'>
+                <div className='flex-1 min-w-0'>
+                    <TabBar tabs={TABS} activeTab={activeTab} onTabChange={t => router.push(`?t=${t}`, { scroll: false })} />
+                </div>
+                <DriverAvailabilityToggle initialAvailable={available} />
+            </div>
 
             {activeTab === 'current' && (
                 <div className='flex flex-col'>
