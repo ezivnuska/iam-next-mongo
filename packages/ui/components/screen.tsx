@@ -96,17 +96,17 @@ export default function Screen({
                         chromeIn ? 'translate-x-0' : '-translate-x-full',
                     )}
                 >
-                    <div className={clsx('flex flex-col h-full w-full max-w-[150px] ml-auto px-2', { 'justify-between': loggedIn || !!headerEnd, 'items-center': centerAside })}>
+                    <div className={clsx('flex flex-col h-full w-full max-w-[150px] ml-auto px-2', { 'justify-between': !loggedIn && !!headerEnd, 'items-center': centerAside })}>
                         {loggedIn ? (
                             <>
-                                <div className='flex flex-col items-center gap-4 w-full'>
-                                    <HeaderBar className='justify-center'>
-                                        <Brand href={brandHref} compact short={isSmallScreen} />
-                                    </HeaderBar>
-                                    {appNav && <div className='flex flex-col w-full'>{appNav}</div>}
-                                    {nav && <div className='flex flex-col w-full'>{nav}</div>}
+                                <HeaderBar className='justify-center'>
+                                    <Brand href={brandHref} compact short={isSmallScreen} />
+                                </HeaderBar>
+                                <div className='flex flex-col flex-1 items-center justify-center'>
+                                    {appNav}
+                                    {nav}
                                 </div>
-                                {headerEnd && <div>{headerEnd}</div>}
+                                {headerEnd && <div className='flex justify-center pb-4'>{headerEnd}</div>}
                             </>
                         ) : (
                             <>
@@ -132,14 +132,16 @@ export default function Screen({
                         chromeIn ? 'translate-y-0' : '-translate-y-full',
                     )}
                 >
-                    <HeaderBar className='px-4 justify-between gap-4'>
+                    <HeaderBar className='px-4 justify-between relative'>
                         {loggedIn ? (
                             <>
-                                <div className='flex flex-row items-center gap-4'>
-                                    <Brand href={brandHref} />
-                                    {appNav}
-                                    {nav}
-                                </div>
+                                <Brand href={brandHref} />
+                                {(appNav || nav) && (
+                                    <div className='flex-1 flex items-center'>
+                                        {appNav}
+                                        {nav}
+                                    </div>
+                                )}
                                 <div className='flex flex-row items-center gap-2'>
                                     {headerEnd && <div>{headerEnd}</div>}
                                     <div>{userControls}</div>

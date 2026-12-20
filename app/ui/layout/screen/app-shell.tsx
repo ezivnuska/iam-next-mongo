@@ -68,22 +68,22 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             chromeVisible={true}
             layout={screenLayout}
             userControls={<AuthControls user={authUser} onSignIn={openAuthModal} profileUrl={authUser ? `/users/${authUser.username}` : '/profile'} />}
-            headerEnd={authUser ? (
-                <Link
-                    href='/messages'
-                    className='relative flex items-center justify-center text-gray-300 hover:text-white transition-colors'
-                    aria-label='Messages'
-                >
-                    <ChatIcon className='w-7 h-7' />
-                    {unreadMessages > 0 && (
-                        <span className='absolute -top-1 -right-1 w-3 h-3 bg-red-500 text-white rounded-full text-[8px] font-bold flex items-center justify-center leading-none'>
-                            {unreadMessages > 9 ? '9+' : unreadMessages}
-                        </span>
-                    )}
-                </Link>
-            ) : undefined}
             nav={(
-                <div className={`flex ${isLandscape ? 'flex-col' : 'flex-row'} gap-4`}>
+                <div className={isLandscape ? 'flex-1 flex flex-col max-h-[400px] justify-evenly items-center' : 'flex flex-row w-full justify-evenly items-center'}>
+                    {authUser && (
+                        <Link
+                            href='/messages'
+                            className='relative flex items-center justify-center text-gray-300 hover:text-white transition-colors'
+                            aria-label='Messages'
+                        >
+                            <ChatIcon className='w-7 h-7' />
+                            {unreadMessages > 0 && (
+                                <span className='absolute -top-1 -right-1 w-3 h-3 bg-red-500 text-white rounded-full text-[8px] font-bold flex items-center justify-center leading-none'>
+                                    {unreadMessages > 9 ? '9+' : unreadMessages}
+                                </span>
+                            )}
+                        </Link>
+                    )}
                     <Link
                         href='/games'
                         className='flex items-center justify-center text-gray-300 hover:text-white transition-colors'
