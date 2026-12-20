@@ -37,13 +37,15 @@ export default function OrderCard({ order: initialOrder, currentUserId, currentU
   useEffect(() => {
     if (!socket) return;
     socket.emit('order:subscribe', { orderId: order.id });
-    const handler = (updated: ApiOrder) => setOrder(updated);
+    const handler = (updated: ApiOrder) => {
+      if (updated.id === order.id) setOrder(updated);
+    };
     socket.on('order:updated', handler);
     return () => {
       socket.off('order:updated', handler);
       socket.emit('order:unsubscribe', { orderId: order.id });
     };
-  }, [socket, order.id]);
+  }, [socket, order.id, order.driver?.id]);
 
   return (
     <div className='flex flex-col gap-3 p-4 rounded-xl bg-gray-900 border border-gray-800'>

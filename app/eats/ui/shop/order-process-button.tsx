@@ -11,7 +11,7 @@ interface OrderProcessButtonProps {
 }
 
 async function callOrderAction(endpoint: string, body: Record<string, unknown>): Promise<ApiOrder | null> {
-  const res = await fetch(`/eats/api/orders/${endpoint}`, {
+  const res = await fetch(`/api/orders/${endpoint}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
