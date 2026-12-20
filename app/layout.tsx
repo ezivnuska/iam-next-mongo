@@ -10,6 +10,7 @@ import { ThemeProvider } from '@iam/ui';
 import { AuthModalProvider } from '@/app/lib/providers/auth-modal-provider';
 import { SocketProvider } from '@/app/lib/providers/socket-provider';
 import { TitleProvider } from '@/app/games/lib/providers/title-provider';
+import { TileProvider } from '@/app/games/lib/providers/tile-provider';
 import type { Viewport } from 'next';
 import AppShell from './ui/layout/screen/app-shell';
 
@@ -42,11 +43,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                     <ThemeProvider>
                         <AuthModalProvider>
                             <TitleProvider>
-                                <SocketProvider>
-                                    <AppShell>
-                                        {children}
-                                    </AppShell>
-                                </SocketProvider>
+                                <TileProvider>
+                                    <SocketProvider>
+                                        <AppShell>
+                                            {children}
+                                        </AppShell>
+                                    </SocketProvider>
+                                </TileProvider>
                             </TitleProvider>
                         </AuthModalProvider>
                     </ThemeProvider>
