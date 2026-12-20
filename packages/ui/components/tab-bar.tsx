@@ -18,7 +18,7 @@ interface TabBarProps {
 
 export default function TabBar({ tabs, activeTab, onTabChange }: TabBarProps) {
     return (
-        <div className='w-full h-10 flex bg-gray-900 pt-1 @container'>
+        <div className='w-full h-10 flex bg-gray-900 gap-1 pt-1 @container'>
             {tabs.map((tab) => {
                 const isActive = tab.value === activeTab;
                 return (
@@ -29,10 +29,10 @@ export default function TabBar({ tabs, activeTab, onTabChange }: TabBarProps) {
                         tabIndex={isActive ? 0 : -1}
                         onClick={() => !isActive && onTabChange(tab.value)}
                         className={clsx(
-                            'relative flex items-center overflow-hidden transition-all duration-300 ease-in-out cursor-pointer py-1',
+                            'relative flex items-center basis-12 overflow-hidden transition-all duration-300 ease-in-out cursor-pointer py-1',
                             isActive
-                                ? 'grow shrink max-w-48 px-2 justify-between text-white bg-gray-700 rounded-lg'
-                                : 'grow shrink @[480px]:px-3 justify-center text-gray-400 hover:text-white',
+                                ? 'grow shrink px-3 justify-between text-white bg-gray-700 rounded-lg'
+                                : 'grow-0 shrink-0 justify-center text-gray-400 hover:text-white',
                         )}
                     >
                         <div className='flex items-center'>
@@ -46,7 +46,7 @@ export default function TabBar({ tabs, activeTab, onTabChange }: TabBarProps) {
                             </div>
                             <span className={clsx(
                                 'text-sm font-semibold whitespace-nowrap transition-all duration-300 overflow-hidden',
-                                isActive ? 'opacity-100 max-w-32 ml-2' : 'opacity-0 max-w-0 @[480px]:opacity-100 @[480px]:max-w-32 @[480px]:ml-2',
+                                isActive ? 'opacity-100 max-w-32 ml-2' : 'opacity-0 max-w-0',
                             )}>
                                 {tab.label}
                             </span>
