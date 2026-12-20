@@ -2,7 +2,7 @@ import { cookies } from 'next/headers';
 import { decodeNextAuthCookie } from './nextauth';
 import type { UserRole } from '@iam/shared-types';
 
-export { getNextAuthCookieName, decodeNextAuthCookie, encodeNextAuthCookie } from './nextauth';
+export { getNextAuthCookieName, decodeNextAuthCookie } from './nextauth';
 
 export interface SessionUser {
     id: string;

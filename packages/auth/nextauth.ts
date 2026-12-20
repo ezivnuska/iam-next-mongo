@@ -1,7 +1,7 @@
 // Decodes (and optionally encodes) the NextAuth v5 JWE session cookie.
 // Algorithm: A256CBC-HS512 via 'dir', key = HKDF-SHA256(AUTH_SECRET, cookieName, 64 bytes).
 
-import { jwtDecrypt, EncryptJWT } from 'jose';
+import { jwtDecrypt } from 'jose';
 import { UserRole } from '@iam/shared-types';
 import type { SessionUser } from './index';
 
@@ -62,14 +62,3 @@ export async function decodeNextAuthCookie(cookieStore: CookieStore): Promise<Se
     }
 }
 
-export async function encodeNextAuthCookie(payload: Record<string, unknown>): Promise<string> {
-    const secret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;
-    if (!secret) throw new Error('AUTH_SECRET is not set');
-    const cookieName = getNextAuthCookieName();
-    const key = await deriveKey(secret, cookieName);
-    return new EncryptJWT(payload)
-        .setProtectedHeader({ alg: 'dir', enc: 'A256CBC-HS512' })
-        .setIssuedAt()
-        .setExpirationTime('30d')
-        .encrypt(key);
-}
