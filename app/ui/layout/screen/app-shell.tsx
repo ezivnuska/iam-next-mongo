@@ -34,14 +34,17 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             setHeaderReady(true);
             return;
         }
-        setHeaderReady(false);
         const isFullUser = !!(user?.createdAt);
-        if (!isFullUser) return;
+        if (!isFullUser) {
+            setHeaderReady(true);
+            return;
+        }
         const avatarUrl = user?.avatar ? getBestVariant(user.avatar, 40)?.url : null;
         if (!avatarUrl) {
             setHeaderReady(true);
             return;
         }
+        setHeaderReady(false);
         const img = new window.Image();
         img.onload = () => setHeaderReady(true);
         img.onerror = () => setHeaderReady(true);
