@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { PageContent, PageHeader, UserAvatar } from '@iam/ui'
+import { PageContent, PageHeader } from '@iam/ui'
 import { useUser } from '@/app/lib/providers/user-provider'
 import { useMessages } from '@/app/lib/hooks/use-messages'
 import ThreadList from './thread-list'
@@ -45,21 +45,13 @@ export default function Inbox({ initialThreads, withUserId, withUsername }: Inbo
   const avatarUrl = participant?.avatar?.variants.find((v) => v.size === 'small')?.url
 
   const header = selectedThreadId && participant ? (
-    <div className='flex items-center gap-3 px-4 py-3 border-b border-gray-700'>
-      <button
-        onClick={handleBack}
-        className='p-1 text-gray-400 hover:text-white transition-colors'
-        aria-label='Back to inbox'
-      >
-        <svg className='w-5 h-5' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
-          <path strokeLinecap='round' strokeLinejoin='round' strokeWidth={2} d='M15 19l-7-7 7-7' />
-        </svg>
-      </button>
-      <div className='w-8 h-8'>
-        <UserAvatar username={participant.username} avatarUrl={avatarUrl} size={32} />
-      </div>
-      <span className='font-semibold text-white text-sm'>{participant.username}</span>
-    </div>
+    <PageHeader
+      subtitle='Messages'
+      onBack={handleBack}
+      username={participant.username}
+      avatarUrl={avatarUrl}
+      avatarSize={32}
+    />
   ) : (
     <PageHeader subtitle='Messages' />
   )
