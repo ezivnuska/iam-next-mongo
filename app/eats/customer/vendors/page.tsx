@@ -23,11 +23,6 @@ export default async function CustomerVendorsPage() {
 
   return (
     <div className='flex flex-col'>
-      <div className='px-4 py-3 border-b border-gray-800'>
-        <h1 className='text-white text-lg font-semibold'>Shop</h1>
-        <p className='text-gray-400 text-sm'>Browse vendors</p>
-      </div>
-
       {vendors.length === 0 ? (
         <p className='text-gray-500 text-sm text-center py-12'>No vendors available yet.</p>
       ) : (
