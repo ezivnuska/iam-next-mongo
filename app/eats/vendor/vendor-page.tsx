@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { TabBar, EmptyState, DocumentPlusIcon, ReceiptIcon, CubeIcon, StoreIcon } from '@iam/ui';
+import { TabBar, EmptyState, DocumentPlusIcon, ReceiptIcon, CubeIcon, StoreIcon, UserAvatar } from '@iam/ui';
 import Link from 'next/link';
 import VendorProducts from '@/app/eats/ui/shop/vendor-products';
 import OrderCard from '@/app/eats/ui/shop/order-card';
@@ -84,13 +84,9 @@ export default function VendorPage({ orders, products, vendor, currentUserId, cu
             {activeTab === 'storefront' && (
                 <div className='flex flex-col'>
                     <div className='flex items-center gap-4 px-4 py-6 border-b border-gray-800'>
-                        {vendor.imgUrl ? (
-                            <img src={vendor.imgUrl} alt={vendor.username} className='w-16 h-16 rounded-full object-cover shrink-0' />
-                        ) : (
-                            <div className='w-16 h-16 rounded-full bg-gray-700 flex items-center justify-center shrink-0'>
-                                <span className='text-gray-300 text-xl font-medium'>{vendor.username[0].toUpperCase()}</span>
-                            </div>
-                        )}
+                        <div className='shrink-0 w-16 h-16'>
+                            <UserAvatar username={vendor.username} avatarUrl={vendor.imgUrl ?? undefined} size={64} />
+                        </div>
                         <div className='flex flex-col gap-1'>
                             <span className='text-white font-semibold text-lg'>{vendor.username}</span>
                             {vendor.bio && <span className='text-gray-400 text-sm'>{vendor.bio}</span>}
