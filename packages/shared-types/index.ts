@@ -6,61 +6,10 @@
 // Zod schemas in api/lib/schemas/. Keep them in sync when schemas change.
 
 // ---------------------------------------------------------------------------
-// API contract — auth
-// ---------------------------------------------------------------------------
-
-export interface TokenResponse {
-  token: string;
-}
-
-export interface MeResponse {
-  id: string;
-  username: string;
-  email: string;
-  role: string;
-  bio?: string;
-  avatar: ApiAvatar | null;
-  reputation: { approved: number; total: number } | null;
-}
-
-// ---------------------------------------------------------------------------
-// API contract — users
-// ---------------------------------------------------------------------------
-
-export interface UserFriendship {
-  id: string;
-  status: 'accepted' | 'pending_sent' | 'pending_received';
-}
-
-export interface PublicUser {
-  id: string;
-  username: string;
-  bio: string;
-  avatar: ApiAvatar | null;
-  friendship: UserFriendship | null;
-}
-
-export interface UserDetail extends PublicUser {
-  reputation: { approved: number; total: number } | null;
-}
-
-export interface UsersListResponse { users: PublicUser[]; }
-export interface UserDetailResponse { user: UserDetail; }
-
-
-// ---------------------------------------------------------------------------
 // API contract — membership
 // ---------------------------------------------------------------------------
 
 export type MembershipTier = 'free' | 'basic' | 'pro';
-
-export interface MembershipResponse {
-  tier: MembershipTier;
-  creditsTotal: number;
-  creditsAllocated: number;
-  creditsRemaining: number;
-  renewalDate: string | null;
-}
 
 // ---------------------------------------------------------------------------
 // Shared primitives — image variant and avatar
@@ -122,29 +71,6 @@ export interface UploadedImage {
   updatedAt: string;
 }
 
-export type SanitizedImage = {
-  id: string;
-  userId: string;
-  username: string;
-  variants: ImageVariant[];
-  url: string;
-  alt?: string;
-};
-
-export type SocketImage = {
-  id: string;
-  userId: string;
-  username: string;
-  variants: ImageVariant[];
-  alt?: string;
-};
-
-export interface GalleryImage {
-  id: string;
-  url: string;
-  title?: string;
-  createdAt?: string;
-}
 
 // ---------------------------------------------------------------------------
 // User
@@ -191,16 +117,6 @@ export interface Author {
   avatar?: Image;
 }
 
-export interface AuthResponseType {
-  accessToken: string;
-  refreshToken?: string;
-  user: AppUser;
-}
-
-export interface RefreshTokenResponse {
-  accessToken: string;
-  user: AppUser;
-}
 
 // ---------------------------------------------------------------------------
 // Friendship
@@ -384,14 +300,6 @@ export interface MessageThread {
   lastMessage: Message;
 }
 
-export interface SendMessageRequest {
-  toId: string;
-  text: string;
-}
-
-export interface SendMessageResponse { message: Message; }
-export interface MessageThreadsResponse { threads: MessageThread[]; }
-export interface MessageThreadResponse { messages: Message[]; total: number; }
 
 // ---------------------------------------------------------------------------
 // Poker primitives (wire-format — no Mongoose, no game-engine deps)
@@ -694,8 +602,6 @@ export interface ApiProduct {
   updatedAt: string;
 }
 
-export interface ProductsListResponse { products: ApiProduct[]; }
-export interface ProductResponse { product: ApiProduct; }
 
 // ---------------------------------------------------------------------------
 // Commerce — Order
@@ -736,8 +642,6 @@ export interface ApiOrder {
   updatedAt: string;
 }
 
-export interface OrdersListResponse { orders: ApiOrder[]; }
-export interface OrderResponse { order: ApiOrder; }
 
 // ---------------------------------------------------------------------------
 // Commerce — utilities

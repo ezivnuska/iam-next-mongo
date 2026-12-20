@@ -5,9 +5,6 @@ export {
   type ImageVariant,
   type Image,
   type UploadedImage,
-  type SanitizedImage,
-  type SocketImage,
-  type GalleryImage,
 } from '@iam/shared-types'
 
 // DB-level document lives in @iam/db — re-export for server-side callers.
