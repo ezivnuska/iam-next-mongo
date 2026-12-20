@@ -18,7 +18,7 @@ interface TabBarProps {
 
 export default function TabBar({ tabs, activeTab, onTabChange }: TabBarProps) {
     return (
-        <div className='w-full h-10 flex bg-gray-900 gap-1 px-1 pt-1 @container'>
+        <div className='w-full h-10 flex gap-1 px-2 py-1 @container'>
             {tabs.map((tab) => {
                 const isActive = tab.value === activeTab;
                 return (
@@ -29,9 +29,9 @@ export default function TabBar({ tabs, activeTab, onTabChange }: TabBarProps) {
                         tabIndex={isActive ? 0 : -1}
                         onClick={() => !isActive && onTabChange(tab.value)}
                         className={clsx(
-                            'relative flex items-center basis-12 overflow-hidden transition-all duration-300 ease-in-out cursor-pointer py-1',
+                            'relative flex items-center basis-12 overflow-hidden transition-all duration-300 ease-in-out cursor-pointer py-3',
                             isActive
-                                ? 'grow shrink px-3 justify-between text-white bg-gray-700 rounded-lg'
+                                ? 'grow shrink px-2 justify-between text-white rounded-lg'
                                 : 'grow-0 shrink-0 justify-center text-gray-400 hover:text-white',
                         )}
                     >
@@ -55,9 +55,6 @@ export default function TabBar({ tabs, activeTab, onTabChange }: TabBarProps) {
                             <div className='animate-appear shrink-0'>
                                 {tab.action}
                             </div>
-                        )}
-                        {isActive && (
-                            <span className='absolute bottom-0 left-0 right-0 h-0.5 bg-white rounded-full' />
                         )}
                     </div>
                 );

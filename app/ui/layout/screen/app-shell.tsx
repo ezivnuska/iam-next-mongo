@@ -67,7 +67,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             headerReady={headerReady}
             chromeVisible={true}
             layout={screenLayout}
-            userControls={<AuthControls user={authUser} onSignIn={openAuthModal} profileUrl={authUser ? `/users/${authUser.username}` : '/profile'} />}
+            userControls={<AuthControls user={authUser} onSignIn={openAuthModal} profileUrl={authUser ? `/users/${authUser.username}?t=profile` : '/profile'} />}
             nav={(
                 <div className={isLandscape ? 'flex-1 flex flex-col max-h-[400px] justify-evenly items-center' : 'flex flex-row w-full justify-evenly items-center'}>
                     {authUser && (

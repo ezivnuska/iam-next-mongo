@@ -1,5 +1,13 @@
-import { redirect } from 'next/navigation';
+export const dynamic = 'force-dynamic';
 
-export default function HomePage() {
-  redirect('/eats/customer/vendors');
+import { redirect } from 'next/navigation';
+import { auth } from '@/app/lib/auth';
+
+export default async function EatsPage() {
+    const session = await auth();
+    const role = session?.user?.role;
+
+    if (role === 'vendor') redirect('/eats/vendor');
+    if (role === 'driver') redirect('/eats/driver/tasks');
+    redirect('/eats/customer/vendors');
 }

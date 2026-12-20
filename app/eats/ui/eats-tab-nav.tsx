@@ -1,16 +1,11 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
-import { TabBar, StoreIcon, ReceiptIcon, CubeIcon, ClipboardIcon, TruckIcon, ClockIcon } from '@iam/ui';
+import { TabBar, StoreIcon, ReceiptIcon, ClipboardIcon, TruckIcon, ClockIcon } from '@iam/ui';
 
-type EatsRole = 'vendor' | 'customer' | 'driver';
+type EatsRole = 'customer' | 'driver';
 
 const ROLE_TABS: Record<EatsRole, { href: string; label: string; icon: React.ComponentType<{ className?: string }> }[]> = {
-    vendor: [
-        { href: '/eats/vendor/orders',     label: 'Orders',     icon: ReceiptIcon },
-        { href: '/eats/vendor/products',   label: 'Products',   icon: CubeIcon },
-        { href: '/eats/vendor/storefront', label: 'Storefront', icon: StoreIcon },
-    ],
     customer: [
         { href: '/eats/customer/vendors', label: 'Shop',   icon: StoreIcon },
         { href: '/eats/customer/orders',  label: 'Orders', icon: ReceiptIcon },
@@ -22,7 +17,12 @@ const ROLE_TABS: Record<EatsRole, { href: string; label: string; icon: React.Com
     ],
 };
 
-export default function EatsTabNav({ role }: { role: EatsRole }) {
+interface EatsTabNavProps {
+    role: EatsRole;
+    tabActions?: Record<string, React.ReactNode>;
+}
+
+export default function EatsTabNav({ role, tabActions }: EatsTabNavProps) {
     const pathname = usePathname();
     const router = useRouter();
     const tabs = ROLE_TABS[role];
@@ -30,7 +30,7 @@ export default function EatsTabNav({ role }: { role: EatsRole }) {
 
     return (
         <TabBar
-            tabs={tabs.map(t => ({ value: t.href, label: t.label, icon: t.icon }))}
+            tabs={tabs.map(t => ({ value: t.href, label: t.label, icon: t.icon, action: tabActions?.[t.href] }))}
             activeTab={activeTab}
             onTabChange={router.push}
         />

@@ -1,18 +1,22 @@
 'use client';
 
-import { useState } from 'react';
-import { Button } from '@iam/ui';
+import { useState, useEffect } from 'react';
 import ProductListItem from './product-list-item';
 import ProductForm from './product-form';
 import type { ApiProduct } from '@iam/shared-types';
 
 interface VendorProductsProps {
   initialProducts: ApiProduct[];
+  triggerAdd?: number;
 }
 
-export default function VendorProducts({ initialProducts }: VendorProductsProps) {
+export default function VendorProducts({ initialProducts, triggerAdd }: VendorProductsProps) {
   const [products, setProducts] = useState(initialProducts);
   const [showForm, setShowForm] = useState(false);
+
+  useEffect(() => {
+    if (triggerAdd) setShowForm(true);
+  }, [triggerAdd]);
 
   const handleSaved = (product: ApiProduct) => {
     setProducts(prev => {
@@ -30,17 +34,6 @@ export default function VendorProducts({ initialProducts }: VendorProductsProps)
 
   return (
     <div className='flex flex-col'>
-      <div className='flex items-center justify-between px-4 py-3 border-b border-gray-800'>
-        <span className='text-gray-400 text-sm'>
-          {products.length} product{products.length !== 1 ? 's' : ''}
-        </span>
-        {!showForm && (
-          <Button size='sm' variant='active' onClick={() => setShowForm(true)}>
-            + New Product
-          </Button>
-        )}
-      </div>
-
       {showForm && (
         <div className='p-4'>
           <ProductForm

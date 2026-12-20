@@ -16,7 +16,7 @@ import FindOrInviteForm from '@/app/ui/find-or-invite-form';
 import PendingInvitationsList from '@/app/ui/friends/pending-invitations-list';
 import { getPendingRequests } from '@/app/lib/actions/friendships';
 import { useFriendshipSocketEvents } from '@/app/lib/hooks/useFriendshipSocketEvents';
-import { PostsIcon, ImagesIcon, FriendsIcon, SettingsIcon } from '@/app/ui/icons/tab-icons';
+import { PostsIcon, ImagesIcon, FriendsIcon, SettingsIcon, ProfileIcon } from '@/app/ui/icons/tab-icons';
 import SignOutButton from '@/app/ui/auth/signout-button';
 import DeleteAccountSection from '@/app/settings/delete-account-section';
 import AdminDeleteButton from '@/app/settings/admin-delete-button';
@@ -25,9 +25,10 @@ import type { ContentItem } from '@/app/lib/definitions/content';
 import type { FriendRequestPayload } from '@/app/lib/socket/events';
 import type { Image as ImageType } from '@/app/lib/definitions/image';
 
-type Tab = 'posts' | 'images' | 'friends' | 'settings';
+type Tab = 'posts' | 'images' | 'friends' | 'settings' | 'profile';
 
 const CONTENT_TABS: { value: Tab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+    { value: 'profile', label: 'Profile', icon: ProfileIcon },
     { value: 'posts', label: 'Posts', icon: PostsIcon },
     { value: 'images', label: 'Images', icon: ImagesIcon },
     { value: 'friends', label: 'Friends', icon: FriendsIcon },
@@ -42,15 +43,17 @@ interface ProfilePageProps {
     isOwnProfile: boolean;
     initialContent: ContentItem[];
     avatar?: ImageType | null;
+    role?: string;
+    createdAt?: string;
 }
 
-export default function ProfilePage({ username, userId, isOwnProfile, initialContent, avatar }: ProfilePageProps) {
+export default function ProfilePage({ username, userId, isOwnProfile, initialContent, avatar, role, createdAt }: ProfilePageProps) {
     const router = useRouter();
     const { user: currentUser } = useUser();
     const isAdmin = currentUser?.role === UserRole.Admin;
     const searchParams = useSearchParams();
     const rawTab = searchParams.get('t') as Tab | null;
-    const activeTab: Tab = isOwnProfile && rawTab && ALL_VALID_TABS.has(rawTab) ? rawTab : 'posts';
+    const activeTab: Tab = isOwnProfile && rawTab && ALL_VALID_TABS.has(rawTab) ? rawTab : 'profile';
     const [entryTrigger, setEntryTrigger] = useState(0);
     const [uploadTrigger, setUploadTrigger] = useState(0);
     const [pendingCount, setPendingCount] = useState(0);
@@ -69,6 +72,11 @@ export default function ProfilePage({ username, userId, isOwnProfile, initialCon
 
 
     const headerTabs = [
+        {
+            value: 'profile' as const,
+            label: 'Profile',
+            icon: ProfileIcon,
+        },
         {
             value: 'posts' as const,
             label: 'Posts',
@@ -125,7 +133,7 @@ export default function ProfilePage({ username, userId, isOwnProfile, initialCon
         {isOwnProfile ? (
             <TabBar tabs={headerTabs} activeTab={activeTab} onTabChange={(t) => router.push(`?t=${t}`, { scroll: false })} />
         ) : (
-            <HeaderBar className='px-4 justify-between text-white bg-gray-900 border-b border-gray-700'>
+            <HeaderBar className='px-4 justify-between text-white border-b border-gray-700'>
                 <UserIdentity username={username} avatar={avatar} size={40} />
                 <div className='flex items-center gap-2'>
                     <MessageButton userId={userId} username={username} />
@@ -163,6 +171,33 @@ export default function ProfilePage({ username, userId, isOwnProfile, initialCon
                     <div className='flex flex-col gap-2 py-2 px-4'>
                         <h3 className='text-sm font-semibold text-gray-500 uppercase tracking-wide'>Delete Account</h3>
                         <DeleteAccountSection />
+                    </div>
+                </PageContentList>
+            )}
+            {activeTab === 'profile' && (
+                <PageContentList>
+                    <div className='flex flex-col items-center gap-6 py-8 px-4'>
+                        <UserIdentity username={username} avatar={avatar} size={80} stacked />
+                        <div className='flex flex-col gap-3 w-full max-w-xs'>
+                            <div className='flex justify-between text-sm'>
+                                <span className='text-gray-500'>Username</span>
+                                <span className='text-white font-medium'>{username}</span>
+                            </div>
+                            {role && (
+                                <div className='flex justify-between text-sm'>
+                                    <span className='text-gray-500'>Role</span>
+                                    <span className='text-white font-medium capitalize'>{role}</span>
+                                </div>
+                            )}
+                            {createdAt && (
+                                <div className='flex justify-between text-sm'>
+                                    <span className='text-gray-500'>Member since</span>
+                                    <span className='text-white font-medium'>
+                                        {new Date(createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+                                    </span>
+                                </div>
+                            )}
+                        </div>
                     </div>
                 </PageContentList>
             )}

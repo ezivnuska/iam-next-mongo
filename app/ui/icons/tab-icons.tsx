@@ -34,6 +34,15 @@ export function SettingsIcon({ className }: { className?: string }) {
     );
 }
 
+export function ProfileIcon({ className }: { className?: string }) {
+    return (
+        <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' strokeLinejoin='round' className={className}>
+            <circle cx='12' cy='8' r='3.5' />
+            <path d='M 4 21 C 4 15 20 15 20 21' />
+        </svg>
+    );
+}
+
 export function ImagesIcon({ className }: { className?: string }) {
     return (
         <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' strokeLinejoin='round' className={className}>

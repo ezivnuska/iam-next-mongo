@@ -37,6 +37,8 @@ export default async function UserProfilePage({ params }: Props) {
                 isOwnProfile={isOwnProfile}
                 initialContent={content}
                 avatar={profileUser.avatar}
+                role={profileUser.role}
+                createdAt={profileUser.createdAt}
             />
         </Suspense>
     );
