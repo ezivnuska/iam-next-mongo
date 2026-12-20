@@ -8,6 +8,6 @@ export default async function EatsPage() {
     const role = session?.user?.role;
 
     if (role === 'vendor') redirect('/eats/vendor');
-    if (role === 'driver') redirect('/eats/driver/tasks');
+    if (role === 'driver') redirect('/eats/driver');
     redirect('/eats/customer/vendors');
 }

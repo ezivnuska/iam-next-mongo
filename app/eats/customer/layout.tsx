@@ -15,7 +15,7 @@ export default async function CustomerLayout({ children }: { children: React.Rea
 
     return (
         <CartProvider>
-            <EatsTabNav role='customer' />
+            <EatsTabNav />
             {children}
             <CartBar />
         </CartProvider>
