@@ -18,7 +18,7 @@ interface TabBarProps {
 
 export default function TabBar({ tabs, activeTab, onTabChange }: TabBarProps) {
     return (
-        <div className='flex w-full h-14 bg-gray-900 border-b border-gray-700 text-white'>
+        <div className='flex w-full h-14 bg-gray-900 text-white'>
             {tabs.map((tab) => {
                 const isActive = tab.value === activeTab;
                 return (
@@ -29,10 +29,10 @@ export default function TabBar({ tabs, activeTab, onTabChange }: TabBarProps) {
                         tabIndex={isActive ? 0 : -1}
                         onClick={() => !isActive && onTabChange(tab.value)}
                         className={clsx(
-                            'flex items-center basis-12 overflow-hidden transition-all duration-300 ease-in-out cursor-pointer border-b-2',
+                            'flex items-center basis-12 overflow-hidden transition-all duration-300 ease-in-out cursor-pointer',
                             isActive
-                                ? 'grow shrink px-4 justify-between text-white bg-gray-700 border-white'
-                                : 'grow-0 shrink-0 justify-center text-gray-400 hover:text-white border-transparent',
+                                ? 'grow shrink px-4 justify-between text-white bg-gray-700 border-b-2 border-white'
+                                : 'grow-0 shrink-0 justify-center text-gray-400 hover:text-white',
                         )}
                     >
                         <div className='flex items-center'>

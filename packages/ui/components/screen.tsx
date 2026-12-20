@@ -127,7 +127,7 @@ export default function Screen({
                 <header
                     ref={navRef}
                     className={clsx(
-                        'fixed top-0 left-0 right-0 z-10 bg-gray-900 text-white border-b border-gray-700',
+                        'fixed top-0 left-0 right-0 z-10 bg-gray-900 text-white',
                         'transition-transform duration-500',
                         chromeIn ? 'translate-y-0' : '-translate-y-full',
                     )}
