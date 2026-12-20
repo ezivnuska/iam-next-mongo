@@ -18,7 +18,7 @@ interface TabBarProps {
 
 export default function TabBar({ tabs, activeTab, onTabChange }: TabBarProps) {
     return (
-        <div className='w-full h-10 flex bg-gray-900 gap-1 pt-1 @container'>
+        <div className='w-full h-10 flex bg-gray-900 gap-1 px-1 pt-1 @container'>
             {tabs.map((tab) => {
                 const isActive = tab.value === activeTab;
                 return (
