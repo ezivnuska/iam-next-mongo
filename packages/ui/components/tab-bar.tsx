@@ -29,10 +29,10 @@ export default function TabBar({ tabs, activeTab, onTabChange }: TabBarProps) {
                         tabIndex={isActive ? 0 : -1}
                         onClick={() => !isActive && onTabChange(tab.value)}
                         className={clsx(
-                            'relative flex grow shrink items-center overflow-hidden transition-all duration-300 ease-in-out cursor-pointer py-1',
+                            'relative flex items-center overflow-hidden transition-all duration-300 ease-in-out cursor-pointer py-1',
                             isActive
-                                ? 'max-w-48 px-2 justify-between text-white bg-gray-700 rounded-lg'
-                                : 'max-w-12 @[480px]:max-w-36 @[480px]:px-3 justify-center text-gray-400 hover:text-white',
+                                ? 'grow shrink max-w-48 px-2 justify-between text-white bg-gray-700 rounded-lg'
+                                : 'grow shrink @[480px]:px-3 justify-center text-gray-400 hover:text-white',
                         )}
                     >
                         <div className='flex items-center'>
