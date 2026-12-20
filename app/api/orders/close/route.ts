@@ -18,20 +18,25 @@ export const POST = withRateLimit(RATE_LIMITS.MUTATION, async (req: NextRequest)
     if (!isValidObjectId(id)) return NextResponse.json({ error: 'Invalid order id' }, { status: 400 });
 
     await connectToDatabase();
-    const existing = await OrderModel.findById(id).lean() as any;
+    const existing = await OrderModel.findById(id).select('customer status').lean() as any;
     if (!existing) return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     if (existing.customer.toString() !== user.id && user.role !== 'admin')
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     if (user.role !== 'admin' && existing.status !== 0 && existing.status !== 5)
       return NextResponse.json({ error: 'Order cannot be closed at this stage' }, { status: 409 });
 
-    const doc = await OrderModel.findByIdAndUpdate(
-      id,
+    // Re-check status atomically in the update filter to prevent concurrent double-close
+    const closeFilter = user.role === 'admin'
+      ? { _id: id }
+      : { _id: id, status: { $in: [0, 5] } };
+
+    const doc = await OrderModel.findOneAndUpdate(
+      closeFilter,
       { $set: { status: 6, closed: new Date() } },
       { new: true },
     ).populate(orderPopulate as any);
 
-    if (!doc) return NextResponse.json({ error: 'Order not found' }, { status: 404 });
+    if (!doc) return NextResponse.json({ error: 'Order cannot be closed at this stage' }, { status: 409 });
 
     const order = serializeOrder(doc);
     await emitToRoom('order:updated', order, `order:${id}`);

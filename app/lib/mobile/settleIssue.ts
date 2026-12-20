@@ -90,6 +90,8 @@ export async function settleIssue(issueId: string): Promise<void> {
           destination: accountId,
           source_transaction: chargeId,
           description: `Payment for issue ${issueId}`,
+        }, {
+          idempotencyKey: `settle-${issueId}-${String(pledge._id)}`,
         })
       } catch (err: unknown) {
         const msg = `Transfer failed for pledge ${pledge._id}: ${err instanceof Error ? err.message : String(err)}`

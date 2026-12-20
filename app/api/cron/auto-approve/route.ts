@@ -48,11 +48,17 @@ export const GET = async (req: NextRequest) => {
         )
         if (!claimed) return
 
-        await Issue.findByIdAndUpdate(issueId, { status: 'completed', completionStatus: 'approved' })
-
-        try { await settleIssue(issueId) } catch (err) {
-          console.error('[cron/auto-approve] settleIssue failed:', issueId, err)
+        // Settle before marking issue resolved — if settlement fails, roll back so the
+        // cron retries on the next run rather than leaving workers unpaid.
+        try {
+          await settleIssue(issueId)
+        } catch (err) {
+          console.error('[cron/auto-approve] settleIssue failed, rolling back completion:', issueId, err)
+          await Completion.findByIdAndUpdate(expiredCompletion._id, { $set: { status: 'pending' } })
+          return
         }
+
+        await Issue.findByIdAndUpdate(issueId, { status: 'completed', completionStatus: 'approved' })
 
         const updatedCompletion = await Completion.findById(expiredCompletion._id)
           .populate('images')
