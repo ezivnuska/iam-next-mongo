@@ -36,20 +36,20 @@ export default function HomePage() {
                         <Link
                             key={game.href}
                             href={game.href}
-                            className='flex items-center gap-4 p-6 rounded-2xl border-2 border-gray-200 bg-gray-50 hover:border-blue-500 hover:bg-blue-50 transition-all duration-200 group'
+                            className='flex items-center gap-4 p-6 rounded-2xl border-2 border-gray-700 bg-gray-900 hover:border-blue-500 hover:bg-gray-800 transition-all duration-200 group'
                         >
                             <div className='shrink-0'>
-                                <IconComponent className='w-12 h-12 text-gray-400 group-hover:text-blue-500 transition-colors' />
+                                <IconComponent className='w-12 h-12 text-gray-500 group-hover:text-blue-400 transition-colors' />
                             </div>
                             <div className='flex-1'>
-                                <h2 className='text-xl font-bold text-gray-900 group-hover:text-blue-600 transition-colors'>
+                                <h2 className='text-xl font-bold text-white group-hover:text-blue-400 transition-colors'>
                                     {game.title}
                                 </h2>
                                 <p className='text-gray-500 mt-1'>
                                     {game.description}
                                 </p>
                             </div>
-                            <div className='shrink-0 text-gray-400 group-hover:text-blue-500 transition-colors'>
+                            <div className='shrink-0 text-gray-500 group-hover:text-blue-400 transition-colors'>
                                 <svg className='w-6 h-6' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
                                     <path strokeLinecap='round' strokeLinejoin='round' strokeWidth={2} d='M9 5l7 7-7 7' />
                                 </svg>

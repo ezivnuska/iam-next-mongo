@@ -19,7 +19,7 @@ export default function Leaderboard({ scores, clearScores }: LeaderboardProps) {
         return (
             <div
                 key={item._id}
-                className="flex items-center justify-between py-2 px-3 hover:bg-gray-50 rounded"
+                className="flex items-center justify-between py-2 px-3 hover:bg-gray-800 rounded"
             >
                 <div className="flex items-center gap-3">
                     <span className="font-bold text-gray-400 w-6">{index + 1}</span>

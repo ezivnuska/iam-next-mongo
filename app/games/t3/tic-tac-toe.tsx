@@ -147,7 +147,7 @@ export default function TicTacToe() {
                 <PageHeader subtitle='Tic-Tac-Toe' />
 
                 <div className='flex flex-col items-center justify-center min-h-[60vh] gap-8 px-4'>
-                    <h1 className='text-4xl font-bold text-gray-900'>
+                    <h1 className='text-4xl font-bold text-white'>
                         Choose Game Mode
                     </h1>
                     <div className='flex flex-col gap-4 w-full max-w-md'>
@@ -177,19 +177,19 @@ export default function TicTacToe() {
             <div className='flex flex-col items-center gap-8 px-4 pb-8'>
                 {/* Score Board */}
                 <div className='flex gap-4 text-center'>
-                    <div className='bg-blue-100 px-6 py-3 rounded-lg'>
-                        <div className='text-2xl font-bold text-blue-600'>
+                    <div className='bg-blue-900/40 px-6 py-3 rounded-lg'>
+                        <div className='text-2xl font-bold text-blue-400'>
                             {scores.X}
                         </div>
-                        <div className='text-sm text-gray-600'>
+                        <div className='text-sm text-gray-400'>
                             Player X
                         </div>
                     </div>
-                    <div className='bg-red-100 px-6 py-3 rounded-lg'>
-                        <div className='text-2xl font-bold text-red-600'>
+                    <div className='bg-red-900/40 px-6 py-3 rounded-lg'>
+                        <div className='text-2xl font-bold text-red-400'>
                             {scores.O}
                         </div>
-                        <div className='text-sm text-gray-600'>
+                        <div className='text-sm text-gray-400'>
                             {gameMode === 'ai' ? 'AI (O)' : 'Player O'}
                         </div>
                     </div>
@@ -204,18 +204,18 @@ export default function TicTacToe() {
                         })}
                     >
                         <div
-                            className={`bg-blue-100 transition-all duration-200`}
+                            className={`bg-blue-500 transition-all duration-200`}
                             style={{ width: `${Math.floor((scores.X / 10) * 100)}%` }}
                         />
                     </div>
                     <div
                         className={clsx(
-                            'flex flex-1 bg-red-900/50 rounded-lg border-2 border-red-100/50 overflow-hidden', {
+                            'flex flex-1 bg-red-900/50 rounded-lg border-2 border-red-900/50 overflow-hidden', {
                             'border-white/50': currentPlayer === 'O',
                         })}
                     >
                         <div
-                            className='bg-red-100 transition-all duration-200'
+                            className='bg-red-500 transition-all duration-200'
                             style={{ width: `${Math.floor((scores.O / 10) * 100)}%` }}
                         />
                     </div>
@@ -223,8 +223,8 @@ export default function TicTacToe() {
 
                 {/* Status */}
                 <div className='text-center'>
-                    <h2 className='text-2xl font-semibold text-gray-700'>
-                        Current Turn: <span className={currentPlayer === 'X' ? 'text-blue-600' : 'text-red-600'}>
+                    <h2 className='text-2xl font-semibold text-gray-300'>
+                        Current Turn: <span className={currentPlayer === 'X' ? 'text-blue-400' : 'text-red-400'}>
                             {currentPlayer}
                         </span>
                     </h2>
@@ -326,12 +326,12 @@ export default function TicTacToe() {
                                             disabled={isDisabled}
                                             className={`
                                                 aspect-square
-                                                bg-white hover:bg-gray-50 disabled:hover:bg-gray-white
-                                                border-4 border-gray-300
+                                                bg-gray-800 hover:bg-gray-700 disabled:hover:bg-gray-800
+                                                border-4 border-gray-600
                                                 rounded-lg
                                                 text-6xl font-bold
                                                 cursor-pointer disabled:cursor-not-allowed
-                                                ${cell === 'X' ? 'text-blue-600' : 'text-red-600'}
+                                                ${cell === 'X' ? 'text-blue-400' : 'text-red-400'}
                                                 ${!cell && !isAnimating && fadingCells.length === 0 && !(gameMode === 'ai' && currentPlayer === 'O') ? currentPlayer === 'X' ? 'hover:border-blue-400' : 'hover:border-red-400' : ''}
                                                 ${shouldBeInvisible ? 'opacity-0' : 'opacity-100'}
                                                 ${winningCells.includes(cellIndex) && !isSliding ? 'border-green-500' : ''}
@@ -349,7 +349,7 @@ export default function TicTacToe() {
                                 {/* Phantom cells for board shift (all columns) - only in draw scenario */}
                                 {isDrawScenario && (
                                     <div
-                                        className='aspect-square bg-white border-4 border-gray-300 rounded-lg'
+                                        className='aspect-square bg-gray-800 border-4 border-gray-600 rounded-lg'
                                     />
                                 )}
 
@@ -364,7 +364,7 @@ export default function TicTacToe() {
                                     return (
                                         <div
                                             key={`phantom-winner-${idx}`}
-                                            className='aspect-square bg-white border-4 border-gray-300 rounded-lg'
+                                            className='aspect-square bg-gray-800 border-4 border-gray-600 rounded-lg'
                                             style={{
                                                 transform: phantomTransform,
                                                 transition: disableTransition ? 'none' : 'transform 600ms ease-in-out',

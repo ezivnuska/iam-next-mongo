@@ -13,8 +13,8 @@ export default function ForgotPasswordPage() {
           </div>
         </div>
         <div className='flex flex-col gap-2'>
-          <h2 className='text-lg font-semibold text-gray-900 px-1'>Forgot your password?</h2>
-          <p className='text-sm text-gray-500 px-1'>
+          <h2 className='text-lg font-semibold text-white px-1'>Forgot your password?</h2>
+          <p className='text-sm text-gray-400 px-1'>
             Enter your email and we&apos;ll send you a reset link.
           </p>
           <Suspense>

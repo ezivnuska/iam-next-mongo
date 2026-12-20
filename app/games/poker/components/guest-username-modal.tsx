@@ -99,7 +99,7 @@ export default function GuestUsernameModal({
             }}
             onKeyDown={handleKeyPress}
             placeholder='Enter username'
-            className='px-3 py-2 rounded-lg bg-white text-green-950 placeholder-green-950/50 border-2 border-green-700 focus:outline-none focus:border-green-400'
+            className='px-3 py-2 rounded-lg bg-green-950 text-white placeholder-green-400/60 border-2 border-green-700 focus:outline-none focus:border-green-400'
             maxLength={20}
             autoFocus
           />
