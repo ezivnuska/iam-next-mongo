@@ -18,19 +18,21 @@ export async function POST(req: NextRequest) {
 
     await connectToDatabase();
 
-    const user = await UserModel.findOne({ email });
-
-    // Return success regardless to avoid leaking which emails are registered
-    if (!user || user.verified) {
-      return NextResponse.json({ success: true });
-    }
-
     const verifyToken = generateVerificationCode();
     const verifyTokenExpires = new Date(Date.now() + 10 * 60 * 1000);
-    user.verifyToken = verifyToken;
-    user.verifyTokenExpires = verifyTokenExpires;
-    user.verifyAttempts = 0;  // reset attempts on resend
-    await user.save();
+
+    // Atomic update: only matches unverified users, returns null for verified/missing
+    // (avoids load-mutate-save which can silently overwrite concurrent field updates)
+    const user = await UserModel.findOneAndUpdate(
+      { email, verified: { $ne: true } },
+      { $set: { verifyToken, verifyTokenExpires, verifyAttempts: 0 } },
+      { projection: { username: 1 } },
+    ).lean() as { username: string } | null;
+
+    // Return success regardless to avoid leaking which emails are registered
+    if (!user) {
+      return NextResponse.json({ success: true });
+    }
 
     await sendVerificationCodeEmail(email, verifyToken, user.username);
 
