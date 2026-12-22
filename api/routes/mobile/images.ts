@@ -15,16 +15,27 @@ import ImageModel from '@/app/lib/models/image'
 import Comment from '@/app/lib/models/comment'
 import EntryModel from '@/app/lib/models/entry'
 import { deleteS3File, uploadImageVariants } from '@/app/lib/aws/s3'
+import type { ImageVariant } from '@iam/shared-types'
 
-function serializeImage(img: any, currentUserId?: string) {
+interface ImageLean {
+  _id: { toString(): string }
+  userId: { toString(): string }
+  username?: string
+  alt?: string
+  variants?: ImageVariant[]
+  likes?: { toString(): string }[]
+  createdAt?: { toISOString(): string }
+}
+
+function serializeImage(img: ImageLean, currentUserId?: string) {
   return {
     id: img._id.toString(),
     userId: img.userId.toString(),
     username: img.username,
     alt: img.alt ?? '',
-    variants: (img.variants ?? []).map((v: any) => ({ size: v.size, filename: v.filename, width: v.width, height: v.height, url: v.url })),
-    likes: (img.likes ?? []).map((id: any) => id.toString()),
-    likedByCurrentUser: currentUserId ? (img.likes ?? []).some((id: any) => id.toString() === currentUserId) : false,
+    variants: (img.variants ?? []).map((v) => ({ size: v.size, filename: v.filename, width: v.width, height: v.height, url: v.url })),
+    likes: (img.likes ?? []).map((id) => id.toString()),
+    likedByCurrentUser: currentUserId ? (img.likes ?? []).some((id) => id.toString() === currentUserId) : false,
     createdAt: img.createdAt?.toISOString() ?? new Date().toISOString(),
   }
 }
@@ -36,8 +47,8 @@ images.get('/api/mobile/images', authMiddleware, async (c) => {
   try {
     await connectToDatabase()
     const userId = c.req.query('userId') ?? token.id
-    const imgs = await ImageModel.find({ userId, issueId: { $exists: false } }).sort({ createdAt: -1 }).limit(50).lean()
-    return c.json({ images: imgs.map((img: any) => serializeImage(img, token.id)) })
+    const imgs = await ImageModel.find({ userId, issueId: { $exists: false } }).sort({ createdAt: -1 }).limit(50).lean<ImageLean[]>()
+    return c.json({ images: imgs.map((img) => serializeImage(img, token.id)) })
   } catch (err) {
     console.error('[mobile/images GET]', err)
     return c.json({ error: 'Failed to fetch images' }, 500)
@@ -106,7 +117,7 @@ images.delete('/api/mobile/images/:id', authMiddleware, async (c) => {
     await Comment.deleteMany({ refId: objectId, refType: 'Image' })
 
     const user = await UserModel.findById(token.id)
-    const wasAvatar = (user?.avatar as any)?.toString() === imageId
+    const wasAvatar = (user?.avatar as Types.ObjectId | null)?.toString() === imageId
     if (wasAvatar) {
       user!.avatar = null
       await user!.save()
@@ -154,7 +165,7 @@ images.post('/api/mobile/images/:id/like', authMiddleware, async (c) => {
       { new: true, select: 'likes' }
     )
     if (!updated) return c.json({ error: 'Image not found' }, 404)
-    const nowLiked = (updated.likes ?? []).some((id: any) => id.toString() === token.id)
+    const nowLiked = (updated.likes ?? []).some((id) => id.toString() === token.id)
     return c.json({ liked: nowLiked, likeCount: updated.likes?.length ?? 0 })
   } catch (err) {
     console.error('[mobile/images like POST]', err)

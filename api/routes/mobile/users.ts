@@ -3,6 +3,7 @@
 // GET /api/mobile/users/:id  — fetch single user with friendship + reputation
 
 import { Hono } from 'hono'
+import { Types } from 'mongoose'
 import { authMiddleware, TokenPayload } from '../../middleware/auth'
 import { connectToDatabase } from '@/app/lib/mongoose'
 import { serializeResource, serializeFriendshipEntry, serializeFriendship, type LeanDoc } from '@/app/lib/mobile/serializers'
@@ -10,7 +11,33 @@ import UserModel from '@/app/lib/models/user'
 import FriendshipModel from '@/app/lib/models/friendship'
 import Rating from '@/app/lib/models/rating'
 import '@/app/lib/models/image'
-import { isValidObjectId } from '@iam/shared-types'
+import { isValidObjectId, type ImageVariant } from '@iam/shared-types'
+
+interface AvatarLean {
+  _id: Types.ObjectId
+  userId?: Types.ObjectId
+  username?: string
+  alt?: string
+  variants?: ImageVariant[]
+}
+
+interface UserLean {
+  _id: Types.ObjectId
+  username?: string
+  bio?: string
+  avatar?: AvatarLean | Types.ObjectId | null
+}
+
+interface FriendshipLean {
+  _id: { toString(): string }
+  requester: { toString(): string }
+  recipient: { toString(): string }
+  status: string
+}
+
+interface RatingLean {
+  vote: 'approve' | 'deny'
+}
 
 const users = new Hono<{ Variables: { token: TokenPayload } }>()
 
@@ -20,14 +47,14 @@ users.get('/api/mobile/users', authMiddleware, async (c) => {
     await connectToDatabase()
 
     const [userList, friendships] = await Promise.all([
-      UserModel.find({ _id: { $ne: token.id } }).populate('avatar', '_id variants').limit(100).lean(),
+      UserModel.find({ _id: { $ne: token.id } }).populate('avatar', '_id variants').limit(100).lean<UserLean[]>(),
       FriendshipModel.find({
         $or: [{ requester: token.id }, { recipient: token.id }],
-      }).limit(500).lean(),
+      }).limit(500).lean<FriendshipLean[]>(),
     ])
 
     const friendshipMap = new Map<string, { id: string; status: string; role: 'requester' | 'recipient' }>()
-    for (const f of friendships as any[]) {
+    for (const f of friendships) {
       const requesterId = f.requester.toString()
       const recipientId = f.recipient.toString()
       const otherUserId = requesterId === token.id ? recipientId : requesterId
@@ -35,7 +62,7 @@ users.get('/api/mobile/users', authMiddleware, async (c) => {
       friendshipMap.set(otherUserId, { id: f._id.toString(), status: f.status, role })
     }
 
-    const serialized = (userList as any[]).map((u) => ({
+    const serialized = userList.map((u) => ({
       id: u._id.toString(),
       username: u.username,
       bio: u.bio ?? '',
@@ -54,17 +81,19 @@ users.get('/api/mobile/users/by-username/:username', authMiddleware, async (c) =
   const username = c.req.param('username')
   try {
     await connectToDatabase()
-    const userDoc = await UserModel.findOne({ username }).populate('avatar', '_id userId username alt variants').lean() as any
+    const userDoc = await UserModel.findOne({ username }).populate('avatar', '_id userId username alt variants').lean<UserLean>()
     if (!userDoc) return c.json({ error: 'User not found' }, 404)
 
-    const avatarDoc = userDoc.avatar
-    const avatar = avatarDoc && typeof avatarDoc === 'object' && avatarDoc._id
+    const avatarDoc = userDoc.avatar && typeof userDoc.avatar === 'object' && '_id' in userDoc.avatar
+      ? userDoc.avatar as AvatarLean
+      : null
+    const avatar = avatarDoc
       ? {
           id: avatarDoc._id.toString(),
           userId: avatarDoc.userId?.toString() ?? null,
           username: avatarDoc.username ?? null,
           alt: avatarDoc.alt ?? '',
-          variants: (avatarDoc.variants ?? []).map((v: any) => ({
+          variants: (avatarDoc.variants ?? []).map((v) => ({
             size: v.size, filename: v.filename, width: v.width, height: v.height, url: v.url,
           })),
         }
@@ -92,28 +121,28 @@ users.get('/api/mobile/users/:id', authMiddleware, async (c) => {
     await connectToDatabase()
 
     const [userDoc, friendship, ratings] = await Promise.all([
-      UserModel.findById(userId).populate('avatar', '_id variants').lean(),
+      UserModel.findById(userId).populate('avatar', '_id variants').lean<UserLean>(),
       FriendshipModel.findOne({
         $or: [
           { requester: token.id, recipient: userId },
           { requester: userId, recipient: token.id },
         ],
-      }).lean(),
-      Rating.find({ workerId: userId }).sort({ createdAt: -1 }).limit(100).lean() as Promise<any[]>,
+      }).lean<LeanDoc>(),
+      Rating.find({ workerId: userId }).sort({ createdAt: -1 }).limit(100).lean<RatingLean[]>(),
     ])
 
     if (!userDoc) return c.json({ error: 'User not found' }, 404)
 
-    const approved = ratings.filter((r: any) => r.vote === 'approve').length
+    const approved = ratings.filter((r) => r.vote === 'approve').length
     const reputation = ratings.length === 0 ? null : { approved, total: ratings.length }
 
     return c.json({
       user: {
-        id: (userDoc as any)._id.toString(),
-        username: (userDoc as any).username,
-        bio: (userDoc as any).bio ?? '',
-        avatar: serializeResource((userDoc as any).avatar),
-        friendship: serializeFriendship(friendship as unknown as LeanDoc | null, token.id),
+        id: userDoc._id.toString(),
+        username: userDoc.username,
+        bio: userDoc.bio ?? '',
+        avatar: serializeResource(userDoc.avatar),
+        friendship: serializeFriendship(friendship, token.id),
         reputation,
       },
     })
