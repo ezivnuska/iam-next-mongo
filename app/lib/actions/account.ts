@@ -10,7 +10,6 @@ import UserModel from "@/app/lib/models/user";
 import ImageModel from "@/app/lib/models/image";
 import EntryModel from "@/app/lib/models/entry";
 import Comment from "@/app/lib/models/comment";
-import Like from "@/app/lib/models/like";
 import Activity from "@/app/lib/models/activity";
 import Friendship from "@/app/lib/models/friendship";
 import MembershipModel from "@/app/lib/models/membership";
@@ -54,9 +53,6 @@ async function deleteUserData(userId: string) {
     // --- Remove user from likes arrays on others' entries/images ---
     await EntryModel.updateMany({ likes: oid }, { $pull: { likes: oid } });
     await ImageModel.updateMany({ likes: oid }, { $pull: { likes: oid } });
-
-    // --- Like collection documents ---
-    await Like.deleteMany({ user: oid });
 
     // --- Friendships ---
     await Friendship.deleteMany({ $or: [{ requester: oid }, { recipient: oid }] });
