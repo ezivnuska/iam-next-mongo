@@ -5,7 +5,7 @@ import { getFriends, getPendingRequests } from '@/app/lib/actions/friendships';
 import { useFriendshipActions } from '@/app/lib/hooks/useFriendshipActions';
 import { useFriendshipSocketEvents } from '@/app/lib/hooks/useFriendshipSocketEvents';
 import { showError } from '@/app/lib/utils/error-handler';
-import { Button } from '@iam/ui';
+import { Button, EmptyState } from '@iam/ui';
 import UnifiedUserHeader from '@/app/ui/user/unified-user-header';
 import type { Friend, Friendship } from '@/app/lib/definitions/friendship';
 import type { FriendRequestPayload } from '@/app/lib/socket/events';
@@ -116,7 +116,7 @@ export default function FriendsView({ userId, isOwnProfile = true }: FriendsView
 
             <section className='flex flex-col gap-3'>
                 {friends.length === 0 ? (
-                    <p className='text-sm text-gray-400'>No friends yet.</p>
+                    <EmptyState message='No friends yet.' className='py-4 text-left text-gray-400' />
                 ) : (
                     <div className='flex flex-col gap-2'>
                         {friends.map(friend => {

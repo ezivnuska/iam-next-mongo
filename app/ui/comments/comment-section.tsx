@@ -3,6 +3,7 @@
 'use client'
 
 import CommentList from '@/app/ui/comments/comment-list'
+import { EmptyState } from '@iam/ui'
 import type { Comment } from '@/app/lib/definitions/comment'
 
 type CommentSectionProps = {
@@ -31,11 +32,7 @@ export default function CommentSection({
   }
 
   if (comments.length === 0) {
-    return (
-      <div className={`text-center py-4 text-gray-400 ${className}`}>
-        {emptyMessage}
-      </div>
-    )
+    return <EmptyState message={emptyMessage} className={`py-4 text-gray-400 ${className}`} />
   }
 
   return (

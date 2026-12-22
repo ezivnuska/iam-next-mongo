@@ -4,8 +4,7 @@
 
 import { useUser } from '@/app/lib/providers/user-provider'
 import type { Score } from '@/app/lib/definitions/tiles'
-import { UserAvatar } from '@iam/ui'
-import { Button } from '@iam/ui'
+import { UserAvatar, Button, EmptyState } from '@iam/ui'
 
 type LeaderboardProps = {
     scores: Score[]
@@ -51,9 +50,7 @@ export default function Leaderboard({ scores, clearScores }: LeaderboardProps) {
                 {scores.length > 0 ? (
                     scores.map((item, index) => renderItem(item, index))
                 ) : (
-                    <p className="text-center text-gray-500 py-8">
-                        No scores yet. Be the first!
-                    </p>
+                    <EmptyState message='No scores yet. Be the first!' className='py-8' />
                 )}
             </div>
         </div>

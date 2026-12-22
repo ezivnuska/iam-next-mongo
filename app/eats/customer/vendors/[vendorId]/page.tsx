@@ -5,6 +5,7 @@ import { isValidObjectId } from 'mongoose';
 import { connectToDatabase } from '@/app/lib/mongoose';
 import { UserModel, ProductModel } from '@iam/db';
 import VendorMenuItem from '@/app/eats/ui/shop/vendor-menu-item';
+import { EmptyState } from '@iam/ui';
 import type { ApiProduct } from '@iam/shared-types';
 import { serializeProduct, productPopulate } from '@/app/api/products/_serialize';
 
@@ -45,7 +46,7 @@ export default async function CustomerVendorPage({ params }: { params: Promise<{
       </div>
 
       {products.length === 0 ? (
-        <p className='text-gray-500 text-sm text-center py-12'>No items listed.</p>
+        <EmptyState message='No items listed.' />
       ) : (
         <div className='flex flex-col'>
           {products.map(p => (

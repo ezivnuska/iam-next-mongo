@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import ProductListItem from './product-list-item';
 import ProductForm from './product-form';
+import { EmptyState } from '@iam/ui';
 import type { ApiProduct } from '@iam/shared-types';
 
 interface VendorProductsProps {
@@ -44,9 +45,7 @@ export default function VendorProducts({ initialProducts, triggerAdd }: VendorPr
       )}
 
       {products.length === 0 && !showForm ? (
-        <p className='text-gray-500 text-sm text-center py-12'>
-          No products yet. Add your first one above.
-        </p>
+        <EmptyState message='No products yet. Add your first one above.' />
       ) : (
         <div className='flex flex-col'>
           {products.map(p => (
