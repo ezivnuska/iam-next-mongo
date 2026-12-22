@@ -73,9 +73,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             userControls={<AuthControls user={authUser} onSignIn={openAuthModal} profileUrl={authUser ? `/users/${authUser.username}?t=profile` : '/profile'} fluid />}
             nav={(
                 isLandscape ? (
-                    <div className='flex flex-col items-center justify-center flex-1 w-full'>
+                    <div className='flex flex-col flex-1 w-full py-2'>
+                        <ChromeSlot fill vertical align='start'>
+                            <Brand href='/' compact />
+                        </ChromeSlot>
                         {authUser && (
-                            <Link href='/messages' className='@container w-full aspect-square shrink-0 flex items-center justify-center text-gray-300 hover:text-white transition-colors cursor-pointer' aria-label='Messages'>
+                            <Link href='/messages' className='@container flex-1 w-full flex items-start justify-center text-gray-300 hover:text-white transition-colors cursor-pointer' aria-label='Messages'>
                                 <div className='relative size-5 @[48px]:size-6 @[64px]:size-8'>
                                     <ChatIcon className='w-full h-full' />
                                     {unreadMessages > 0 && (
@@ -86,49 +89,45 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                                 </div>
                             </Link>
                         )}
-                        <Link href='/games' className='@container w-full aspect-square shrink-0 flex items-center justify-center text-gray-300 hover:text-white transition-colors' aria-label='Games'>
+                        <Link href='/games' className='@container flex-1 w-full flex items-start justify-center text-gray-300 hover:text-white transition-colors' aria-label='Games'>
                             <div className='size-5 @[48px]:size-6 @[64px]:size-8'>
                                 <PuzzleIcon className='w-full h-full' />
                             </div>
                         </Link>
-                        <Link href='/eats' className='@container w-full aspect-square shrink-0 flex items-center justify-center text-gray-300 hover:text-white transition-colors' aria-label='Eats'>
+                        <Link href='/eats' className='@container flex-1 w-full flex items-start justify-center text-gray-300 hover:text-white transition-colors' aria-label='Eats'>
                             <div className='size-5 @[48px]:size-6 @[64px]:size-8'>
                                 <PlaceSettingIcon className='w-full h-full' />
                             </div>
                         </Link>
                     </div>
                 ) : (
-                    <div className='flex flex-row h-full w-full'>
-                        <ChromeSlot>
-                            <div className='size-8 @[40px]:size-10 @[52px]:size-12 flex items-center justify-center'>
-                                <Brand href='/' stacked />
-                            </div>
+                    <div className='flex flex-row h-full w-full px-4 py-1'>
+                        <ChromeSlot fill align='start'>
+                            <Brand href='/' stacked />
                         </ChromeSlot>
-                        <div className='flex-1 flex flex-row h-full items-center justify-center'>
-                            {authUser && (
-                                <Link href='/messages' className='@container h-full aspect-square shrink-0 flex items-center justify-center text-gray-300 hover:text-white transition-colors cursor-pointer' aria-label='Messages'>
-                                    <div className='relative size-5 @[48px]:size-6 @[64px]:size-8'>
-                                        <ChatIcon className='w-full h-full' />
-                                        {unreadMessages > 0 && (
-                                            <span className='absolute -top-1 -right-1 w-3 h-3 bg-red-500 text-white rounded-full text-[8px] font-bold flex items-center justify-center leading-none'>
-                                                {unreadMessages > 9 ? '9+' : unreadMessages}
-                                            </span>
-                                        )}
-                                    </div>
-                                </Link>
-                            )}
-                            <Link href='/games' className='@container h-full aspect-square shrink-0 flex items-center justify-center text-gray-300 hover:text-white transition-colors' aria-label='Games'>
-                                <div className='size-5 @[48px]:size-6 @[64px]:size-8'>
-                                    <PuzzleIcon className='w-full h-full' />
+                        {authUser && (
+                            <Link href='/messages' className='@container flex-1 h-full flex items-center justify-center text-gray-300 hover:text-white transition-colors cursor-pointer' aria-label='Messages'>
+                                <div className='relative size-5 @[48px]:size-6 @[64px]:size-8'>
+                                    <ChatIcon className='w-full h-full' />
+                                    {unreadMessages > 0 && (
+                                        <span className='absolute -top-1 -right-1 w-3 h-3 bg-red-500 text-white rounded-full text-[8px] font-bold flex items-center justify-center leading-none'>
+                                            {unreadMessages > 9 ? '9+' : unreadMessages}
+                                        </span>
+                                    )}
                                 </div>
                             </Link>
-                            <Link href='/eats' className='@container h-full aspect-square shrink-0 flex items-center justify-center text-gray-300 hover:text-white transition-colors' aria-label='Eats'>
-                                <div className='size-5 @[48px]:size-6 @[64px]:size-8'>
-                                    <PlaceSettingIcon className='w-full h-full' />
-                                </div>
-                            </Link>
-                        </div>
-                        <ChromeSlot>
+                        )}
+                        <Link href='/games' className='@container flex-1 h-full flex items-center justify-center text-gray-300 hover:text-white transition-colors' aria-label='Games'>
+                            <div className='size-5 @[48px]:size-6 @[64px]:size-8'>
+                                <PuzzleIcon className='w-full h-full' />
+                            </div>
+                        </Link>
+                        <Link href='/eats' className='@container flex-1 h-full flex items-center justify-center text-gray-300 hover:text-white transition-colors' aria-label='Eats'>
+                            <div className='size-5 @[48px]:size-6 @[64px]:size-8'>
+                                <PlaceSettingIcon className='w-full h-full' />
+                            </div>
+                        </Link>
+                        <ChromeSlot fill align='end'>
                             <div className='size-6 @[48px]:size-8 @[64px]:size-10'>
                                 <AuthControls user={authUser} onSignIn={openAuthModal} profileUrl={authUser ? `/users/${authUser.username}?t=profile` : '/profile'} fluid />
                             </div>

@@ -81,13 +81,11 @@ export default function Screen({
                         chromeIn ? 'translate-x-0' : '-translate-x-full',
                     )}
                 >
-                    <div className={clsx('@container flex flex-col h-full w-full ml-auto', { 'justify-between': !loggedIn && !!headerEnd, 'items-center': centerAside })}>
+                    <div className='h-dvh max-h-[600px] flex flex-col w-full pt-2'>
+                    <div className={clsx('@container flex flex-col flex-1 w-full ml-auto', { 'justify-between': !loggedIn && !!headerEnd, 'items-center': centerAside })}>
                         {loggedIn ? (
                             <>
-                                <ChromeSlot vertical>
-                                    <Brand href={brandHref} stacked />
-                                </ChromeSlot>
-                                <div className='flex flex-col flex-1 items-center justify-center'>
+                                <div className='flex flex-col flex-1 w-full'>
                                     {appNav}
                                     {nav}
                                 </div>
@@ -105,6 +103,7 @@ export default function Screen({
                                 {headerEnd && <div>{headerEnd}</div>}
                             </>
                         )}
+                    </div>
                     </div>
                 </aside>
             )}
@@ -150,7 +149,8 @@ export default function Screen({
                     )}
                 >
                     {isLandscape ? (
-                        <div className='@container flex flex-col h-full w-full mr-auto pt-1'>
+                        <div className='h-dvh max-h-[600px] flex flex-col w-full pt-2'>
+                        <div className='@container flex flex-col flex-1 w-full mr-auto pt-1'>
                             {userControls && (
                                 <div className='flex justify-center w-full py-1'>
                                     <div className='w-2/3'>
@@ -161,6 +161,7 @@ export default function Screen({
                             <div className='flex flex-col flex-1 items-center justify-center'>
                                 {footer}
                             </div>
+                        </div>
                         </div>
                     ) : footer}
                 </div>
