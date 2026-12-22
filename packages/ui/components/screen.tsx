@@ -129,13 +129,13 @@ export default function Screen({
             {isPortrait && (
                 <header
                     ref={navRef}
+                    style={{ height: chromeIn ? 'clamp(56px, 12.5dvh, 80px)' : '0px' }}
                     className={clsx(
-                        'fixed top-0 left-0 right-0 z-10 bg-gray-900 text-white',
-                        'transition-transform duration-500',
-                        chromeIn ? 'translate-y-0' : '-translate-y-full',
+                        'relative w-full z-10 bg-gray-900 text-white overflow-hidden flex-shrink-0',
+                        'transition-[height] duration-500',
                     )}
                 >
-                    <div className='flex items-stretch w-full' style={{ height: 'clamp(56px, 12.5dvh, 80px)' }}>
+                    <div className='flex items-stretch w-full h-full'>
                         <div className='@container flex-1 flex items-center justify-center'>
                             <Brand href={brandHref} stacked />
                         </div>
@@ -156,7 +156,6 @@ export default function Screen({
                 style={{
                     maxWidth: mainMaxWidth ? `min(${mainMaxWidth}, var(--max-width-content))` : 'var(--max-width-content)',
                     ...(isLandscape ? { marginLeft: leftAsideWidth, marginRight: rightAsideWidth } : {}),
-                    ...(isPortrait ? { paddingTop: chromeIn ? 'clamp(56px, 12.5dvh, 80px)' : '0px' } : {}),
                     ...(isPortrait && footer ? { paddingBottom: chromeIn ? 'var(--footer-height)' : '0px' } : {}),
                 }}
                 className={clsx(
