@@ -1,4 +1,4 @@
-export { default as AuthControls, toAuthUser } from './components/auth-controls';
+export { default as AuthControls } from './components/auth-controls';
 export type { AuthUser } from './components/auth-controls';
 export { default as LoadingSpinner } from './components/loading-spinner';
 export { default as Screen } from './components/screen';
@@ -9,7 +9,6 @@ export { default as ChromeSlot } from './components/chrome-slot';
 export { Button } from './components/button';
 export { default as Modal } from './components/modal';
 export { default as PageContent } from './components/page-content';
-export { default as PageContentRow } from './components/page-content-row';
 export { default as PageContentList } from './components/page-content-list';
 export { default as HeaderBar } from './components/header-bar';
 export { default as PageHeader } from './components/page-header';
