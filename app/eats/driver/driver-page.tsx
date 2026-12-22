@@ -54,7 +54,7 @@ export default function DriverPage({
 
     return (
         <>
-            <div className='flex items-center pr-4'>
+            <div className='flex items-center pr-2'>
                 <div className='flex-1 min-w-0'>
                     <TabBar tabs={TABS} activeTab={activeTab} onTabChange={t => router.push(`?t=${t}`, { scroll: false })} />
                 </div>
@@ -66,7 +66,7 @@ export default function DriverPage({
                     {currentOrders.length === 0 ? (
                         <EmptyState message='No active deliveries.' />
                     ) : (
-                        <div className='flex flex-col gap-3 p-4'>
+                        <div className='flex flex-col gap-3 p-2'>
                             {currentOrders.map(order => (
                                 <OrderCard
                                     key={order.id}
@@ -85,7 +85,7 @@ export default function DriverPage({
                     {pendingOrders.length === 0 ? (
                         <EmptyState message='No pending deliveries.' />
                     ) : (
-                        <div className='flex flex-col gap-3 p-4'>
+                        <div className='flex flex-col gap-3 p-2'>
                             {pendingOrders.map(order => (
                                 <OrderCard
                                     key={order.id}
