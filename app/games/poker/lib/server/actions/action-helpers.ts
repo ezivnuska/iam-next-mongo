@@ -42,17 +42,25 @@ export async function finalizeActionAndContinue(
   await PokerSocketEmitter.emitStateUpdate(game.toObject());
 
   // Schedule turn advancement after notification completes.
-  // Release the lock just before calling handleReadyForNextTurn to minimise
-  // the gap between release and re-acquisition.
+  // The lock (processing=true) is kept held throughout the notification window
+  // so no other operation can interleave. We pass the re-fetched game directly
+  // to handleReadyForNextTurn, eliminating the release-then-reacquire race window.
   setTimeout(async () => {
     try {
-      const { releaseGameLock } = await import('../locking/game-lock-utils');
-      await releaseGameLock(gameId);
+      const { PokerGame } = await import('@/app/games/poker/lib/models/poker-game');
+      const freshGame = await PokerGame.findById(gameId);
+      if (!freshGame) {
+        const { releaseGameLock } = await import('../locking/game-lock-utils');
+        await releaseGameLock(gameId);
+        return;
+      }
 
       const { handleReadyForNextTurn } = await import('../turn/turn-handler');
       try {
-        await handleReadyForNextTurn(gameId);
+        await handleReadyForNextTurn(gameId, freshGame);
       } catch (error: unknown) {
+        const { releaseGameLock } = await import('../locking/game-lock-utils');
+        await releaseGameLock(gameId);
         if (error instanceof Error && (error.name === 'VersionError' || error.message?.includes('version'))) {
           // Silent - expected during concurrent operations
         } else {
@@ -60,7 +68,11 @@ export async function finalizeActionAndContinue(
         }
       }
     } catch (outerError: unknown) {
-      console.error(`[${actionType.toUpperCase()}] Failed to release lock or import modules:`, outerError);
+      console.error(`[${actionType.toUpperCase()}] Failed to advance turn:`, outerError);
+      try {
+        const { releaseGameLock } = await import('../locking/game-lock-utils');
+        await releaseGameLock(gameId);
+      } catch {}
     }
   }, POKER_TIMERS.PLAYER_ACTION_NOTIFICATION_DURATION_MS);
 }

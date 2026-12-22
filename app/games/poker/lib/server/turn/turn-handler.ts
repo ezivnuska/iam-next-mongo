@@ -5,22 +5,28 @@
  * Starts the action timer for the current player.
  */
 
-import { PokerGame } from '../../models/poker-game';
+import { PokerGame, type PokerGameDocument } from '../../models/poker-game';
 import { startActionTimer } from '../timers/poker-timer-controller';
 import { POKER_TIMERS } from '../../config/poker-constants';
 import { GameActionType } from '../../definitions/game-actions';
 import { GameStage } from '../../definitions/poker';
 import { acquireGameLock, saveGameSafe } from '../locking/game-lock-utils';
 
-export async function handleReadyForNextTurn(gameId: string): Promise<void> {
+export async function handleReadyForNextTurn(gameId: string, lockedGame?: PokerGameDocument): Promise<void> {
 
-  // Acquire game lock to prevent concurrent turn advancements
-  let game;
-  try {
-    game = await acquireGameLock(gameId);
-  } catch {
-    // If lock acquisition fails, another operation is processing the game
-    return;
+  // If the caller already holds the lock (e.g. finalizeActionAndContinue), use
+  // the provided document directly — no acquire needed and no release-then-reacquire
+  // race window. Otherwise acquire normally (client-triggered signal path).
+  let game: PokerGameDocument;
+  if (lockedGame) {
+    game = lockedGame;
+  } else {
+    try {
+      game = await acquireGameLock(gameId);
+    } catch {
+      // If lock acquisition fails, another operation is processing the game
+      return;
+    }
   }
 
   // Ignore ready signal if game is not locked (not in active play)
