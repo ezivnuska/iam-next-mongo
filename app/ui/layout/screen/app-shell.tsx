@@ -72,11 +72,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             layout={screenLayout}
             userControls={<AuthControls user={authUser} onSignIn={openAuthModal} profileUrl={authUser ? `/users/${authUser.username}?t=profile` : '/profile'} fluid />}
             nav={(
-                <div className={isLandscape ? 'flex-1 flex flex-col max-h-[400px] justify-evenly items-center' : 'flex flex-row w-full h-full'}>
+                <div className={isLandscape ? 'flex-1 flex flex-col max-h-[400px] justify-evenly items-center' : 'flex flex-row h-full'}>
                     {authUser && (
                         <Link
                             href='/messages'
-                            className={isLandscape ? 'w-full flex justify-center py-2 text-gray-300 hover:text-white transition-colors cursor-pointer' : '@container flex-1 h-full flex items-center justify-center text-gray-300 hover:text-white transition-colors cursor-pointer'}
+                            className={isLandscape ? 'w-full flex justify-center py-2 text-gray-300 hover:text-white transition-colors cursor-pointer' : '@container h-full aspect-square shrink-0 flex items-center justify-center text-gray-300 hover:text-white transition-colors cursor-pointer'}
                             aria-label='Messages'
                         >
                             <div className={isLandscape ? 'relative mx-auto w-2/3 @[80px]:w-3/4 @[120px]:w-4/5 max-w-14' : 'relative size-5 @[48px]:size-6 @[64px]:size-8'}>
@@ -91,7 +91,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                     )}
                     <Link
                         href='/games'
-                        className={isLandscape ? 'w-full flex justify-center py-2 text-gray-300 hover:text-white transition-colors' : '@container flex-1 h-full flex items-center justify-center text-gray-300 hover:text-white transition-colors'}
+                        className={isLandscape ? 'w-full flex justify-center py-2 text-gray-300 hover:text-white transition-colors' : '@container h-full aspect-square shrink-0 flex items-center justify-center text-gray-300 hover:text-white transition-colors'}
                         aria-label='Games'
                     >
                         <div className={isLandscape ? 'mx-auto w-2/3 @[80px]:w-3/4 @[120px]:w-4/5 max-w-14' : 'size-5 @[48px]:size-6 @[64px]:size-8'}>
@@ -100,7 +100,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                     </Link>
                     <Link
                         href='/eats'
-                        className={isLandscape ? 'w-full flex justify-center py-2 text-gray-300 hover:text-white transition-colors' : '@container flex-1 h-full flex items-center justify-center text-gray-300 hover:text-white transition-colors'}
+                        className={isLandscape ? 'w-full flex justify-center py-2 text-gray-300 hover:text-white transition-colors' : '@container h-full aspect-square shrink-0 flex items-center justify-center text-gray-300 hover:text-white transition-colors'}
                         aria-label='Eats'
                     >
                         <div className={isLandscape ? 'mx-auto w-2/3 @[80px]:w-3/4 @[120px]:w-4/5 max-w-14' : 'size-5 @[48px]:size-6 @[64px]:size-8'}>

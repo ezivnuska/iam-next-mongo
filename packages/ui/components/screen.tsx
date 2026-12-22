@@ -120,7 +120,7 @@ export default function Screen({
                         <div className='@container flex-1 flex items-center justify-center'>
                             <Brand href={brandHref} stacked />
                         </div>
-                        <div className='flex-[3] h-full flex items-stretch'>
+                        <div className='flex-none h-full flex items-stretch'>
                             {appNav}
                             {nav}
                         </div>
