@@ -3,8 +3,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Modal } from '@iam/ui';
-import { Button } from '@iam/ui';
+import { Modal, Button, Alert } from '@iam/ui';
 import { validateGuestUsername } from '@/app/games/poker/lib/definitions/validation';
 
 interface GuestUsernameModalProps {
@@ -104,7 +103,7 @@ export default function GuestUsernameModal({
             autoFocus
           />
           {error && (
-            <p className='text-red-400 text-xs'>{error}</p>
+            <Alert>{error}</Alert>
           )}
         </div>
 
