@@ -19,11 +19,11 @@ interface AuthControlsProps {
     user: AuthUser | null;
     onSignIn: () => void;
     profileUrl?: string;
+    size?: number;
+    fluid?: boolean;
 }
 
-export default function AuthControls({ user, onSignIn, profileUrl }: AuthControlsProps) {
-    const size = 40;
-
+export default function AuthControls({ user, onSignIn, profileUrl, size = 40, fluid = false }: AuthControlsProps) {
     if (!user) {
         return (
             <Button
@@ -33,6 +33,18 @@ export default function AuthControls({ user, onSignIn, profileUrl }: AuthControl
             >
                 Sign in
             </Button>
+        );
+    }
+
+    if (fluid) {
+        return (
+            <Link
+                href={profileUrl ?? '#'}
+                className='block w-full aspect-square'
+                title={user.username}
+            >
+                <UserAvatar username={user.username} avatar={user.avatar} size={80} />
+            </Link>
         );
     }
 

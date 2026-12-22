@@ -46,11 +46,10 @@ export default function Screen({
     const isPortrait = horizontalLayout === false;
 
     const isSmallScreen = useSmallScreen();
-    const isWideScreen = !useSmallScreen(1286);
 
-    const leftAsideWidth = isLandscape ? (layout === 'game' ? '10vw' : (isSmallScreen ? '10vw' : (isWideScreen ? '20vw' : '15vw'))) : undefined;
-    const rightAsideWidth = (isLandscape && layout !== 'game') ? (isSmallScreen ? '10vw' : (isWideScreen ? '20vw' : '15vw')) : undefined;
-    const mainMaxWidth = (isLandscape && layout !== 'game') ? (isSmallScreen ? '80vw' : (isWideScreen ? '60vw' : '70vw')) : undefined;
+    const leftAsideWidth = isLandscape ? '12.5vw' : undefined;
+    const rightAsideWidth = (isLandscape && layout !== 'game') ? '12.5vw' : undefined;
+    const mainMaxWidth = isLandscape ? (layout === 'game' ? '87.5vw' : '75vw') : undefined;
 
     const chromeIn = chromeVisible && headerReady;
 
@@ -96,7 +95,7 @@ export default function Screen({
                         chromeIn ? 'translate-x-0' : '-translate-x-full',
                     )}
                 >
-                    <div className={clsx('flex flex-col h-full w-full max-w-[150px] ml-auto px-2', { 'justify-between': !loggedIn && !!headerEnd, 'items-center': centerAside })}>
+                    <div className={clsx('flex flex-col h-full w-full ml-auto px-2', { 'justify-between': !loggedIn && !!headerEnd, 'items-center': centerAside })}>
                         {loggedIn ? (
                             <>
                                 <HeaderBar className='justify-center'>
@@ -132,32 +131,21 @@ export default function Screen({
                         chromeIn ? 'translate-y-0' : '-translate-y-full',
                     )}
                 >
-                    <HeaderBar className='px-4 justify-between relative'>
-                        {loggedIn ? (
-                            <>
-                                <Brand href={brandHref} />
-                                {(appNav || nav) && (
-                                    <div className='flex-1 flex items-center'>
-                                        {appNav}
-                                        {nav}
-                                    </div>
-                                )}
-                                <div className='flex flex-row items-center gap-2'>
-                                    {headerEnd && <div>{headerEnd}</div>}
-                                    <div>{userControls}</div>
-                                </div>
-                            </>
-                        ) : (
-                            <>
-                                <div className='flex flex-row items-center gap-2'>
-                                    <Brand href={brandHref} />
-                                    {appNav}
-                                    {nav}
-                                </div>
-                                {headerEnd && <div>{headerEnd}</div>}
-                            </>
-                        )}
-                    </HeaderBar>
+                    <div className='flex items-stretch w-full' style={{ height: 'min(12.5vh, 80px)' }}>
+                        <div className='flex-1 flex items-center justify-center'>
+                            <Brand href={brandHref} stacked />
+                        </div>
+                        <div className='flex-[3] h-full flex items-stretch'>
+                            {appNav}
+                            {nav}
+                        </div>
+                        <div className='flex-1 flex items-center justify-center gap-2'>
+                            {headerEnd}
+                            <div className='h-[65%] aspect-square'>
+                                {userControls}
+                            </div>
+                        </div>
+                    </div>
                 </header>
             )}
             <main
@@ -189,11 +177,13 @@ export default function Screen({
                     )}
                 >
                     {isLandscape ? (
-                        <div className='flex flex-col h-full w-full max-w-[150px] mr-auto px-2'>
+                        <div className='flex flex-col h-full w-full mr-auto px-2'>
                             {userControls && (
-                                <HeaderBar className='justify-center'>
-                                    {userControls}
-                                </HeaderBar>
+                                <div className='flex justify-center w-full py-3'>
+                                    <div className='w-3/4'>
+                                        {userControls}
+                                    </div>
+                                </div>
                             )}
                             <div className='flex flex-col flex-1 items-center justify-center'>
                                 {footer}

@@ -70,36 +70,42 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             headerReady={headerReady}
             chromeVisible={true}
             layout={screenLayout}
-            userControls={<AuthControls user={authUser} onSignIn={openAuthModal} profileUrl={authUser ? `/users/${authUser.username}?t=profile` : '/profile'} />}
+            userControls={<AuthControls user={authUser} onSignIn={openAuthModal} profileUrl={authUser ? `/users/${authUser.username}?t=profile` : '/profile'} fluid />}
             nav={(
-                <div className={isLandscape ? 'flex-1 flex flex-col max-h-[400px] justify-evenly items-center' : 'flex flex-row w-full justify-evenly items-center'}>
+                <div className={isLandscape ? 'flex-1 flex flex-col max-h-[400px] justify-evenly items-center' : 'flex flex-row w-full h-full'}>
                     {authUser && (
                         <Link
                             href='/messages'
-                            className='relative flex items-center justify-center text-gray-300 hover:text-white transition-colors'
+                            className={isLandscape ? 'w-full flex justify-center py-2 text-gray-300 hover:text-white transition-colors cursor-pointer' : 'flex-1 h-full flex items-center justify-center text-gray-300 hover:text-white transition-colors cursor-pointer'}
                             aria-label='Messages'
                         >
-                            <ChatIcon className='w-7 h-7' />
-                            {unreadMessages > 0 && (
-                                <span className='absolute -top-1 -right-1 w-3 h-3 bg-red-500 text-white rounded-full text-[8px] font-bold flex items-center justify-center leading-none'>
-                                    {unreadMessages > 9 ? '9+' : unreadMessages}
-                                </span>
-                            )}
+                            <div className={isLandscape ? 'relative w-3/4' : 'relative h-[65%] aspect-square'}>
+                                <ChatIcon className={isLandscape ? 'w-full h-auto' : 'w-full h-full'} />
+                                {unreadMessages > 0 && (
+                                    <span className='absolute -top-1 -right-1 w-3 h-3 bg-red-500 text-white rounded-full text-[8px] font-bold flex items-center justify-center leading-none'>
+                                        {unreadMessages > 9 ? '9+' : unreadMessages}
+                                    </span>
+                                )}
+                            </div>
                         </Link>
                     )}
                     <Link
                         href='/games'
-                        className='flex items-center justify-center text-gray-300 hover:text-white transition-colors'
+                        className={isLandscape ? 'w-full flex justify-center py-2 text-gray-300 hover:text-white transition-colors' : 'flex-1 h-full flex items-center justify-center text-gray-300 hover:text-white transition-colors'}
                         aria-label='Games'
                     >
-                        <PuzzleIcon className='w-7 h-7' />
+                        <div className={isLandscape ? '' : 'h-[65%] aspect-square'}>
+                            <PuzzleIcon className={isLandscape ? 'w-3/4 h-auto' : 'w-full h-full'} />
+                        </div>
                     </Link>
                     <Link
                         href='/eats'
-                        className='flex items-center justify-center text-gray-300 hover:text-white transition-colors'
+                        className={isLandscape ? 'w-full flex justify-center py-2 text-gray-300 hover:text-white transition-colors' : 'flex-1 h-full flex items-center justify-center text-gray-300 hover:text-white transition-colors'}
                         aria-label='Eats'
                     >
-                        <PlaceSettingIcon className='w-7 h-7' />
+                        <div className={isLandscape ? '' : 'h-[65%] aspect-square'}>
+                            <PlaceSettingIcon className={isLandscape ? 'w-3/4 h-auto' : 'w-full h-full'} />
+                        </div>
                     </Link>
                 </div>
             )}
