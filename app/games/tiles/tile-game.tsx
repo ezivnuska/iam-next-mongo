@@ -5,6 +5,7 @@ import { PageContent, useFooter } from '@iam/ui'
 import { useSetTitle } from '@/app/games/lib/providers/title-provider'
 import TileBoard from './tile-board'
 import TileGameControls from './tile-game-controls'
+import GameBoard from '@/app/games/ui/game-board'
 
 export default function TileGame() {
     const { setFooter } = useFooter()
@@ -40,9 +41,9 @@ export default function TileGame() {
 
     return (
         <PageContent scrollable={false}>
-            <div className='flex flex-1 min-h-0 min-w-0 items-center justify-center'>
+            <GameBoard>
                 <TileBoard />
-            </div>
+            </GameBoard>
         </PageContent>
     )
 }
