@@ -39,7 +39,6 @@ export default function Screen({
 }: ScreenProps) {
     const horizontalLayout = useHorizontalLayout();
     const loggedIn = !!userControls;
-    const navRef = useRef<HTMLElement>(null);
     const footerRef = useRef<HTMLDivElement>(null);
 
     const isLandscape = horizontalLayout === true;
@@ -56,20 +55,6 @@ export default function Screen({
         : undefined;
 
     const chromeIn = chromeVisible && headerReady;
-
-    useEffect(() => {
-        if (isLandscape) {
-            document.documentElement.style.setProperty('--nav-height', '0px');
-            return;
-        }
-        const el = navRef.current;
-        if (!el) return;
-        const sync = () => document.documentElement.style.setProperty('--nav-height', `${el.offsetHeight}px`);
-        sync();
-        const obs = new ResizeObserver(sync);
-        obs.observe(el);
-        return () => obs.disconnect();
-    }, [isLandscape, isPortrait]);
 
     useEffect(() => {
         if (!isPortrait || !footer || layout === 'game') {
@@ -128,7 +113,6 @@ export default function Screen({
             )}
             {isPortrait && (
                 <header
-                    ref={navRef}
                     style={{ height: chromeIn ? 'clamp(56px, 12.5dvh, 80px)' : '0px' }}
                     className={clsx(
                         'relative w-full z-10 bg-gray-900 text-white overflow-hidden flex-shrink-0',
