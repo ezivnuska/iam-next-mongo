@@ -53,19 +53,22 @@ export const GET = withRateLimit(RATE_LIMITS.READ, async () => {
 
         const userMap = new Map(users.map(u => [u._id.toString(), u]))
 
-        const scores = rawScores.map((s: any) => {
-            const user = userMap.get(s.userId)
-            return {
-                _id: s._id.toString(),
-                score: s.score,
-                createdAt: s.createdAt.toISOString(),
-                user: {
-                    id: s.userId,
-                    username: s.username,
-                    avatar: user?.avatar ?? null,
-                },
-            }
-        })
+        const scores = rawScores
+            .map((s: any) => {
+                const user = userMap.get(s.userId)
+                if (!user) return null
+                return {
+                    _id: s._id.toString(),
+                    score: s.score,
+                    createdAt: s.createdAt.toISOString(),
+                    user: {
+                        id: s.userId,
+                        username: s.username,
+                        avatar: (user as any).avatar ?? null,
+                    },
+                }
+            })
+            .filter((s): s is NonNullable<typeof s> => s !== null)
 
         return NextResponse.json({ scores })
     } catch (error) {
