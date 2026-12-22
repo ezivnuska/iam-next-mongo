@@ -58,15 +58,16 @@ export async function sendFriendRequest(recipientId: string) {
 			throw new Error("Friend request already sent")
 		}
 		if (existing.status === 'rejected') {
-			// Allow re-sending after rejection
-			existing.status = 'pending'
-			existing.requester = user.id
-			existing.recipient = recipientId
-			await existing.save()
+			// Atomically claim the rejected document — guards against concurrent re-sends
+			const updated = await Friendship.findOneAndUpdate(
+				{ _id: existing._id, status: 'rejected' },
+				{ $set: { status: 'pending', requester: user.id, recipient: recipientId } },
+				{ new: true }
+			)
+			if (!updated) throw new Error("Friend request could not be re-sent")
 
-			// Emit socket event for re-sent request
 			await emitFriendRequest({
-				friendshipId: existing._id.toString(),
+				friendshipId: updated._id.toString(),
 				requester: {
 					id: user.id,
 					username: user.username || '',
@@ -77,7 +78,7 @@ export async function sendFriendRequest(recipientId: string) {
 				},
 			})
 
-			return { success: true, friendshipId: existing._id.toString() }
+			return { success: true, friendshipId: updated._id.toString() }
 		}
 	}
 
