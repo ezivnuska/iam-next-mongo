@@ -54,7 +54,7 @@ export default function DriverPage({
 
     return (
         <>
-            <div className='flex items-center pr-2'>
+            <div className='flex items-center pr-4'>
                 <div className='flex-1 min-w-0'>
                     <TabBar tabs={TABS} activeTab={activeTab} onTabChange={t => router.push(`?t=${t}`, { scroll: false })} />
                 </div>

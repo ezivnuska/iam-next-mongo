@@ -150,9 +150,9 @@ export default function Screen({
                 >
                     {isLandscape ? (
                         <div className='h-dvh max-h-[600px] flex flex-col w-full pt-2'>
-                        <div className='@container flex flex-col flex-1 w-full mr-auto pt-1'>
+                        <div className='@container flex flex-col flex-1 w-full mr-auto'>
                             {userControls && (
-                                <div className='flex justify-center w-full py-1'>
+                                <div className='flex justify-center w-full'>
                                     <div className='w-2/3'>
                                         {userControls}
                                     </div>
