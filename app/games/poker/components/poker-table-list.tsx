@@ -206,7 +206,7 @@ export default function PokerTableList({
             {/* Game area */}
             <div className='relative flex flex-1 min-h-0 flex-col gap-4 px-4 py-4'>
                 <WinnerOverlay message={winnerMessage} winnerCards={winnerCards} />
-                <GameCenterDisplay canJoin={canJoin} onJoin={onJoin} />
+                <GameCenterDisplay canJoin={canJoin && !winnerMessage} onJoin={onJoin} />
 
                 {isLandscape ? (
                     /* Landscape: three columns */

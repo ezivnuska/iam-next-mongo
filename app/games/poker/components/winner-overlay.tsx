@@ -52,9 +52,7 @@ export default function WinnerOverlay({ message, winnerCards }: WinnerOverlayPro
       setDisplayedMessage(message);
       setDisplayedCards(winnerCards);
     } else {
-      // Remove from DOM after fade-out completes (matches duration-500)
-      const t = setTimeout(() => setShouldRender(false), 500);
-      return () => clearTimeout(t);
+      setShouldRender(false);
     }
   }, [isActive, message, winnerCards]);
 
