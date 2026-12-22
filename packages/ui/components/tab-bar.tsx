@@ -32,27 +32,27 @@ export default function TabBar({ tabs, activeTab, onTabChange }: TabBarProps) {
                         className={clsx(
                             'relative flex items-center basis-12 overflow-hidden transition-all duration-300 ease-in-out cursor-pointer py-3',
                             isActive
-                                ? 'grow shrink px-2 justify-between text-white bg-gray-700 rounded-lg'
+                                ? 'grow shrink px-2 justify-center text-white'
                                 : 'grow-0 shrink-0 justify-center text-gray-400 hover:text-white',
                         )}
                     >
-                        <div className='flex items-center'>
+                        <div className='flex items-center gap-3'>
                             <div className='relative shrink-0'>
                                 <tab.icon className='w-6 h-6' />
                                 {!!tab.badge && <Badge count={tab.badge} overlay />}
                             </div>
                             <span className={clsx(
                                 'text-sm font-semibold whitespace-nowrap transition-all duration-300 overflow-hidden',
-                                isActive ? 'opacity-100 max-w-32 ml-2' : 'opacity-0 max-w-0',
+                                isActive ? 'opacity-100 max-w-32' : 'opacity-0 max-w-0',
                             )}>
                                 {tab.label}
                             </span>
+                            {isActive && tab.action && (
+                                <div className='animate-appear shrink-0 bg-transparent border border-white/30 rounded-lg p-1 hover:bg-gray-800 transition-colors'>
+                                    {tab.action}
+                                </div>
+                            )}
                         </div>
-                        {isActive && tab.action && (
-                            <div className='animate-appear shrink-0'>
-                                {tab.action}
-                            </div>
-                        )}
                     </div>
                 );
             })}
