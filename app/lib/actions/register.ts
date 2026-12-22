@@ -51,49 +51,61 @@ export async function register(formData: FormData): Promise<RegisterResult> {
       { new: false }
     );
     if (!invitation) return { error: "This invitation link is invalid or has already been used." };
-    const inviter = await UserModel.findById(invitation.inviterId).select('_id').lean();
-    if (!inviter) return { error: "The person who invited you no longer has an account." };
 
-    const existingEmail = await UserModel.findOne({ email });
-    if (existingEmail) return { error: "Email is already registered" };
-
-    const existingUsername = await UserModel.findOne({ username });
-    if (existingUsername) return { error: "Username is already taken" };
-
-    const hashedPassword = await bcrypt.hash(password, 10);
-    const verifyToken = generateVerificationCode();
-    const verifyTokenExpires = new Date(Date.now() + 10 * 60 * 1000);
-
-    const newUser = new UserModel({
-      email,
-      password: hashedPassword,
-      username,
-      role: "user",
-      verified: false,
-      verifyToken,
-      verifyTokenExpires,
-      verifyAttempts: 0,
-    });
-
-    await newUser.save();
-
+    // Release the invitation if anything between here and newUser.save() fails,
+    // so the user can retry rather than having their invite permanently consumed.
+    let userSaved = false;
     try {
-      await Friendship.create({
-        requester: invitation.inviterId,
-        recipient: newUser._id,
-        status: 'pending',
+      const inviter = await UserModel.findById(invitation.inviterId).select('_id').lean();
+      if (!inviter) return { error: "The person who invited you no longer has an account." };
+
+      const existingEmail = await UserModel.findOne({ email });
+      if (existingEmail) return { error: "Email is already registered" };
+
+      const existingUsername = await UserModel.findOne({ username });
+      if (existingUsername) return { error: "Username is already taken" };
+
+      const hashedPassword = await bcrypt.hash(password, 10);
+      const verifyToken = generateVerificationCode();
+      const verifyTokenExpires = new Date(Date.now() + 10 * 60 * 1000);
+
+      const newUser = new UserModel({
+        email,
+        password: hashedPassword,
+        username,
+        role: "user",
+        verified: false,
+        verifyToken,
+        verifyTokenExpires,
+        verifyAttempts: 0,
       });
-    } catch (err) {
-      console.error("Failed to create invitation friendship:", err);
-    }
 
-    try {
-      await sendVerificationCodeEmail(email, verifyToken, username);
-    } catch (emailErr) {
-      console.error("Verification email failed to send:", emailErr);
-    }
+      await newUser.save();
+      userSaved = true;
 
-    return { success: true, email };
+      try {
+        await Friendship.create({
+          requester: invitation.inviterId,
+          recipient: newUser._id,
+          status: 'pending',
+        });
+      } catch (err) {
+        console.error("Failed to create invitation friendship:", err);
+      }
+
+      try {
+        await sendVerificationCodeEmail(email, verifyToken, username);
+      } catch (emailErr) {
+        console.error("Verification email failed to send:", emailErr);
+      }
+
+      return { success: true, email };
+    } finally {
+      if (!userSaved) {
+        await Invitation.findByIdAndUpdate(invitation._id, { $set: { used: false } })
+          .catch(err => console.error('[register] Failed to release invitation:', err));
+      }
+    }
   } catch (err) {
     console.error("Registration error:", err);
     return { error: "Failed to register. Please try again later." };
