@@ -74,6 +74,7 @@ export default function Screen({
             {extras}
             {isLandscape && (
                 <aside
+                    aria-label='Site navigation'
                     style={{ width: leftAsideWidth }}
                     className={clsx(
                         'fixed left-0 top-0 h-dvh flex flex-col bg-gray-900 text-white z-10',
@@ -82,36 +83,37 @@ export default function Screen({
                     )}
                 >
                     <div className='h-dvh max-h-[600px] flex flex-col w-full'>
-                    <div className={clsx('@container flex flex-col flex-1 w-full ml-auto', { 'justify-between': !loggedIn && !!headerEnd, 'items-center': centerAside })}>
-                        {loggedIn ? (
-                            <>
-                                <div className='flex flex-col flex-1 w-full'>
-                                    {appNav}
-                                    {nav}
-                                </div>
-                                {headerEnd && <div className='flex justify-center pb-4'>{headerEnd}</div>}
-                            </>
-                        ) : (
-                            <>
-                                <div>
-                                    <ChromeSlot vertical>
-                                        <Brand href={brandHref} compact />
-                                    </ChromeSlot>
-                                    {appNav && <div className='flex flex-col w-full'>{appNav}</div>}
-                                    {nav && <div className='flex flex-col w-full'>{nav}</div>}
-                                </div>
-                                {headerEnd && <div>{headerEnd}</div>}
-                            </>
-                        )}
-                    </div>
+                        <div className={clsx('@container flex flex-col flex-1 w-full', { 'justify-between': !loggedIn && !!headerEnd, 'items-center': centerAside })}>
+                            {loggedIn ? (
+                                <>
+                                    <div className='flex flex-col flex-1 w-full'>
+                                        {appNav}
+                                        {nav}
+                                    </div>
+                                    {headerEnd && <div className='flex justify-center pb-4'>{headerEnd}</div>}
+                                </>
+                            ) : (
+                                <>
+                                    <div>
+                                        <ChromeSlot vertical>
+                                            <Brand href={brandHref} compact />
+                                        </ChromeSlot>
+                                        {appNav && <div className='flex flex-col w-full'>{appNav}</div>}
+                                        {nav && <div className='flex flex-col w-full'>{nav}</div>}
+                                    </div>
+                                    {headerEnd && <div>{headerEnd}</div>}
+                                </>
+                            )}
+                        </div>
                     </div>
                 </aside>
             )}
             {isPortrait && (
                 <header
+                    aria-label='Site navigation'
                     style={{ height: chromeIn ? 'var(--chrome-height)' : '0px' }}
                     className={clsx(
-                        'relative w-full z-10 bg-gray-900 text-white overflow-hidden flex-shrink-0',
+                        'relative w-full z-10 bg-gray-900 text-white overflow-hidden',
                         'transition-[height] duration-500',
                     )}
                 >
@@ -150,18 +152,18 @@ export default function Screen({
                 >
                     {isLandscape ? (
                         <div className='h-dvh max-h-[600px] flex flex-col w-full'>
-                        <div className='@container flex flex-col flex-1 w-full mr-auto'>
-                            {userControls && (
-                                <div className='flex justify-center w-full py-2'>
-                                    <div className='w-2/3'>
-                                        {userControls}
+                            <div className='@container flex flex-col flex-1 w-full'>
+                                {userControls && (
+                                    <div className='flex justify-center w-full py-2'>
+                                        <div className='w-2/3'>
+                                            {userControls}
+                                        </div>
                                     </div>
+                                )}
+                                <div className='flex flex-col flex-1 items-center justify-center'>
+                                    {footer}
                                 </div>
-                            )}
-                            <div className='flex flex-col flex-1 items-center justify-center'>
-                                {footer}
                             </div>
-                        </div>
                         </div>
                     ) : footer}
                 </div>

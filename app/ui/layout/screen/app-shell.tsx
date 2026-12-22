@@ -79,7 +79,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                         </div>
                         <div className='flex flex-col flex-1 w-full gap-2 px-2'>
                             {authUser && (
-                                <Link href='/messages' className='@container flex-1 w-full flex items-center justify-center py-2 text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-md transition-colors cursor-pointer' aria-label='Messages'>
+                                <Link href='/messages' className='@container flex-1 w-full flex items-center justify-center py-2 text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-md transition-colors' aria-label='Messages'>
                                     <div className='relative size-5 @[48px]:size-6 @[64px]:size-8'>
                                         <ChatIcon className='w-full h-full' />
                                         {unreadMessages > 0 && (
@@ -108,7 +108,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                             <Brand href='/' stacked />
                         </ChromeSlot>
                         {authUser && (
-                            <Link href='/messages' className='@container flex-1 h-full flex items-center justify-center text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-md transition-colors cursor-pointer' aria-label='Messages'>
+                            <Link href='/messages' className='@container flex-1 h-full flex items-center justify-center text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-md transition-colors' aria-label='Messages'>
                                 <div className='relative size-5 @[48px]:size-6 @[64px]:size-8'>
                                     <ChatIcon className='w-full h-full' />
                                     {unreadMessages > 0 && (
