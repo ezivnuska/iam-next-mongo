@@ -35,13 +35,13 @@ export default async function CustomerOrderDetailPage({
 
   return (
     <div className='flex flex-col'>
-      <div className='px-4 py-3 border-b border-gray-800 flex items-center gap-3'>
+      <div className='px-2 py-3 border-b border-gray-800 flex items-center gap-3'>
         <Link href='/eats/customer/orders' className='text-gray-400 hover:text-white transition-colors text-sm'>
           ← Orders
         </Link>
         <h1 className='text-white text-lg font-semibold'>Order Detail</h1>
       </div>
-      <div className='p-4'>
+      <div className='px-2 py-4'>
         <OrderCard
           order={order}
           currentUserId={session.id}

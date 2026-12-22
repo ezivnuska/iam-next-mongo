@@ -13,7 +13,7 @@ export default async function CustomerOrdersPage() {
       {orders.length === 0 ? (
         <EmptyState message='No orders yet.' />
       ) : (
-        <div className='flex flex-col gap-3 p-4'>
+        <div className='flex flex-col gap-3 px-2 py-4'>
           {orders.map(order => (
             <OrderCard
               key={order.id}

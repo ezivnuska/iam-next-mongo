@@ -39,7 +39,7 @@ export default async function CustomerVendorPage({ params }: { params: Promise<{
 
   return (
     <div className='flex flex-col pb-32'>
-      <div className='px-4 py-3 border-b border-gray-800'>
+      <div className='px-2 py-3 border-b border-gray-800'>
         <h1 className='text-white text-lg font-semibold'>{username}</h1>
         {bio && <p className='text-gray-400 text-sm'>{bio}</p>}
       </div>

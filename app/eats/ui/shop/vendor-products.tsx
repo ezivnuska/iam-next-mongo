@@ -35,7 +35,7 @@ export default function VendorProducts({ initialProducts, triggerAdd }: VendorPr
   return (
     <div className='flex flex-col'>
       {showForm && (
-        <div className='p-4'>
+        <div className='px-2 py-4'>
           <ProductForm
             onSaved={handleSaved}
             onCancel={() => setShowForm(false)}
