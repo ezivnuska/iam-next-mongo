@@ -24,7 +24,7 @@ export default function Brand({ href = '/', compact = false, stacked = false }: 
             <Link href={href} className='no-underline' style={{ color: 'inherit' }}>
                 <span className='font-bold text-white flex flex-col items-center leading-tight text-sm @[48px]:text-base @[64px]:text-lg p-0.5'>
                     <span className='whitespace-nowrap'>iam</span>
-                    <span className='whitespace-nowrap hidden @[80px]:block'>eric</span>
+                    <span className='whitespace-nowrap'>eric</span>
                 </span>
             </Link>
         );
