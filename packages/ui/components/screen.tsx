@@ -47,12 +47,12 @@ export default function Screen({
 
     const isSmallScreen = useSmallScreen();
 
-    const leftAsideWidth = isLandscape ? 'clamp(60px, 12.5vw, 160px)' : undefined;
-    const rightAsideWidth = (isLandscape && layout !== 'game') ? 'clamp(60px, 12.5vw, 160px)' : undefined;
+    const leftAsideWidth = isLandscape ? 'clamp(60px, 12.5cqi, 160px)' : undefined;
+    const rightAsideWidth = (isLandscape && layout !== 'game') ? 'clamp(60px, 12.5cqi, 160px)' : undefined;
     const mainMaxWidth = isLandscape
         ? (layout === 'game'
-            ? 'calc(100vw - clamp(60px, 12.5vw, 160px))'
-            : 'calc(100vw - 2 * clamp(60px, 12.5vw, 160px))')
+            ? 'calc(100cqi - clamp(60px, 12.5cqi, 160px))'
+            : 'calc(100cqi - 2 * clamp(60px, 12.5cqi, 160px))')
         : undefined;
 
     const chromeIn = chromeVisible && headerReady;
@@ -92,7 +92,7 @@ export default function Screen({
             {extras}
             {isLandscape && (
                 <aside
-                    style={{ width: leftAsideWidth, paddingBottom: 'clamp(12px, 3vw, 24px)' }}
+                    style={{ width: leftAsideWidth, paddingBottom: 'clamp(12px, 3cqi, 24px)' }}
                     className={clsx(
                         'fixed left-0 top-0 h-dvh flex flex-col bg-gray-900 text-white z-10',
                         'transition-transform duration-500',
@@ -135,7 +135,7 @@ export default function Screen({
                         chromeIn ? 'translate-y-0' : '-translate-y-full',
                     )}
                 >
-                    <div className='flex items-stretch w-full' style={{ height: 'clamp(56px, 12.5vh, 80px)' }}>
+                    <div className='flex items-stretch w-full' style={{ height: 'clamp(56px, 12.5cqh, 80px)' }}>
                         <div className='@container flex-1 flex items-center justify-center'>
                             <Brand href={brandHref} stacked />
                         </div>
@@ -156,7 +156,7 @@ export default function Screen({
                 style={{
                     maxWidth: mainMaxWidth ? `min(${mainMaxWidth}, var(--max-width-content))` : 'var(--max-width-content)',
                     ...(isLandscape ? { marginLeft: leftAsideWidth, marginRight: rightAsideWidth } : {}),
-                    ...(isPortrait ? { paddingTop: chromeIn ? 'var(--nav-height)' : '0px' } : {}),
+                    ...(isPortrait ? { paddingTop: chromeIn ? 'clamp(56px, 12.5cqh, 80px)' : '0px' } : {}),
                     ...(isPortrait && footer ? { paddingBottom: chromeIn ? 'var(--footer-height)' : '0px' } : {}),
                 }}
                 className={clsx(
