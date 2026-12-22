@@ -8,8 +8,6 @@ import { UserProvider } from '@/app/lib/providers/user-provider';
 import { ThemeProvider } from '@iam/ui';
 import { AuthModalProvider } from '@/app/lib/providers/auth-modal-provider';
 import { SocketProvider } from '@/app/lib/providers/socket-provider';
-import { TitleProvider } from '@/app/games/lib/providers/title-provider';
-import { TileProvider } from '@/app/games/lib/providers/tile-provider';
 import type { Viewport } from 'next';
 import AppShell from './ui/layout/screen/app-shell';
 
@@ -42,15 +40,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <UserProvider initialUser={session?.user ?? null}>
                     <ThemeProvider>
                         <AuthModalProvider>
-                            <TitleProvider>
-                                <TileProvider>
-                                    <SocketProvider>
-                                        <AppShell>
-                                            {children}
-                                        </AppShell>
-                                    </SocketProvider>
-                                </TileProvider>
-                            </TitleProvider>
+                            <SocketProvider>
+                                <AppShell>
+                                    {children}
+                                </AppShell>
+                            </SocketProvider>
                         </AuthModalProvider>
                     </ThemeProvider>
                 </UserProvider>
