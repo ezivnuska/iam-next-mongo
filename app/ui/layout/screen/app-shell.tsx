@@ -28,6 +28,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     const { socket } = useSocket();
     const pathname = usePathname();
     const isLandscape = useHorizontalLayout();
+    const chromeVisible = !['/signin', '/signup', '/forgot-password', '/reset-password'].includes(pathname);
 
     useEffect(() => {
         if (!isLoggedIn) {
@@ -68,7 +69,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     return (
         <ShellScreen
             headerReady={headerReady}
-            chromeVisible={true}
+            chromeVisible={chromeVisible}
             layout={screenLayout}
             userControls={<AuthControls user={authUser} onSignIn={openAuthModal} profileUrl={authUser ? `/users/${authUser.username}?t=profile` : '/profile'} fluid />}
             nav={(
