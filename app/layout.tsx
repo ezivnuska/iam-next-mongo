@@ -10,6 +10,7 @@ import { AuthModalProvider } from '@/app/lib/providers/auth-modal-provider';
 import { SocketProvider } from '@/app/lib/providers/socket-provider';
 import type { Viewport } from 'next';
 import AppShell from './ui/layout/screen/app-shell';
+import { TileProvider } from '@/app/games/lib/providers/tile-provider';
 
 export const viewport: Viewport = {
     width: 'device-width',
@@ -41,9 +42,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                     <ThemeProvider>
                         <AuthModalProvider>
                             <SocketProvider>
-                                <AppShell>
-                                    {children}
-                                </AppShell>
+                                <TileProvider>
+                                    <AppShell>
+                                        {children}
+                                    </AppShell>
+                                </TileProvider>
                             </SocketProvider>
                         </AuthModalProvider>
                     </ThemeProvider>
