@@ -9,6 +9,7 @@ import React, {
     useEffect,
     useMemo,
     useReducer,
+    useRef,
     useState,
     ReactNode,
 } from 'react'
@@ -81,7 +82,8 @@ type TileProviderProps = {
 export const TileProvider: React.FC<TileProviderProps> = ({ children }) => {
     const { user } = useUser()
     const [state, dispatch] = useReducer(reducer, initialState)
-    const [ticker, setTicker] = useState<NodeJS.Timeout | null>(null)
+    const tickerRef = useRef<NodeJS.Timeout | null>(null)
+    const [ticking, setTicking] = useState(false)
     const [scores, setScores] = useState<Score[]>([])
     const [savedScore, setSavedScore] = useState<string>()
 
@@ -91,26 +93,27 @@ export const TileProvider: React.FC<TileProviderProps> = ({ children }) => {
         return `${m > 0 ? (m < 10 ? `0${m}` : `${m}`) : `00`}:${s < 10 ? `0${s}` : s}`
     }, [state.ticks])
 
-    const handleNewScore = async (score: string) => {
+    const handleNewScore = useCallback(async (score: string) => {
         try {
-            await fetch('/api/tiles/scores', {
+            const response = await fetch('/api/tiles/scores', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ score }),
             })
+            if (!response.ok) throw new Error(`Failed to save score: ${response.status}`)
             await fetchScores()
         } catch (error) {
             console.error('Error saving score:', error)
         } finally {
             setSavedScore(undefined)
         }
-    }
+    }, [])
 
     useEffect(() => {
         if (savedScore && user) {
             handleNewScore(savedScore)
         }
-    }, [user, savedScore])
+    }, [user, savedScore, handleNewScore])
 
     const handleWin = async () => {
         setSavedScore(formattedTime as string)
@@ -228,7 +231,7 @@ export const TileProvider: React.FC<TileProviderProps> = ({ children }) => {
             }
         }
 
-        const lastTile = initialTiles.pop()
+        initialTiles.pop()
         setTiles(initialTiles)
     }
 
@@ -296,16 +299,17 @@ export const TileProvider: React.FC<TileProviderProps> = ({ children }) => {
     const tick = () => dispatch({ type: 'TICK' })
 
     const startTicker = () => {
-        if (!ticker) {
-            const interval = setInterval(tick, 1000)
-            setTicker(interval)
+        if (!tickerRef.current) {
+            tickerRef.current = setInterval(tick, 1000)
+            setTicking(true)
         }
     }
 
     const stopTicker = () => {
-        if (ticker) {
-            clearInterval(ticker)
-            setTicker(null)
+        if (tickerRef.current) {
+            clearInterval(tickerRef.current)
+            tickerRef.current = null
+            setTicking(false)
         }
     }
 
@@ -315,13 +319,9 @@ export const TileProvider: React.FC<TileProviderProps> = ({ children }) => {
 
     useEffect(() => {
         return () => {
-            if (ticker) {
-                clearInterval(ticker)
-            }
+            if (tickerRef.current) clearInterval(tickerRef.current)
         }
-    }, [ticker])
-
-    const ticking = ticker !== null
+    }, [])
 
     const actions = useMemo(() => ({
         clearScores,

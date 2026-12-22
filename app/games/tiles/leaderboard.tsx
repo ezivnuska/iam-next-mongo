@@ -22,7 +22,7 @@ export default function Leaderboard({ scores, clearScores }: LeaderboardProps) {
             >
                 <div className="flex items-center gap-3">
                     <span className="font-bold text-gray-400 w-6">{index + 1}</span>
-                    <div className='w-24 h-24'>
+                    <div className='w-8 h-8'>
                         <UserAvatar
                             username={item.user.username}
                             avatar={item.user.avatar}

@@ -1,4 +1,4 @@
-export { default as AuthControls, toAuthUser } from './components/auth-controls';
+export { default as AuthControls } from './components/auth-controls';
 export type { AuthUser } from './components/auth-controls';
 export { default as LoadingSpinner } from './components/loading-spinner';
 export { default as Screen } from './components/screen';
@@ -9,7 +9,6 @@ export { default as ChromeSlot } from './components/chrome-slot';
 export { Button } from './components/button';
 export { default as Modal } from './components/modal';
 export { default as PageContent } from './components/page-content';
-export { default as PageContentRow } from './components/page-content-row';
 export { default as PageContentList } from './components/page-content-list';
 export { default as HeaderBar } from './components/header-bar';
 export { default as PageHeader } from './components/page-header';
@@ -24,7 +23,6 @@ export { default as FormTextarea } from './components/form-textarea';
 export { default as IconInput } from './components/icon-input';
 export { useImageLoadState } from './hooks/use-image-load-state';
 export type { ImageLoadState } from './hooks/use-image-load-state';
-export { default as PageSectionHeader } from './components/page-section-header';
 export { ThemeProvider, useTheme } from './providers/theme-provider';
 export { BreadcrumbProvider, useSetBreadcrumbLabel } from './providers/breadcrumb-provider';
 export { FooterProvider, useFooter } from './providers/footer-provider';
@@ -47,7 +45,6 @@ export {
     StoreIcon,
     ReceiptIcon,
     CubeIcon,
-    ClipboardIcon,
     TruckIcon,
     ClockIcon,
     PuzzleIcon,
@@ -57,7 +54,6 @@ export {
 export {
     AtSymbolIcon,
     KeyIcon,
-    ExclamationCircleIcon,
     UserIcon,
     XMarkIcon,
     ScissorsIcon,

@@ -113,15 +113,13 @@ export async function deleteImage(imageId: string) {
 
     // Delete all comments related to this image
     const objectId = new Types.ObjectId(imageId);
-    const result = await Comment.deleteMany({ refId: objectId, refType: 'Image' });
-    console.log(`Deleted ${result.deletedCount} comments for image ${imageId}`);
+    await Comment.deleteMany({ refId: objectId, refType: 'Image' });
 
     // Check if this image is the current user's avatar and set to null
     const user = await UserModel.findById(userId);
     if (user && user.avatar && user.avatar.toString() === imageId) {
       user.avatar = null;
       await user.save();
-      console.log(`Removed avatar reference from user ${userId}`);
     }
 
     // Find entries that reference this image
@@ -132,7 +130,6 @@ export async function deleteImage(imageId: string) {
     if (postsToDelete.length > 0) {
       const postIdsToDelete = postsToDelete.map(p => p._id);
       await EntryModel.deleteMany({ _id: { $in: postIdsToDelete } });
-      console.log(`Deleted ${postsToDelete.length} posts with no content after image removal`);
     }
 
     // Remove image reference from posts that have content
@@ -143,7 +140,6 @@ export async function deleteImage(imageId: string) {
         { _id: { $in: postIdsToUpdate } },
         { $unset: { image: "" } }
       );
-      console.log(`Removed image reference from ${postsToUpdate.length} posts`);
     }
 
     // Delete the DB document before S3 so that if S3 cleanup fails we have
