@@ -44,12 +44,21 @@ export default function WinnerOverlay({ message, winnerCards }: WinnerOverlayPro
 
   const [displayedMessage, setDisplayedMessage] = useState<string | null>(message);
   const [displayedCards, setDisplayedCards] = useState<WinnerCards | undefined>(winnerCards);
+  const [shouldRender, setShouldRender] = useState(isActive);
 
   useEffect(() => {
-    if (!isActive) return;
-    setDisplayedMessage(message);
-    setDisplayedCards(winnerCards);
+    if (isActive) {
+      setShouldRender(true);
+      setDisplayedMessage(message);
+      setDisplayedCards(winnerCards);
+    } else {
+      // Remove from DOM after fade-out completes (matches duration-500)
+      const t = setTimeout(() => setShouldRender(false), 500);
+      return () => clearTimeout(t);
+    }
   }, [isActive, message, winnerCards]);
+
+  if (!shouldRender) return null;
 
   const showCards = !!displayedCards
     && displayedCards.communal.length > 0
