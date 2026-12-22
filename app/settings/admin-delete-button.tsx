@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Modal, FormInput } from '@iam/ui';
+import { Modal, FormInput, Alert } from '@iam/ui';
 import { useModal } from '@/app/lib/hooks/use-modal';
 import { useUser } from '@/app/lib/providers/user-provider';
 import { adminDeleteAccount } from '@/app/lib/actions/account';
@@ -81,7 +81,7 @@ export default function AdminDeleteButton({ userId, username }: AdminDeleteButto
                         disabled={loading}
                         autoFocus
                     />
-                    {error && <p className='text-sm text-red-600'>{error}</p>}
+                    {error && <Alert>{error}</Alert>}
                     <div className='flex gap-2'>
                         <button
                             onClick={handleDelete}

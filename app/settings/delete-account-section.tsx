@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { FormInput } from '@iam/ui';
+import { FormInput, Alert } from '@iam/ui';
 import { useUser } from '@/app/lib/providers/user-provider';
 import { deleteAccount } from '@/app/lib/actions/account';
 
@@ -67,7 +67,7 @@ export default function DeleteAccountSection() {
                 disabled={loading}
                 autoFocus
             />
-            {error && <p className='text-sm text-red-400'>{error}</p>}
+            {error && <Alert>{error}</Alert>}
             <div className='flex gap-2'>
                 <button
                     onClick={handleDelete}

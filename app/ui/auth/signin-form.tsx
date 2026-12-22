@@ -2,7 +2,7 @@
 
 'use client';
 
-import { Button, IconInput, useHorizontalLayout, AtSymbolIcon, KeyIcon, ExclamationCircleIcon } from '@iam/ui';
+import { Button, IconInput, useHorizontalLayout, AtSymbolIcon, KeyIcon, Alert } from '@iam/ui';
 import { useActionState, useState, useRef } from 'react';
 import { authenticate } from '@/app/lib/actions/authenticate';
 import { useSearchParams } from 'next/navigation';
@@ -99,10 +99,7 @@ export default function SigninForm({ callbackUrl: propCallbackUrl, dark = false,
 
         {displayError && (
           <div className='space-y-1 mt-1'>
-            <div className='flex items-start gap-1'>
-              <ExclamationCircleIcon className='h-4 w-4 text-red-400 mt-0.5 shrink-0' />
-              <p className='text-xs text-red-400'>{displayError}</p>
-            </div>
+            <Alert>{displayError}</Alert>
             {isVerifyError && (
               <div className={`text-xs ${dark ? 'text-white/60' : 'text-gray-500'}`}>
                 {resendStatus === 'sent' ? (

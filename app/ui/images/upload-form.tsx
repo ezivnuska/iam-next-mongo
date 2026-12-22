@@ -6,7 +6,7 @@ import { useState, useRef, useEffect } from "react";
 import { useUser } from "@/app/lib/providers/user-provider";
 import { uploadFile } from "@/app/lib/actions/upload";
 import { useFilePreview } from "@/app/lib/hooks/useFilePreview";
-import { Button, ImageIcon, useScreenOrientation } from "@iam/ui";
+import { Button, ImageIcon, useScreenOrientation, Alert } from "@iam/ui";
 import type { Image } from "@/app/lib/definitions/image";
 
 interface UploadFormProps {
@@ -102,7 +102,7 @@ export default function UploadForm({ onUploadSuccess, onClose }: UploadFormProps
         </div>
       )}
 
-      {error && <p className="text-red-500">{error}</p>}
+      {error && <Alert>{error}</Alert>}
     </form>
   );
 }

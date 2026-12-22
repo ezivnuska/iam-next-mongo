@@ -3,7 +3,7 @@
 import { useActionState, useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Screen, Button, IconInput, AtSymbolIcon, KeyIcon, ExclamationCircleIcon, UserIcon } from '@iam/ui';
+import { Screen, Button, IconInput, AtSymbolIcon, KeyIcon, Alert, UserIcon } from '@iam/ui';
 import { register, type RegisterResult } from '@/app/lib/actions/register';
 import VerificationCodeForm from '@/app/ui/auth/verification-code-form';
 
@@ -40,7 +40,7 @@ export default function SignupWelcomeScreen({ inviteError }: SignupWelcomeScreen
     if (inviteError) {
         return (
             <div className='flex flex-1 flex-col items-center justify-center bg-black px-6'>
-                <p className='text-sm text-red-400'>{inviteError}</p>
+                <Alert>{inviteError}</Alert>
                 <Link href='/signin' className='mt-3 inline-block text-sm text-white/50 hover:text-white/80 transition-colors'>
                     Return to sign in
                 </Link>
@@ -88,18 +88,8 @@ export default function SignupWelcomeScreen({ inviteError }: SignupWelcomeScreen
                         >
                             Sign up
                         </Button>
-                        {passwordError && (
-                            <div className='flex items-start gap-1'>
-                                <ExclamationCircleIcon className='h-4 w-4 text-red-400 mt-0.5 shrink-0' />
-                                <p className='text-xs text-red-400'>{passwordError}</p>
-                            </div>
-                        )}
-                        {errorMessage && (
-                            <div className='flex items-start gap-1'>
-                                <ExclamationCircleIcon className='h-4 w-4 text-red-400 mt-0.5 shrink-0' />
-                                <p className='text-xs text-red-400'>{errorMessage}</p>
-                            </div>
-                        )}
+                        {passwordError && <Alert>{passwordError}</Alert>}
+                        {errorMessage && <Alert>{errorMessage}</Alert>}
                     </div>
                 </form>
             </div>

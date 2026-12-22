@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState, useTransition } from 'react';
-import { Button, FormInput, FormTextarea } from '@iam/ui';
+import { Button, FormInput, FormTextarea, Alert } from '@iam/ui';
 import ImageUploadInput from '@/app/ui/image-upload-input';
 import { createProduct, updateProduct } from '@/app/eats/lib/actions/shop-products';
 import type { ApiProduct } from '@iam/shared-types';
@@ -62,7 +62,7 @@ export default function ProductForm({ product, onSaved, onCancel }: ProductFormP
         dark
       />
 
-      {error && <p className='text-red-400 text-sm'>{error}</p>}
+      {error && <Alert>{error}</Alert>}
 
       <div className='flex gap-2 pt-1'>
         <Button type='submit' variant='active' disabled={isPending} size='sm' className='flex-1'>

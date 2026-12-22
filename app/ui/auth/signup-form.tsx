@@ -2,7 +2,7 @@
 
 'use client';
 
-import { ubuntu, Button, IconInput, useHorizontalLayout, AtSymbolIcon, KeyIcon, ExclamationCircleIcon, UserIcon } from '@iam/ui';
+import { ubuntu, Button, IconInput, useHorizontalLayout, AtSymbolIcon, KeyIcon, Alert, UserIcon } from '@iam/ui';
 import { useActionState, useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { register, type RegisterResult } from '@/app/lib/actions/register';
@@ -119,19 +119,9 @@ export default function SignupForm({ onToggleMode, onCancel, callbackUrl: propCa
           </button>
         )}
 
-        {passwordError && (
-          <div className='flex items-start gap-1 mt-1'>
-            <ExclamationCircleIcon className='h-4 w-4 text-red-400 mt-0.5 shrink-0' />
-            <p className='text-xs text-red-400'>{passwordError}</p>
-          </div>
-        )}
+        {passwordError && <Alert>{passwordError}</Alert>}
 
-        {errorMessage && (
-          <div className='flex items-start gap-1 mt-1'>
-            <ExclamationCircleIcon className='h-4 w-4 text-red-400 mt-0.5 shrink-0' />
-            <p className='text-xs text-red-400'>{errorMessage}</p>
-          </div>
-        )}
+        {errorMessage && <Alert>{errorMessage}</Alert>}
 
         {onToggleMode && (
           <div className={`mt-4 text-center text-sm ${dark ? 'text-white/60' : 'text-gray-600'}`}>

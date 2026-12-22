@@ -2,7 +2,7 @@
 
 import { useActionState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Screen, Button, IconInput, AtSymbolIcon, KeyIcon, ExclamationCircleIcon } from '@iam/ui';
+import { Screen, Button, IconInput, AtSymbolIcon, KeyIcon, Alert } from '@iam/ui';
 import { authenticate } from '@/app/lib/actions/authenticate';
 import VerificationCodeForm from '@/app/ui/auth/verification-code-form';
 
@@ -51,12 +51,7 @@ export default function WelcomeScreen() {
                         >
                             Sign in
                         </Button>
-                        {displayError && (
-                            <div className='flex items-start gap-1'>
-                                <ExclamationCircleIcon className='h-4 w-4 text-red-400 mt-0.5 shrink-0' />
-                                <p className='text-xs text-red-400'>{displayError}</p>
-                            </div>
-                        )}
+                        {displayError && <Alert>{displayError}</Alert>}
                     </div>
                 </form>
             </div>

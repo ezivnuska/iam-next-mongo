@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Button, ubuntu, ExclamationCircleIcon } from '@iam/ui';
+import { Button, ubuntu, Alert } from '@iam/ui';
 import { verifyCode } from '@/app/lib/actions/verify-code';
 
 const CODE_LENGTH = 6;
@@ -116,12 +116,7 @@ export default function VerificationCodeForm({ email, autoSend = false }: Verifi
         ))}
       </div>
 
-      {error && (
-        <div className='flex items-start gap-1 mb-4'>
-          <ExclamationCircleIcon className='h-4 w-4 text-red-400 mt-0.5 shrink-0' />
-          <p className='text-xs text-red-400'>{error}</p>
-        </div>
-      )}
+      {error && <Alert className='mb-4'>{error}</Alert>}
 
       <div className='text-xs text-white/60'>
         {resendStatus === 'sent' ? (

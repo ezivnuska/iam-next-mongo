@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useCart } from '@/app/eats/ui/shop/cart-context';
 import { useUser } from '@/app/lib/providers/user-provider';
 import OrderItems from '@/app/eats/ui/shop/order-items';
-import { Button, FormInput } from '@iam/ui';
+import { Button, FormInput, Alert } from '@iam/ui';
 import { submitOrder } from '@/app/eats/lib/actions/shop-orders';
 
 export default function CartPage() {
@@ -62,7 +62,7 @@ export default function CartPage() {
           <FormInput className='w-24' placeholder='ZIP' value={zip} onChange={e => setZip(e.target.value)} required />
         </div>
 
-        {error && <p className='text-red-400 text-sm'>{error}</p>}
+        {error && <Alert>{error}</Alert>}
 
         <Button type='submit' variant='active' disabled={loading} className='w-full'>
           {loading ? 'Placing order…' : `Place order — $${total.toFixed(2)}`}

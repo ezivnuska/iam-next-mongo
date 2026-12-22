@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, IconInput, KeyIcon, ExclamationCircleIcon } from '@iam/ui';
+import { Button, IconInput, KeyIcon, Alert } from '@iam/ui';
 import { useActionState } from 'react';
 import { resetPassword, type ResetPasswordResult } from '@/app/lib/actions/reset-password';
 import Link from 'next/link';
@@ -43,10 +43,7 @@ export default function ResetPasswordForm({ token }: { token: string }) {
       </div>
 
       {result && 'error' in result && (
-        <div className='flex items-start gap-1 mt-3'>
-          <ExclamationCircleIcon className='h-4 w-4 text-red-400 mt-0.5 shrink-0' />
-          <p className='text-xs text-red-400'>{result.error}</p>
-        </div>
+        <Alert className='mt-3'>{result.error}</Alert>
       )}
     </form>
   );

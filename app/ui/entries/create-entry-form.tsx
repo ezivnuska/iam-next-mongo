@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FormInput, FormTextarea, Button, ExclamationCircleIcon } from "@iam/ui";
+import { FormInput, FormTextarea, Button, Alert } from "@iam/ui";
 import { uploadFile } from "@/app/lib/actions/upload";
 import ImageUploadInput from "@/app/ui/image-upload-input";
 import LinkPreviewCard from "@/app/ui/link-preview-card";
@@ -207,12 +207,7 @@ export default function CreateEntryForm({ onSuccess, onClose, editItem }: Create
         dark
       />
 
-      {error && (
-        <div className='flex items-start gap-1'>
-          <ExclamationCircleIcon className='h-4 w-4 text-red-400 mt-0.5 shrink-0' />
-          <p className='text-xs text-red-400'>{error}</p>
-        </div>
-      )}
+      {error && <Alert>{error}</Alert>}
 
       <div className='flex flex-row gap-3 mt-2'>
         <button

@@ -4,6 +4,7 @@
 
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
+import { Alert } from '@iam/ui';
 import { searchUserByEmail } from '@/app/lib/actions/users';
 import { sendInviteAction, checkExistingInvitation } from '@/app/lib/actions/invitations';
 import FriendshipButton from '@/app/ui/friendship/friendship-button';
@@ -129,9 +130,7 @@ export default function FindOrInviteForm({ dark = false, onClose, onInviteSent }
                 </div>
             )}
 
-            {state.kind === 'error' && (
-                <p className={`text-sm ${dark ? 'text-red-400' : 'text-red-600'}`}>{state.message}</p>
-            )}
+            {state.kind === 'error' && <Alert>{state.message}</Alert>}
         </div>
     );
 }
