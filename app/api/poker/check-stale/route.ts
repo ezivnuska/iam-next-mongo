@@ -1,6 +1,7 @@
 // app/api/poker/check-stale/route.ts
 
 import { NextRequest, NextResponse } from 'next/server';
+import { timingSafeEqual } from 'crypto';
 import { PokerGame } from '@/app/games/poker/lib/models/poker-game';
 import { connectToDatabase } from '@/app/lib/mongoose';
 
@@ -10,7 +11,9 @@ let timersRestored = false;
 
 export async function POST(request: NextRequest) {
   const secret = request.headers.get('x-internal-secret')
-  if (!secret || secret !== process.env.INTERNAL_SECRET) {
+  const expected = Buffer.from(process.env.INTERNAL_SECRET ?? '')
+  const provided = Buffer.from(secret ?? '')
+  if (expected.length === 0 || expected.length !== provided.length || !timingSafeEqual(expected, provided)) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 

@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { timingSafeEqual } from 'crypto'
 import { emitViaAPI } from '../io'
 import { SIGNAL_HANDLERS } from './handlers'
 
 export async function POST(req: NextRequest) {
     const secret = req.headers.get('x-internal-secret')
-    if (!secret || secret !== process.env.INTERNAL_SECRET) {
+    const expected = Buffer.from(process.env.INTERNAL_SECRET ?? '')
+    const provided = Buffer.from(secret ?? '')
+    if (expected.length === 0 || expected.length !== provided.length || !timingSafeEqual(expected, provided)) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
