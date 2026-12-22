@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ExclamationCircleIcon } from "@iam/ui";
+import { FormInput, FormTextarea, Button, ExclamationCircleIcon } from "@iam/ui";
 import { uploadFile } from "@/app/lib/actions/upload";
 import ImageUploadInput from "@/app/ui/image-upload-input";
 import LinkPreviewCard from "@/app/ui/link-preview-card";
@@ -15,8 +15,6 @@ interface CreateEntryFormProps {
 }
 
 const labelClass = 'block text-sm font-medium text-white mb-1.5';
-const inputClass = 'block w-full rounded-md border border-white/40 bg-transparent text-white py-[9px] px-3 text-sm outline-2 placeholder:text-white/40';
-const textareaClass = 'block w-full rounded-md border border-white/40 bg-transparent text-white py-2 px-3 text-sm outline-2 placeholder:text-white/40 resize-none';
 
 export default function CreateEntryForm({ onSuccess, onClose, editItem }: CreateEntryFormProps) {
   const getLocalDateString = (dateString?: string) => {
@@ -133,7 +131,7 @@ export default function CreateEntryForm({ onSuccess, onClose, editItem }: Create
         <label htmlFor='content' className={labelClass}>
           {showDateFields ? 'What happened?' : 'Save something'}
         </label>
-        <textarea
+        <FormTextarea
           id='content'
           value={content}
           onChange={(e) => setContent(e.target.value)}
@@ -142,7 +140,8 @@ export default function CreateEntryForm({ onSuccess, onClose, editItem }: Create
           rows={showDateFields ? 6 : 4}
           maxLength={5000}
           placeholder={showDateFields ? 'Write about this memory...' : '...'}
-          className={textareaClass}
+          variant='transparent'
+          className='w-full'
         />
         <div className='text-xs text-white/40 mt-1'>{content.length}/5000</div>
         {contentType === 'post' && scanningLink && (
@@ -157,25 +156,27 @@ export default function CreateEntryForm({ onSuccess, onClose, editItem }: Create
         <div className='flex flex-col gap-3'>
           <div>
             <label htmlFor='date' className={labelClass}>Date</label>
-            <input
+            <FormInput
               id='date'
               type='date'
               value={date}
               onChange={(e) => setDate(e.target.value)}
               required
-              className={inputClass}
+              variant='transparent'
+              className='w-full'
             />
           </div>
           <div>
             <label htmlFor='title' className={labelClass}>Title (optional)</label>
-            <input
+            <FormInput
               id='title'
               type='text'
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               maxLength={100}
               placeholder='Untitled'
-              className={inputClass}
+              variant='transparent'
+              className='w-full'
             />
           </div>
           {!isEditing && (
@@ -222,13 +223,9 @@ export default function CreateEntryForm({ onSuccess, onClose, editItem }: Create
         >
           Cancel
         </button>
-        <button
-          type='submit'
-          disabled={loading || !canSubmit}
-          className='flex-1 rounded-md bg-gray-700 px-4 py-2 text-sm font-medium text-white hover:bg-gray-600 active:bg-gray-500 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-default'
-        >
+        <Button type='submit' variant='secondary' disabled={loading || !canSubmit} className='flex-1 text-white'>
           {loading ? 'Saving...' : isEditing ? `Update ${contentType}` : `Save ${contentType}`}
-        </button>
+        </Button>
       </div>
     </form>
   );

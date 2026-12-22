@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState, useTransition } from 'react';
-import { Button } from '@iam/ui';
+import { Button, FormInput, FormTextarea } from '@iam/ui';
 import ImageUploadInput from '@/app/ui/image-upload-input';
 import { createProduct, updateProduct } from '@/app/eats/lib/actions/shop-products';
 import type { ApiProduct } from '@iam/shared-types';
@@ -48,20 +48,11 @@ export default function ProductForm({ product, onSaved, onCancel }: ProductFormP
         {product ? 'Edit Product' : 'New Product'}
       </h2>
 
-      <input name='title' defaultValue={product?.title ?? ''} placeholder='Title' required
-        className='h-10 rounded-lg bg-gray-800 border border-gray-700 px-3 text-white text-sm placeholder:text-gray-500 focus:outline-none focus:border-blue-500' />
-
-      <input name='price' type='number' step='0.01' min='0.01' defaultValue={product?.price ?? ''} placeholder='Price (e.g. 9.99)' required
-        className='h-10 rounded-lg bg-gray-800 border border-gray-700 px-3 text-white text-sm placeholder:text-gray-500 focus:outline-none focus:border-blue-500' />
-
-      <input name='category' defaultValue={product?.category ?? ''} placeholder='Category (optional)'
-        className='h-10 rounded-lg bg-gray-800 border border-gray-700 px-3 text-white text-sm placeholder:text-gray-500 focus:outline-none focus:border-blue-500' />
-
-      <textarea name='blurb' defaultValue={product?.blurb ?? ''} placeholder='Short description' rows={2}
-        className='rounded-lg bg-gray-800 border border-gray-700 px-3 py-2 text-white text-sm placeholder:text-gray-500 focus:outline-none focus:border-blue-500 resize-none' />
-
-      <textarea name='desc' defaultValue={product?.desc ?? ''} placeholder='Full description (optional)' rows={3}
-        className='rounded-lg bg-gray-800 border border-gray-700 px-3 py-2 text-white text-sm placeholder:text-gray-500 focus:outline-none focus:border-blue-500 resize-none' />
+      <FormInput name='title' defaultValue={product?.title ?? ''} placeholder='Title' required className='w-full' />
+      <FormInput name='price' type='number' step='0.01' min='0.01' defaultValue={product?.price ?? ''} placeholder='Price (e.g. 9.99)' required className='w-full' />
+      <FormInput name='category' defaultValue={product?.category ?? ''} placeholder='Category (optional)' className='w-full' />
+      <FormTextarea name='blurb' defaultValue={product?.blurb ?? ''} placeholder='Short description' rows={2} className='w-full' />
+      <FormTextarea name='desc' defaultValue={product?.desc ?? ''} placeholder='Full description (optional)' rows={3} className='w-full' />
 
       <ImageUploadInput
         file={imageFile}

@@ -3,6 +3,7 @@
 'use client'
 
 import { useEffect, useState, useCallback } from 'react'
+import { FormTextarea, Button } from '@iam/ui'
 import { useModal } from '@/app/lib/hooks/use-modal'
 import CommentSection from '@/app/ui/comments/comment-section'
 import { useComments } from '@/app/lib/hooks/use-comments'
@@ -91,14 +92,14 @@ export default function CommentPanel({
 		<div className='flex flex-col max-h-[50vh] overflow-hidden border-b border-gray-700'>
 			{inputOpen ? (
 				<form onSubmit={handleSubmit} className='p-3 flex flex-col gap-2'>
-					<textarea
+					<FormTextarea
 						value={commentText}
 						onChange={e => setCommentText(e.target.value)}
 						placeholder='Write a comment...'
 						disabled={isSubmitting}
 						autoFocus
 						rows={3}
-						className='w-full px-3 py-2 border border-gray-600 rounded-lg text-sm resize-none focus:outline-none focus:ring-2 focus:ring-sky-500 bg-gray-800 text-white placeholder:text-gray-500'
+						className='w-full'
 					/>
 					<div className='flex justify-end gap-2'>
 						<button
@@ -108,13 +109,9 @@ export default function CommentPanel({
 						>
 							Cancel
 						</button>
-						<button
-							type='submit'
-							disabled={isSubmitting || !commentText.trim()}
-							className='px-3 py-1.5 bg-sky-600 text-white rounded-lg text-sm hover:bg-sky-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors'
-						>
+						<Button type='submit' size='sm' disabled={isSubmitting || !commentText.trim()} className='bg-sky-600 text-white hover:bg-sky-700'>
 							{isSubmitting ? 'Posting...' : 'Post'}
-						</button>
+						</Button>
 					</div>
 				</form>
 			) : (

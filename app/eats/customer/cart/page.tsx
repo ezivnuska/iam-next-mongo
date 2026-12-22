@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useCart } from '@/app/eats/ui/shop/cart-context';
 import { useUser } from '@/app/lib/providers/user-provider';
 import OrderItems from '@/app/eats/ui/shop/order-items';
-import { Button } from '@iam/ui';
+import { Button, FormInput } from '@iam/ui';
 import { submitOrder } from '@/app/eats/lib/actions/shop-orders';
 
 export default function CartPage() {
@@ -55,36 +55,11 @@ export default function CartPage() {
       <form onSubmit={handleSubmit} className='flex flex-col gap-4'>
         <h2 className='text-white font-medium'>Delivery address</h2>
 
-        <input
-          className='w-full h-10 rounded-lg bg-gray-800 border border-gray-700 px-3 text-white text-sm placeholder:text-gray-500 focus:outline-none focus:border-blue-500'
-          placeholder='Street address'
-          value={address1}
-          onChange={e => setAddress1(e.target.value)}
-          required
-        />
+        <FormInput className='w-full' placeholder='Street address' value={address1} onChange={e => setAddress1(e.target.value)} required />
         <div className='flex gap-2'>
-          <input
-            className='flex-1 h-10 rounded-lg bg-gray-800 border border-gray-700 px-3 text-white text-sm placeholder:text-gray-500 focus:outline-none focus:border-blue-500'
-            placeholder='City'
-            value={city}
-            onChange={e => setCity(e.target.value)}
-            required
-          />
-          <input
-            className='w-16 h-10 rounded-lg bg-gray-800 border border-gray-700 px-3 text-white text-sm placeholder:text-gray-500 focus:outline-none focus:border-blue-500'
-            placeholder='ST'
-            value={state}
-            onChange={e => setState(e.target.value)}
-            maxLength={2}
-            required
-          />
-          <input
-            className='w-24 h-10 rounded-lg bg-gray-800 border border-gray-700 px-3 text-white text-sm placeholder:text-gray-500 focus:outline-none focus:border-blue-500'
-            placeholder='ZIP'
-            value={zip}
-            onChange={e => setZip(e.target.value)}
-            required
-          />
+          <FormInput className='flex-1' placeholder='City' value={city} onChange={e => setCity(e.target.value)} required />
+          <FormInput className='w-16' placeholder='ST' value={state} onChange={e => setState(e.target.value)} maxLength={2} required />
+          <FormInput className='w-24' placeholder='ZIP' value={zip} onChange={e => setZip(e.target.value)} required />
         </div>
 
         {error && <p className='text-red-400 text-sm'>{error}</p>}
