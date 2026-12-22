@@ -3,7 +3,7 @@
 export const dynamic = 'force-dynamic';
 
 import { auth } from '@/app/lib/auth';
-import { redirect } from 'next/navigation';
+
 import { PageContent, PageContentRow } from '@iam/ui';
 import UserImagesPanel from '@/app/ui/user/user-images-panel';
 
@@ -14,12 +14,7 @@ interface Props {
 export default async function Page({ params }: Props) {
     const session = await auth();
     const { username } = await params;
-
-    if (!session) {
-        redirect(`/?auth=required&callbackUrl=/users/${username}/images`);
-    }
-
-    const isOwnImages = session.user?.username === username;
+    const isOwnImages = session?.user?.username === username;
 
     return (
         <PageContent>

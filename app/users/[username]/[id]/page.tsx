@@ -2,8 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
-import { auth } from '@/app/lib/auth';
-import { redirect, notFound } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import { getContentDetailByUsername } from '@/app/lib/actions/content-detail';
 import { PageContent, PageContentList, SetBreadcrumbLabel } from '@iam/ui';
 import ContentDetailView from '@/app/ui/content-detail-view';
@@ -49,12 +48,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ContentDetailPage({ params }: Props) {
     const { username, id } = await params;
-
-    // Require authentication
-    const session = await auth();
-    if (!session) {
-        redirect(`/?auth=required&callbackUrl=/users/${username}/${id}`);
-    }
 
     // Fetch content and validate ownership
     const content = await getContentDetailByUsername(username, id);

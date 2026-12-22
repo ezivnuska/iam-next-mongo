@@ -17,11 +17,7 @@ interface Props {
 export default async function UserProfilePage({ params }: Props) {
     const { username } = await params;
     const session = await auth();
-    if (!session) {
-        redirect(`/?auth=required&callbackUrl=/users/${username}`);
-    }
-
-    const isOwnProfile = session.user?.username === username;
+    const isOwnProfile = session?.user?.username === username;
     const [content, profileUser] = await Promise.all([
         getUserContent(username),
         fetchUserByUsername(username),
