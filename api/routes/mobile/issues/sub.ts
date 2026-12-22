@@ -188,7 +188,7 @@ sub.delete('/api/mobile/issues/:id/applicants/:applicantId', authMiddleware, asy
     await connectToDatabase()
     const issue = await Issue.findById(issueId, { author: 1 }).lean() as any
     if (!issue) return c.json({ error: 'Issue not found' }, 404)
-    if (issue.author.toString() !== token.id)
+    if (String(issue.author) !== token.id)
       return c.json({ error: 'Only the author can deny applicants' }, 403)
 
     const applicant = await Applicant.findOneAndDelete({ _id: applicantId, issueId, status: 'pending' })
@@ -228,7 +228,7 @@ sub.post('/api/mobile/issues/:id/pledges', authMiddleware, async (c) => {
     if (applicantId) {
       const target = await Applicant.findOne({ _id: applicantId, issueId: id }).lean() as any
       if (!target) return c.json({ error: 'Applicant not found' }, 404)
-      if (target.userId.toString() === token.id)
+      if (String(target.userId) === token.id)
         return c.json({ error: 'You cannot pledge to your own bid' }, 403)
     }
 
@@ -243,7 +243,7 @@ sub.post('/api/mobile/issues/:id/pledges', authMiddleware, async (c) => {
     emitIssuePledgeAdded({ issueId: id, actorId: token.id, pledge: serialized })
       .catch((err: any) => console.warn('[socket]', err?.message ?? err))
 
-    const authorId = issue.author.toString()
+    const authorId = String(issue.author)
     if (authorId !== token.id) {
       sendPushToUsers([authorId], 'New pledge', `$${serialized.amount} pledged to your issue.`, { issueId: id })
         .catch((err: any) => console.warn('[push]', err?.message ?? err))
@@ -381,7 +381,7 @@ sub.post('/api/mobile/issues/:id/images', authMiddleware, async (c) => {
     const issue = await Issue.findById(id, { author: 1 }).lean() as any
     if (!issue) return c.json({ error: 'Issue not found' }, 404)
 
-    const isAuthor = issue.author.toString() === token.id
+    const isAuthor = String(issue.author) === token.id
     if (!isAuthor) {
       const isAccepted = await Applicant.exists({ issueId: id, userId: token.id, status: 'accepted' })
       if (!isAccepted) return c.json({ error: 'Forbidden' }, 403)
@@ -532,7 +532,7 @@ sub.post('/api/mobile/issues/:id/commission', authMiddleware, async (c) => {
     ;(async () => {
       const pledges = await Pledge.find({ issueId }, { userId: 1 }).lean() as any[]
       const recipientIds = [
-        issue.author.toString(),
+        String(issue.author),
         ...pledges.map((p: any) => p.userId.toString()),
       ].filter((uid) => uid !== token.id)
       const label = issue.title ? `"${issue.title}"` : 'Work'
@@ -590,7 +590,7 @@ sub.patch('/api/mobile/issues/:id/commission/extend', authMiddleware, async (c) 
     await connectToDatabase()
     const issue = await Issue.findById(issueId).lean() as any
     if (!issue) return c.json({ error: 'Issue not found' }, 404)
-    if (issue.author.toString() !== token.id)
+    if (String(issue.author) !== token.id)
       return c.json({ error: 'Only the author can extend the deadline' }, 403)
 
     const applicant = await Applicant.findOne({ issueId, status: 'accepted' }).populate(APPLICANT_FULL_POPULATE)
@@ -675,7 +675,7 @@ sub.post('/api/mobile/issues/:id/commission/reassign', authMiddleware, async (c)
     await connectToDatabase()
     const issue = await Issue.findById(issueId).lean() as any
     if (!issue) return c.json({ error: 'Issue not found' }, 404)
-    if (issue.author.toString() !== token.id)
+    if (String(issue.author) !== token.id)
       return c.json({ error: 'Only the author can reassign the contract' }, 403)
 
     const current = await Applicant.findOne({ issueId, status: 'accepted' }).populate(APPLICANT_FULL_POPULATE)
@@ -751,7 +751,7 @@ sub.post('/api/mobile/issues/:id/commission/rating', authMiddleware, async (c) =
     const activeCompletion = await Completion.findOne({ issueId, status: 'pending' }).lean() as any
     if (!activeCompletion) return c.json({ error: 'No completion found' }, 404)
 
-    const isAuthor = issue.author.toString() === token.id
+    const isAuthor = String(issue.author) === token.id
     let myPledge: any = null
     if (!isAuthor) {
       myPledge = await Pledge.findOne({ issueId, userId: token.id, withdrawn: { $ne: true } }).lean()
@@ -799,7 +799,7 @@ sub.post('/api/mobile/issues/:id/commission/rating', authMiddleware, async (c) =
     // Determine if all required voters have now voted
     const activePledges = await Pledge.find({ issueId, withdrawn: { $ne: true } }).select('userId').lean() as any[]
     const pledgerIds = activePledges.map((p: any) => p.userId.toString())
-    const requiredRaterIds = [...new Set([issue.author.toString(), ...pledgerIds])]
+    const requiredRaterIds = [...new Set([String(issue.author), ...pledgerIds])]
     const allRatings = await Rating.find({ commissionId }).lean() as any[]
     const raterIds = allRatings.map((r: any) => r.raterId.toString())
     const allHaveVoted = requiredRaterIds.every((id) => raterIds.includes(id))
@@ -816,7 +816,7 @@ sub.post('/api/mobile/issues/:id/commission/rating', authMiddleware, async (c) =
     // Edge case: all contributors withdrew and there are no approvers left — revert to open
     if (allPledgesWithdrawn && requiredRaterIds.length === 1) {
       // Only the author is left; if they haven't voted yet, just wait
-      const authorHasVoted = raterIds.includes(issue.author.toString())
+      const authorHasVoted = raterIds.includes(String(issue.author))
       if (!authorHasVoted) autoDecision = null
     }
 

@@ -25,7 +25,7 @@ async function getVendorData(vendorId: string) {
         id:       userDoc._id.toString(),
         username: userDoc.username,
         bio:      userDoc.bio ?? '',
-        avatar:   userDoc.avatar ? { id: userDoc.avatar._id.toString(), variants: userDoc.avatar.variants ?? [] } : null,
+        avatar:   userDoc.avatar ? { id: userDoc.avatar._id?.toString() ?? '', variants: userDoc.avatar.variants ?? [] } : null,
         imgUrl:   getImageUrl(userDoc.avatar ?? null, 'sm'),
     } : null;
 
