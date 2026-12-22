@@ -31,16 +31,15 @@ export function normalizeUser(doc: UserLike): User {
         emailVerified: doc.emailVerified ?? null,
         avatar: doc.avatar && typeof doc.avatar === 'object' && 'variants' in doc.avatar
             ? {
-                id: doc.avatar._id?.toString(),
-                userId: doc.avatar.userId?.toString(),
-                username: doc.avatar.username,
+                id: doc.avatar._id?.toString() ?? '',
+                userId: doc.avatar.userId?.toString() ?? '',
+                username: doc.avatar.username ?? '',
                 alt: doc.avatar.alt,
                 variants: doc.avatar.variants.map((v) => ({
-                    size: v.size,
-                    filename: v.filename,
-                    width: v.width,
-                    height: v.height,
-                    url: v.url,
+                    size: v.size ?? '',
+                    width: v.width ?? 0,
+                    height: v.height ?? 0,
+                    url: v.url ?? '',
                 })),
               }
             : null,
