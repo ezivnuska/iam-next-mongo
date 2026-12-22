@@ -205,7 +205,7 @@ export async function deleteComment(commentId: string) {
 		entityData: commentData
 	}).catch(err => console.error('[deleteComment] activity log failed:', err));
 
-	await emitCommentDeleted({
+	emitCommentDeleted({
 		commentId,
 		refId: commentData.refId,
 		refType: commentData.refType as CommentRefType,
@@ -213,7 +213,7 @@ export async function deleteComment(commentId: string) {
 			id: user.id,
 			username: user.name || user.email || 'Unknown',
 		}
-	});
+	}).catch(err => console.error('[deleteComment] socket emit failed:', err));
 
 	return { success: true };
 }
