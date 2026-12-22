@@ -76,11 +76,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                     {authUser && (
                         <Link
                             href='/messages'
-                            className={isLandscape ? 'w-full flex justify-center py-2 text-gray-300 hover:text-white transition-colors cursor-pointer' : 'flex-1 h-full flex items-center justify-center text-gray-300 hover:text-white transition-colors cursor-pointer'}
+                            className={isLandscape ? 'w-full flex justify-center py-2 text-gray-300 hover:text-white transition-colors cursor-pointer' : '@container flex-1 h-full flex items-center justify-center text-gray-300 hover:text-white transition-colors cursor-pointer'}
                             aria-label='Messages'
                         >
-                            <div className={isLandscape ? 'relative w-3/4' : 'relative h-[65%] aspect-square'}>
-                                <ChatIcon className={isLandscape ? 'w-full h-auto' : 'w-full h-full'} />
+                            <div className={isLandscape ? 'relative mx-auto w-1/2 @[80px]:w-2/3 @[120px]:w-3/4' : 'relative size-6 @[48px]:size-8 @[64px]:size-10 @[80px]:size-12'}>
+                                <ChatIcon className='w-full h-full' />
                                 {unreadMessages > 0 && (
                                     <span className='absolute -top-1 -right-1 w-3 h-3 bg-red-500 text-white rounded-full text-[8px] font-bold flex items-center justify-center leading-none'>
                                         {unreadMessages > 9 ? '9+' : unreadMessages}
@@ -91,20 +91,20 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                     )}
                     <Link
                         href='/games'
-                        className={isLandscape ? 'w-full flex justify-center py-2 text-gray-300 hover:text-white transition-colors' : 'flex-1 h-full flex items-center justify-center text-gray-300 hover:text-white transition-colors'}
+                        className={isLandscape ? 'w-full flex justify-center py-2 text-gray-300 hover:text-white transition-colors' : '@container flex-1 h-full flex items-center justify-center text-gray-300 hover:text-white transition-colors'}
                         aria-label='Games'
                     >
-                        <div className={isLandscape ? '' : 'h-[65%] aspect-square'}>
-                            <PuzzleIcon className={isLandscape ? 'w-3/4 h-auto' : 'w-full h-full'} />
+                        <div className={isLandscape ? 'mx-auto w-1/2 @[80px]:w-2/3 @[120px]:w-3/4' : 'size-6 @[48px]:size-8 @[64px]:size-10 @[80px]:size-12'}>
+                            <PuzzleIcon className='w-full h-full' />
                         </div>
                     </Link>
                     <Link
                         href='/eats'
-                        className={isLandscape ? 'w-full flex justify-center py-2 text-gray-300 hover:text-white transition-colors' : 'flex-1 h-full flex items-center justify-center text-gray-300 hover:text-white transition-colors'}
+                        className={isLandscape ? 'w-full flex justify-center py-2 text-gray-300 hover:text-white transition-colors' : '@container flex-1 h-full flex items-center justify-center text-gray-300 hover:text-white transition-colors'}
                         aria-label='Eats'
                     >
-                        <div className={isLandscape ? '' : 'h-[65%] aspect-square'}>
-                            <PlaceSettingIcon className={isLandscape ? 'w-3/4 h-auto' : 'w-full h-full'} />
+                        <div className={isLandscape ? 'mx-auto w-1/2 @[80px]:w-2/3 @[120px]:w-3/4' : 'size-6 @[48px]:size-8 @[64px]:size-10 @[80px]:size-12'}>
+                            <PlaceSettingIcon className='w-full h-full' />
                         </div>
                     </Link>
                 </div>

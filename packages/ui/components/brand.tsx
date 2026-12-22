@@ -13,7 +13,7 @@ export default function Brand({ href = '/', compact = false, short = false, stac
     if (stacked) {
         return (
             <Link href={href} className='no-underline' style={{ color: 'inherit' }}>
-                <span className='font-bold text-white flex flex-col items-center leading-tight' style={{ fontSize: 'clamp(11px, 1.8vh, 16px)' }}>
+                <span className='font-bold text-white flex flex-col items-center leading-tight text-[11px] @[48px]:text-xs @[64px]:text-sm'>
                     <span>iam</span>
                     <span>eric</span>
                 </span>
@@ -27,8 +27,11 @@ export default function Brand({ href = '/', compact = false, short = false, stac
             style={{ color: 'inherit' }}
         >
             <span
-                className='font-bold leading-none text-white whitespace-nowrap'
-                style={{ fontSize: compact ? '20px' : 'clamp(18px, 4vw, 32px)' }}
+                className={compact
+                    ? 'font-bold leading-none text-white whitespace-nowrap text-sm @[80px]:text-base @[120px]:text-lg @[140px]:text-xl'
+                    : 'font-bold leading-none text-white whitespace-nowrap'
+                }
+                style={compact ? undefined : { fontSize: 'clamp(18px, 4vw, 32px)' }}
             >
                 {short ? 'iam' : 'iameric'}
             </span>
