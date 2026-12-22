@@ -32,8 +32,9 @@ setInterval(() => {
 
 function getDefaultKey(request: Request, userId?: string): string {
   if (userId) return `user:${userId}`;
+  const forwarded = request.headers.get('x-forwarded-for');
   const ip =
-    request.headers.get('x-forwarded-for')?.split(',')[0] ||
+    (forwarded ? forwarded.split(',').at(-1)!.trim() : null) ||
     request.headers.get('x-real-ip') ||
     'unknown';
   return `ip:${ip}`;
