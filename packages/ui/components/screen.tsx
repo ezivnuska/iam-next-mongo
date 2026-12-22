@@ -43,12 +43,12 @@ export default function Screen({
     const isLandscape = horizontalLayout === true;
     const isPortrait = horizontalLayout === false;
 
-    const leftAsideWidth = isLandscape ? 'clamp(60px, 12.5cqi, 160px)' : undefined;
-    const rightAsideWidth = (isLandscape && layout !== 'game') ? 'clamp(60px, 12.5cqi, 160px)' : undefined;
+    const leftAsideWidth = isLandscape ? 'clamp(80px, 12.5cqi, 160px)' : undefined;
+    const rightAsideWidth = (isLandscape && layout !== 'game') ? 'clamp(80px, 12.5cqi, 160px)' : undefined;
     const mainMaxWidth = isLandscape
         ? (layout === 'game'
-            ? 'calc(100cqi - clamp(60px, 12.5cqi, 160px))'
-            : 'calc(100cqi - 2 * clamp(60px, 12.5cqi, 160px))')
+            ? 'calc(100cqi - clamp(80px, 12.5cqi, 160px))'
+            : 'calc(100cqi - 2 * clamp(80px, 12.5cqi, 160px))')
         : undefined;
 
     const chromeIn = chromeVisible && headerReady;
@@ -85,7 +85,7 @@ export default function Screen({
                         {loggedIn ? (
                             <>
                                 <HeaderBar className='justify-center'>
-                                    <Brand href={brandHref} compact />
+                                    <Brand href={brandHref} stacked />
                                 </HeaderBar>
                                 <div className='flex flex-col flex-1 items-center justify-center'>
                                     {appNav}
