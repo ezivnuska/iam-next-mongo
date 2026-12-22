@@ -3,7 +3,6 @@
 import { Suspense, useRef, useEffect } from 'react';
 import clsx from 'clsx';
 import { useHorizontalLayout } from '../hooks/use-horizontal-layout';
-import { useSmallScreen } from '../hooks/use-small-screen';
 import { BreadcrumbProvider } from '../providers/breadcrumb-provider';
 import Brand from './brand';
 import HeaderBar from './header-bar';
@@ -43,8 +42,6 @@ export default function Screen({
 
     const isLandscape = horizontalLayout === true;
     const isPortrait = horizontalLayout === false;
-
-    const isSmallScreen = useSmallScreen();
 
     const leftAsideWidth = isLandscape ? 'clamp(60px, 12.5cqi, 160px)' : undefined;
     const rightAsideWidth = (isLandscape && layout !== 'game') ? 'clamp(60px, 12.5cqi, 160px)' : undefined;
@@ -88,7 +85,7 @@ export default function Screen({
                         {loggedIn ? (
                             <>
                                 <HeaderBar className='justify-center'>
-                                    <Brand href={brandHref} compact short={isSmallScreen} />
+                                    <Brand href={brandHref} compact />
                                 </HeaderBar>
                                 <div className='flex flex-col flex-1 items-center justify-center'>
                                     {appNav}
@@ -100,7 +97,7 @@ export default function Screen({
                             <>
                                 <div>
                                     <HeaderBar className='justify-center'>
-                                        <Brand href={brandHref} compact short={isSmallScreen} />
+                                        <Brand href={brandHref} compact />
                                     </HeaderBar>
                                     {appNav && <div className='flex flex-col w-full'>{appNav}</div>}
                                     {nav && <div className='flex flex-col w-full'>{nav}</div>}
@@ -129,7 +126,7 @@ export default function Screen({
                         </div>
                         <div className='@container flex-1 flex items-center justify-center gap-2'>
                             {headerEnd}
-                            <div className='size-6 @[48px]:size-8 @[64px]:size-10 @[80px]:size-12'>
+                            <div className='size-6 @[48px]:size-8 @[64px]:size-10'>
                                 {userControls}
                             </div>
                         </div>
