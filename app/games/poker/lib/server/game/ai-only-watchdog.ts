@@ -66,7 +66,6 @@ async function checkForOrphanedGames(): Promise<void> {
 
             if (isOrphaned) {
                 const reason = hasStaleWinner ? 'stale-winner' : isStrandedLobby ? 'stranded-lobby' : noHumans ? 'no-humans' : allDisconnected ? 'all-disconnected' : 'stuck-timer';
-                console.log(`[OrphanWatchdog] Resetting orphaned game ${game._id} (${reason})`);
                 await resetSingletonGame(String(game._id));
                 await PokerSocketEmitter.emitGameStaleReset();
             }

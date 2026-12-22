@@ -3,7 +3,7 @@
 'use client';
 
 import { useState, useCallback, ReactNode, useEffect, useMemo, useRef } from 'react';
-import type { GameState, Player, Card, Bet, GameStageProps, SerializedActionTimer } from '@/app/games/poker/lib/definitions/poker';
+import type { Player, Card, Bet, GameStageProps, SerializedActionTimer } from '@/app/games/poker/lib/definitions/poker';
 import { useSocket } from '@/app/lib/providers/socket-provider';
 import { useUser } from '@/app/lib/providers/user-provider';
 import { SOCKET_EVENTS } from '@/app/lib/socket/events';
@@ -571,8 +571,7 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     setCurrentPlayerIndex,
     setCommunalCards,
     setLocked,
-    setWinner,
-  }), [joinGame, placeBet, fold, leaveGame, deleteGameFromLobby, setTurnTimerAction, clearTimerOptimistically, playSound, setPot, setPlayerBets, setPlayers, setCurrentPlayerIndex, setCommunalCards, setLocked, setWinner]);
+  }), [joinGame, placeBet, fold, leaveGame, deleteGameFromLobby, setTurnTimerAction, clearTimerOptimistically, playSound, setPot, setPlayerBets, setPlayers, setCurrentPlayerIndex, setCommunalCards, setLocked]);
 
   const processingValue = useMemo(() => ({
     isActionProcessing,

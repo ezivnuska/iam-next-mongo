@@ -118,17 +118,10 @@ export function usePokerSocketEffects(deps: PokerSocketEffectsDeps) {
     const handleStateUpdate = createStateUpdateHandler({
       stateRef,
       updaters,
-      gameId,
-      resetGameState,
-      setAvailableGames,
-      setStage,
-      setCommunalCards,
-      setWinner,
       setActionTimer,
       setActionHistory,
       setIsActionProcessing,
       setPendingAction,
-      playSound,
       user,
       setUser,
     });

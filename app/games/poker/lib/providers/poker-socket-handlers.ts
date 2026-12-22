@@ -4,7 +4,6 @@ import type { Socket } from 'socket.io-client';
 import type { Player, Card, Bet, GameStageProps, SerializedActionTimer } from '@/app/games/poker/lib/definitions/poker';
 import type { User } from '@/app/lib/definitions';
 import { clearGuestCredentials } from '@/app/games/poker/lib/utils/guest-utils';
-import type { PokerSoundType } from '../hooks/use-poker-sounds';
 import type {
   PokerStateUpdatePayload,
   PokerGameDeletedPayload,
@@ -50,18 +49,11 @@ export interface StateUpdaters {
 export interface SocketHandlerDeps {
   stateRef: React.MutableRefObject<GameStateSnapshot>;
   updaters: StateUpdaters;
-  gameId: string | null;
-  resetGameState: () => void;
-  setAvailableGames: React.Dispatch<React.SetStateAction<Array<{ id: string; code: string; creatorId: string | null }>>>;
-  setStage: (stage: number) => void;
-  setCommunalCards: (cards: Card[]) => void;
-  setWinner: (winner?: PokerWinner) => void;
   setActionTimer: React.Dispatch<React.SetStateAction<SerializedActionTimer | undefined>>;
   setActionHistory: (history: unknown[]) => void;
   setIsActionProcessing: (processing: boolean) => void;
   setPendingAction: (action: { type: 'bet' | 'fold' | 'call' | 'raise'; playerId: string } | null) => void;
   setAutoAdvanceMode?: (mode: boolean) => void;
-  playSound: (sound: PokerSoundType) => void;
   user?: User | null;
   setUser?: (user: User | null) => void;
 }

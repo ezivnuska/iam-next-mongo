@@ -370,7 +370,6 @@ export async function restoreActiveTimers(): Promise<void> {
       activeTimers.set(gameId, timerId);
       restored++;
     }
-    if (restored > 0) console.log(`[Timer] Restored ${restored} active timer(s) after restart`);
   } catch (error) {
     console.error('[Timer] Failed to restore active timers:', error);
   }
