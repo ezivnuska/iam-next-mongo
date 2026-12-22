@@ -73,7 +73,7 @@ export default function VendorPage({ initialOrders, products, vendor, currentUse
                     {orders.length === 0 ? (
                         <EmptyState message='No orders yet.' />
                     ) : (
-                        <div className='flex flex-col gap-3 p-4'>
+                        <div className='flex flex-col gap-3 px-2 py-4'>
                             {orders.map(order => (
                                 <OrderCard
                                     key={order.id}
@@ -93,7 +93,7 @@ export default function VendorPage({ initialOrders, products, vendor, currentUse
 
             {activeTab === 'storefront' && (
                 <div className='flex flex-col'>
-                    <div className='flex items-center gap-4 px-4 py-6 border-b border-gray-800'>
+                    <div className='flex items-center gap-4 px-2 py-6 border-b border-gray-800'>
                         <div className='shrink-0 w-16 h-16'>
                             <UserAvatar username={vendor.username} avatarUrl={vendor.imgUrl ?? undefined} size={64} />
                         </div>
@@ -102,7 +102,7 @@ export default function VendorPage({ initialOrders, products, vendor, currentUse
                             {vendor.bio && <span className='text-gray-400 text-sm'>{vendor.bio}</span>}
                         </div>
                     </div>
-                    <div className='px-4 py-4'>
+                    <div className='px-2 py-4'>
                         <Link
                             href={`/eats/customer/vendors/${vendor.id}`}
                             className='text-sm text-blue-400 hover:text-blue-300 transition-colors'
