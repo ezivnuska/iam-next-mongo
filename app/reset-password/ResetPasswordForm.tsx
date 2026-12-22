@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, KeyIcon, ExclamationCircleIcon } from '@iam/ui';
+import { Button, IconInput, KeyIcon, ExclamationCircleIcon } from '@iam/ui';
 import { useActionState } from 'react';
 import { resetPassword, type ResetPasswordResult } from '@/app/lib/actions/reset-password';
 import Link from 'next/link';
@@ -29,34 +29,12 @@ export default function ResetPasswordForm({ token }: { token: string }) {
       <label className='font-medium text-gray-900 text-s mb-2 mt-3 block' htmlFor='password'>
         New password
       </label>
-      <div className='relative'>
-        <input
-          id='password'
-          name='password'
-          type='password'
-          placeholder='At least 8 characters'
-          required
-          minLength={8}
-          className='peer block w-full rounded-md border border-gray-200 bg-white text-gray-900 py-[9px] pl-10 text-sm outline-2 placeholder:text-gray-500'
-        />
-        <KeyIcon className='pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900' />
-      </div>
+      <IconInput id='password' name='password' type='password' placeholder='At least 8 characters' required minLength={8} variant='light' icon={<KeyIcon />} />
 
       <label className='font-medium text-gray-900 text-s mb-2 mt-3 block' htmlFor='confirm'>
         Confirm new password
       </label>
-      <div className='relative'>
-        <input
-          id='confirm'
-          name='confirm'
-          type='password'
-          placeholder='Repeat your new password'
-          required
-          minLength={8}
-          className='peer block w-full rounded-md border border-gray-200 bg-white text-gray-900 py-[9px] pl-10 text-sm outline-2 placeholder:text-gray-500'
-        />
-        <KeyIcon className='pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900' />
-      </div>
+      <IconInput id='confirm' name='confirm' type='password' placeholder='Repeat your new password' required minLength={8} variant='light' icon={<KeyIcon />} />
 
       <div className='flex flex-col gap-2 mt-4'>
         <Button type='submit' className='w-full' aria-disabled={isPending}>

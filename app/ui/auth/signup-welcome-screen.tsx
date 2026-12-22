@@ -3,7 +3,7 @@
 import { useActionState, useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Screen, Button, AtSymbolIcon, KeyIcon, ExclamationCircleIcon, UserIcon } from '@iam/ui';
+import { Screen, Button, IconInput, AtSymbolIcon, KeyIcon, ExclamationCircleIcon, UserIcon } from '@iam/ui';
 import { register, type RegisterResult } from '@/app/lib/actions/register';
 import VerificationCodeForm from '@/app/ui/auth/verification-code-form';
 
@@ -50,9 +50,6 @@ export default function SignupWelcomeScreen({ inviteError }: SignupWelcomeScreen
 
     const errorMessage = state && 'error' in state ? state.error : undefined;
 
-    const inputClass = 'peer block w-full rounded-md border border-white/40 bg-transparent text-white py-[9px] pl-10 text-sm outline-2 placeholder:text-white/40';
-    const inputDisabledClass = 'peer block w-full rounded-md border border-white/20 bg-white/5 text-white/40 py-[9px] pl-10 text-sm outline-2 placeholder:text-white/20 cursor-not-allowed';
-    const iconClass = 'pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-white/40 peer-focus:text-white';
     const labelClass = 'mb-2 mt-3 block text-s font-medium text-white';
 
     if (state && 'success' in state) {
@@ -68,67 +65,16 @@ export default function SignupWelcomeScreen({ inviteError }: SignupWelcomeScreen
             <div className='flex flex-col flex-1 bg-black px-4 py-6'>
                 <form action={formAction} className='flex flex-col gap-1'>
                     <label className={labelClass} htmlFor='username'>Username</label>
-                    <div className='relative'>
-                        <input
-                            id='username'
-                            name='username'
-                            type='text'
-                            placeholder='Choose a username'
-                            required
-                            minLength={2}
-                            maxLength={20}
-                            autoFocus
-                            className={inputClass}
-                        />
-                        <UserIcon className={iconClass} />
-                    </div>
+                    <IconInput id='username' name='username' type='text' placeholder='Choose a username' required minLength={2} maxLength={20} autoFocus icon={<UserIcon />} />
 
                     <label className={labelClass} htmlFor='email'>Email</label>
-                    <div className='relative'>
-                        <input
-                            id='email'
-                            name='email'
-                            type='email'
-                            placeholder='Enter your email address'
-                            required
-                            defaultValue={inviteEmail}
-                            disabled={!!inviteEmail}
-                            className={!!inviteEmail ? inputDisabledClass : inputClass}
-                        />
-                        <AtSymbolIcon className={iconClass} />
-                    </div>
+                    <IconInput id='email' name='email' type='email' placeholder='Enter your email address' required defaultValue={inviteEmail} disabled={!!inviteEmail} icon={<AtSymbolIcon />} />
 
                     <label className={labelClass} htmlFor='password'>Password</label>
-                    <div className='relative'>
-                        <input
-                            id='password'
-                            name='password'
-                            type='password'
-                            placeholder='Enter password'
-                            required
-                            minLength={6}
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            className={inputClass}
-                        />
-                        <KeyIcon className={iconClass} />
-                    </div>
+                    <IconInput id='password' name='password' type='password' placeholder='Enter password' required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} icon={<KeyIcon />} />
 
                     <label className={labelClass} htmlFor='confirmPassword'>Confirm Password</label>
-                    <div className='relative'>
-                        <input
-                            id='confirmPassword'
-                            name='confirmPassword'
-                            type='password'
-                            placeholder='Confirm password'
-                            required
-                            minLength={6}
-                            value={confirmPassword}
-                            onChange={(e) => setConfirmPassword(e.target.value)}
-                            className={inputClass}
-                        />
-                        <KeyIcon className={iconClass} />
-                    </div>
+                    <IconInput id='confirmPassword' name='confirmPassword' type='password' placeholder='Confirm password' required minLength={6} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} icon={<KeyIcon />} />
 
                     <input type='hidden' name='redirectTo' value={callbackUrl} />
                     {inviteToken && <input type='hidden' name='inviteToken' value={inviteToken} />}

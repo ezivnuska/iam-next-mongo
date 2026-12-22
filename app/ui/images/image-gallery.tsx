@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import { useImageLoadState } from '@iam/ui';
 import { useModal } from '@/app/lib/hooks/use-modal';
 import Image from 'next/image';
 import { useUser } from '@/app/lib/providers/user-provider';
@@ -16,22 +17,9 @@ interface GalleryThumbnailProps {
   onClick: () => void;
 }
 
-type LoadState = 'loading' | 'loaded' | 'error';
-
 function GalleryThumbnail({ img, isAvatar, onClick }: GalleryThumbnailProps) {
-  const [loadState, setLoadState] = useState<LoadState>('loading');
   const medium = img.variants.find(v => v.size === 'medium');
-
-  useEffect(() => {
-    if (!medium?.url) return;
-    setLoadState('loading');
-    let cancelled = false;
-    const probe = new window.Image();
-    probe.onload = () => { if (!cancelled) setLoadState('loaded'); };
-    probe.onerror = () => { if (!cancelled) setLoadState('error'); };
-    probe.src = medium.url;
-    return () => { cancelled = true; };
-  }, [medium?.url]);
+  const loadState = useImageLoadState(medium?.url);
 
   return (
     <div

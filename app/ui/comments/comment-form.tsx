@@ -3,7 +3,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Alert, FormTextarea } from '@iam/ui'
+import { Alert, FormTextarea, Button } from '@iam/ui'
 import type { CommentRefType } from '@/app/lib/definitions/comment'
 
 type CommentFormProps = {
@@ -63,13 +63,9 @@ export default function CommentForm({
 				/>
 			</div>
 			<div className="mt-2 flex justify-end">
-				<button
-					type="submit"
-					disabled={isSubmitting || !content.trim()}
-					className="px-4 py-2 bg-sky-600 text-white rounded-lg hover:bg-sky-700 disabled:bg-gray-700 disabled:text-gray-500 disabled:cursor-not-allowed transition-colors"
-				>
+				<Button type="submit" disabled={isSubmitting || !content.trim()} className="bg-sky-600 text-white hover:bg-sky-700">
 					{isSubmitting ? 'Posting...' : submitButtonText}
-				</button>
+				</Button>
 			</div>
 		</form>
 	)

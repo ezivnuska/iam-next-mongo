@@ -6,7 +6,7 @@ import { useState, useRef, useEffect } from "react";
 import { useUser } from "@/app/lib/providers/user-provider";
 import { uploadFile } from "@/app/lib/actions/upload";
 import { useFilePreview } from "@/app/lib/hooks/useFilePreview";
-import { ImageIcon, useScreenOrientation } from "@iam/ui";
+import { Button, ImageIcon, useScreenOrientation } from "@iam/ui";
 import type { Image } from "@/app/lib/definitions/image";
 
 interface UploadFormProps {
@@ -88,17 +88,9 @@ export default function UploadForm({ onUploadSuccess, onClose }: UploadFormProps
             />
           </div>
           <div className={`${orientation === 'landscape' ? 'flex-1' : 'flex-shrink-0 py-4'} flex flex-col items-center justify-center gap-3`}>
-            <button
-              type="submit"
-              disabled={isUploading}
-              className={`px-6 py-2 rounded font-medium ${
-                isUploading
-                  ? 'bg-gray-600 text-white cursor-not-allowed'
-                  : 'bg-gray-700 text-white hover:bg-gray-600'
-              }`}
-            >
+            <Button type="submit" disabled={isUploading} variant="secondary" className="text-white">
               {isUploading ? 'Uploading...' : 'Upload'}
-            </button>
+            </Button>
             <button
               type="button"
               onClick={onClose}

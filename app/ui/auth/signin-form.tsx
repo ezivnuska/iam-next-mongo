@@ -2,7 +2,7 @@
 
 'use client';
 
-import { Button, useHorizontalLayout, AtSymbolIcon, KeyIcon, ExclamationCircleIcon } from '@iam/ui';
+import { Button, IconInput, useHorizontalLayout, AtSymbolIcon, KeyIcon, ExclamationCircleIcon } from '@iam/ui';
 import { useActionState, useState, useRef } from 'react';
 import { authenticate } from '@/app/lib/actions/authenticate';
 import { useSearchParams } from 'next/navigation';
@@ -52,14 +52,6 @@ export default function SigninForm({ callbackUrl: propCallbackUrl, dark = false,
     ? `font-medium text-white text-s ${isLandscape ? '' : 'mb-2 mt-3 block'}`
     : `font-medium text-gray-900 text-s ${isLandscape ? '' : 'mb-2 mt-3 block'}`;
 
-  const inputClass = dark
-    ? 'peer block w-full rounded-md border border-white/40 bg-transparent text-white py-[9px] pl-10 text-sm outline-2 placeholder:text-white/40'
-    : 'peer block w-full rounded-md border border-gray-200 bg-white text-gray-900 py-[9px] pl-10 text-sm outline-2 placeholder:text-gray-500';
-
-  const iconClass = dark
-    ? 'pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-white/40 peer-focus:text-white'
-    : 'pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900';
-
   const formClass = isLandscape
     ? `grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-4 ${dark ? '' : 'rounded-lg bg-gray-50 px-4 py-2'}`
     : `flex flex-col flex-1 ${dark ? '' : 'rounded-lg bg-gray-50 px-4 py-2'}`;
@@ -69,32 +61,10 @@ export default function SigninForm({ callbackUrl: propCallbackUrl, dark = false,
   return (
     <form action={formAction} className={formClass}>
       <label className={labelClass} htmlFor='email'>Email</label>
-      <div className='relative'>
-        <input
-          ref={emailRef}
-          id='email'
-          name='email'
-          type='email'
-          placeholder='Enter your email address'
-          required
-          className={inputClass}
-        />
-        <AtSymbolIcon className={iconClass} />
-      </div>
+      <IconInput ref={emailRef} id='email' name='email' type='email' placeholder='Enter your email address' required variant={dark ? 'dark' : 'light'} icon={<AtSymbolIcon />} />
 
       <label className={labelClass} htmlFor='password'>Password</label>
-      <div className='relative'>
-        <input
-          id='password'
-          name='password'
-          type='password'
-          placeholder='Enter password'
-          required
-          minLength={6}
-          className={inputClass}
-        />
-        <KeyIcon className={iconClass} />
-      </div>
+      <IconInput id='password' name='password' type='password' placeholder='Enter password' required minLength={6} variant={dark ? 'dark' : 'light'} icon={<KeyIcon />} />
 
       <input type='hidden' name='redirectTo' value={callbackUrl} />
 

@@ -2,7 +2,7 @@
 
 import { useActionState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Screen, Button, AtSymbolIcon, KeyIcon, ExclamationCircleIcon } from '@iam/ui';
+import { Screen, Button, IconInput, AtSymbolIcon, KeyIcon, ExclamationCircleIcon } from '@iam/ui';
 import { authenticate } from '@/app/lib/actions/authenticate';
 import VerificationCodeForm from '@/app/ui/auth/verification-code-form';
 
@@ -29,8 +29,6 @@ export default function WelcomeScreen() {
         );
     }
 
-    const inputClass = 'peer block w-full rounded-md border border-white/40 bg-transparent text-white py-[9px] pl-10 text-sm outline-2 placeholder:text-white/40';
-    const iconClass = 'pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-white/40 peer-focus:text-white';
     const labelClass = 'mb-2 mt-3 block text-s font-medium text-white';
 
     return (
@@ -38,31 +36,10 @@ export default function WelcomeScreen() {
             <div className='flex flex-col flex-1 bg-black px-4 py-6'>
                 <form action={formAction} className='flex flex-col gap-1'>
                     <label className={labelClass} htmlFor='email'>Email</label>
-                    <div className='relative'>
-                        <input
-                            id='email'
-                            name='email'
-                            type='email'
-                            placeholder='Enter your email address'
-                            required
-                            className={inputClass}
-                        />
-                        <AtSymbolIcon className={iconClass} />
-                    </div>
+                    <IconInput id='email' name='email' type='email' placeholder='Enter your email address' required icon={<AtSymbolIcon />} />
 
                     <label className={labelClass} htmlFor='password'>Password</label>
-                    <div className='relative'>
-                        <input
-                            id='password'
-                            name='password'
-                            type='password'
-                            placeholder='Enter password'
-                            required
-                            minLength={6}
-                            className={inputClass}
-                        />
-                        <KeyIcon className={iconClass} />
-                    </div>
+                    <IconInput id='password' name='password' type='password' placeholder='Enter password' required minLength={6} icon={<KeyIcon />} />
 
                     <input type='hidden' name='redirectTo' value={callbackUrl} />
 

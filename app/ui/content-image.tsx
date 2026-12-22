@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useImageLoadState } from '@iam/ui';
 import clsx from 'clsx';
 import { getBestVariant, IMAGE_SIZES } from '@/app/lib/utils/images';
 import type { Image as ImageType } from '@/app/lib/definitions/image';
@@ -13,8 +13,6 @@ interface ContentImageProps {
   size?: number;
 }
 
-type LoadState = 'loading' | 'loaded' | 'error';
-
 export default function ContentImage({
   image,
   alt = 'Image',
@@ -22,19 +20,8 @@ export default function ContentImage({
   onClick,
   size = IMAGE_SIZES.CONTENT,
 }: ContentImageProps) {
-  const [loadState, setLoadState] = useState<LoadState>('loading');
   const imageVariant = getBestVariant(image, size);
-
-  useEffect(() => {
-    if (!imageVariant?.url) return;
-    setLoadState('loading');
-    let cancelled = false;
-    const img = new window.Image();
-    img.onload = () => { if (!cancelled) setLoadState('loaded'); };
-    img.onerror = () => { if (!cancelled) setLoadState('error'); };
-    img.src = imageVariant.url;
-    return () => { cancelled = true; };
-  }, [imageVariant?.url]);
+  const loadState = useImageLoadState(imageVariant?.url);
 
   if (!imageVariant) return null;
 
