@@ -52,6 +52,8 @@ html, body {
 html {
     background-color: #000000;
     --text-primary: #111827;
+    --chrome-height: clamp(48px, 10dvh, 68px);
+    --aside-width: clamp(68px, 10cqi, 136px);
 }
 
 body {

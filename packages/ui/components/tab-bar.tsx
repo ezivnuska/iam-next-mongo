@@ -18,7 +18,7 @@ interface TabBarProps {
 
 export default function TabBar({ tabs, activeTab, onTabChange }: TabBarProps) {
     return (
-        <div className='w-full h-12 flex gap-1 px-2 py-1 @container'>
+        <div className='w-full h-[var(--chrome-height)] flex gap-1 px-2 py-1 @container'>
             {tabs.map((tab) => {
                 const isActive = tab.value === activeTab;
                 return (

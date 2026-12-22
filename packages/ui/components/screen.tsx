@@ -43,12 +43,12 @@ export default function Screen({
     const isLandscape = horizontalLayout === true;
     const isPortrait = horizontalLayout === false;
 
-    const leftAsideWidth = isLandscape ? 'clamp(80px, 12.5cqi, 160px)' : undefined;
-    const rightAsideWidth = (isLandscape && layout !== 'game') ? 'clamp(80px, 12.5cqi, 160px)' : undefined;
+    const leftAsideWidth = isLandscape ? 'var(--aside-width)' : undefined;
+    const rightAsideWidth = (isLandscape && layout !== 'game') ? 'var(--aside-width)' : undefined;
     const mainMaxWidth = isLandscape
         ? (layout === 'game'
-            ? 'calc(100cqi - clamp(80px, 12.5cqi, 160px))'
-            : 'calc(100cqi - 2 * clamp(80px, 12.5cqi, 160px))')
+            ? 'calc(100cqi - var(--aside-width))'
+            : 'calc(100cqi - 2 * var(--aside-width))')
         : undefined;
 
     const chromeIn = chromeVisible && headerReady;
@@ -74,7 +74,7 @@ export default function Screen({
             {extras}
             {isLandscape && (
                 <aside
-                    style={{ width: leftAsideWidth, paddingBottom: 'clamp(12px, 3cqi, 24px)' }}
+                    style={{ width: leftAsideWidth }}
                     className={clsx(
                         'fixed left-0 top-0 h-dvh flex flex-col bg-gray-900 text-white z-10',
                         'transition-transform duration-500',
@@ -110,26 +110,15 @@ export default function Screen({
             )}
             {isPortrait && (
                 <header
-                    style={{ height: chromeIn ? 'clamp(56px, 12.5dvh, 80px)' : '0px' }}
+                    style={{ height: chromeIn ? 'var(--chrome-height)' : '0px' }}
                     className={clsx(
                         'relative w-full z-10 bg-gray-900 text-white overflow-hidden flex-shrink-0',
                         'transition-[height] duration-500',
                     )}
                 >
                     <div className='flex items-stretch w-full h-full'>
-                        <div className='@container flex-1 flex items-center justify-center'>
-                            <Brand href={brandHref} stacked />
-                        </div>
-                        <div className='flex-none h-full flex items-stretch'>
-                            {appNav}
-                            {nav}
-                        </div>
-                        <div className='@container flex-1 flex items-center justify-center gap-2'>
-                            {headerEnd}
-                            <div className='size-6 @[48px]:size-8 @[64px]:size-10'>
-                                {userControls}
-                            </div>
-                        </div>
+                        {appNav}
+                        {nav}
                     </div>
                 </header>
             )}
@@ -161,7 +150,7 @@ export default function Screen({
                     )}
                 >
                     {isLandscape ? (
-                        <div className='@container flex flex-col h-full w-full mr-auto px-2'>
+                        <div className='@container flex flex-col h-full w-full mr-auto px-2 pt-1'>
                             {userControls && (
                                 <div className='flex justify-center w-full py-1'>
                                     <div className='w-2/3'>
