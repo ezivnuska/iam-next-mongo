@@ -19,7 +19,7 @@ import { useUser } from '@/app/lib/providers/user-provider';
 import { useNotifications } from '../providers/notification-provider';
 import { usePlayerNotifications } from '../providers/player-notification-provider';
 import { usePotSync } from './use-pot-sync';
-import { usePokerActions, usePlayers } from '../providers/poker-provider';
+import { usePokerActions, usePlayers, useGameState } from '../providers/poker-provider';
 import { SOCKET_EVENTS, type PokerNotificationPayload } from '@/app/lib/socket/events';
 import { formatNotificationMessage } from '../utils/notification-formatter';
 import { POKER_TIMERS, POKER_GAME_CONFIG } from '../config/poker-constants';
@@ -34,6 +34,30 @@ export function usePokerEventHandler(gameId: string | null) {
   const { clearAllPlayerNotifications } = usePlayerNotifications();
   const { syncPotFromNotification, shouldSyncPot } = usePotSync();
   const { clearTimerOptimistically, playSound } = usePokerActions();
+  const { winner } = useGameState();
+
+  // Track whether we received a live POKER_NOTIFICATION for the current winner.
+  // On a page refresh the state loads with winner set but no notification fires —
+  // this ref lets us detect that case.
+  const winnerNotificationReceivedRef = useRef(false);
+  const winnerKey = winner ? (winner.winnerId ?? 'tie') : null;
+  useEffect(() => {
+    winnerNotificationReceivedRef.current = false;
+  }, [winnerKey]);
+
+  // After a 1-second grace period, if winner is in state but no live notification
+  // arrived, we're in a refresh/reconnect scenario — unblock the server so it
+  // can advance the round (mirrors the onComplete path in normal flow).
+  useEffect(() => {
+    if (!winner || !socket || !gameId) return;
+    const t = setTimeout(() => {
+      if (!winnerNotificationReceivedRef.current) {
+        socket.emit(SOCKET_EVENTS.POKER_WINNER_NOTIFICATION_COMPLETE, { gameId });
+      }
+    }, 1000);
+    return () => clearTimeout(t);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [socket, gameId, winnerKey]);
 
   useEffect(() => {
     if (!socket || !gameId) {
@@ -112,6 +136,12 @@ export function usePokerEventHandler(gameId: string | null) {
       // Route to appropriate notification display
       const isBlindNotification = payload.notificationType === 'blind_posted';
       const isWinnerNotification = payload.notificationType === 'winner_determined' || payload.notificationType === 'game_tied';
+
+      // Mark that we received a live winner notification — prevents the refresh
+      // fallback from double-sending POKER_WINNER_NOTIFICATION_COMPLETE.
+      if (isWinnerNotification) {
+        winnerNotificationReceivedRef.current = true;
+      }
 
       // Play appropriate sound for player actions
       if (isPlayerAction || isBlindNotification) {
