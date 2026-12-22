@@ -11,7 +11,7 @@ export async function GET(req: NextRequest, ctx: any): Promise<Response> {
     return (await (handlers.GET as any)(req, ctx)) ?? new Response(null, { status: 200 })
   } catch (err) {
     console.error('[auth/GET]', err)
-    return new Response(null, { status: 200 })
+    return new Response(null, { status: 500 })
   }
 }
 
