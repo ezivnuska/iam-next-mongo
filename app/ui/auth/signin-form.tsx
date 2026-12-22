@@ -3,6 +3,7 @@
 'use client';
 
 import { Button, IconInput, useHorizontalLayout, AtSymbolIcon, KeyIcon, Alert } from '@iam/ui';
+import FormOverlay from '@/app/ui/form-overlay';
 import { useActionState, useState, useRef } from 'react';
 import { authenticate } from '@/app/lib/actions/authenticate';
 import { useSearchParams } from 'next/navigation';
@@ -59,6 +60,7 @@ export default function SigninForm({ callbackUrl: propCallbackUrl, dark = false,
   const colSpan2 = isLandscape ? 'col-start-2' : '';
 
   return (
+    <FormOverlay loading={isPending}>
     <form action={formAction} className={formClass}>
       <label className={labelClass} htmlFor='email'>Email</label>
       <IconInput ref={emailRef} id='email' name='email' type='email' placeholder='Enter your email address' required variant={dark ? 'dark' : 'light'} icon={<AtSymbolIcon />} />
@@ -120,5 +122,6 @@ export default function SigninForm({ callbackUrl: propCallbackUrl, dark = false,
         )}
       </div>
     </form>
+    </FormOverlay>
   );
 }

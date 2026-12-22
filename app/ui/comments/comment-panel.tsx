@@ -4,6 +4,7 @@
 
 import { useEffect, useState, useCallback } from 'react'
 import { FormTextarea, Button } from '@iam/ui'
+import FormOverlay from '@/app/ui/form-overlay'
 import { useModal } from '@/app/lib/hooks/use-modal'
 import CommentSection from '@/app/ui/comments/comment-section'
 import { useComments } from '@/app/lib/hooks/use-comments'
@@ -91,6 +92,7 @@ export default function CommentPanel({
 	return (
 		<div className='flex flex-col max-h-[50vh] overflow-hidden border-b border-gray-700'>
 			{inputOpen ? (
+				<FormOverlay loading={isSubmitting}>
 				<form onSubmit={handleSubmit} className='p-3 flex flex-col gap-2'>
 					<FormTextarea
 						value={commentText}
@@ -114,6 +116,7 @@ export default function CommentPanel({
 						</Button>
 					</div>
 				</form>
+				</FormOverlay>
 			) : (
 				<>
 					<button

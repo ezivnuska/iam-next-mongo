@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Modal, FormInput, Alert } from '@iam/ui';
+import FormOverlay from '@/app/ui/form-overlay';
 import { useModal } from '@/app/lib/hooks/use-modal';
 import { useUser } from '@/app/lib/providers/user-provider';
 import { adminDeleteAccount } from '@/app/lib/actions/account';
@@ -63,6 +64,7 @@ export default function AdminDeleteButton({ userId, username }: AdminDeleteButto
             </button>
 
             <Modal isOpen={isOpen} onClose={handleClose}>
+                <FormOverlay loading={loading}>
                 <div className='flex flex-col gap-3 p-4'>
                     <h2 className='text-base font-semibold text-white'>Delete account</h2>
                     <p className='text-sm text-gray-300'>
@@ -99,6 +101,7 @@ export default function AdminDeleteButton({ userId, username }: AdminDeleteButto
                         </button>
                     </div>
                 </div>
+                </FormOverlay>
             </Modal>
         </>
     );

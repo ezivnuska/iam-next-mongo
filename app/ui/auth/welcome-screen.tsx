@@ -3,6 +3,7 @@
 import { useActionState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Screen, Button, IconInput, AtSymbolIcon, KeyIcon, Alert } from '@iam/ui';
+import FormOverlay from '@/app/ui/form-overlay';
 import { authenticate } from '@/app/lib/actions/authenticate';
 import VerificationCodeForm from '@/app/ui/auth/verification-code-form';
 
@@ -34,6 +35,7 @@ export default function WelcomeScreen() {
     return (
         <Screen>
             <div className='flex flex-col flex-1 bg-black px-4 py-6'>
+                <FormOverlay loading={isPending}>
                 <form action={formAction} className='flex flex-col gap-1'>
                     <label className={labelClass} htmlFor='email'>Email</label>
                     <IconInput id='email' name='email' type='email' placeholder='Enter your email address' required icon={<AtSymbolIcon />} />
@@ -54,6 +56,7 @@ export default function WelcomeScreen() {
                         {displayError && <Alert>{displayError}</Alert>}
                     </div>
                 </form>
+                </FormOverlay>
             </div>
         </Screen>
     );

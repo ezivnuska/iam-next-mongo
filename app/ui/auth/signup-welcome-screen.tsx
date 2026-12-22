@@ -4,6 +4,7 @@ import { useActionState, useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Screen, Button, IconInput, AtSymbolIcon, KeyIcon, Alert, UserIcon } from '@iam/ui';
+import FormOverlay from '@/app/ui/form-overlay';
 import { register, type RegisterResult } from '@/app/lib/actions/register';
 import VerificationCodeForm from '@/app/ui/auth/verification-code-form';
 
@@ -63,6 +64,7 @@ export default function SignupWelcomeScreen({ inviteError }: SignupWelcomeScreen
     return (
         <Screen>
             <div className='flex flex-col flex-1 bg-black px-4 py-6'>
+                <FormOverlay loading={isPending}>
                 <form action={formAction} className='flex flex-col gap-1'>
                     <label className={labelClass} htmlFor='username'>Username</label>
                     <IconInput id='username' name='username' type='text' placeholder='Choose a username' required minLength={2} maxLength={20} autoFocus icon={<UserIcon />} />
@@ -92,6 +94,7 @@ export default function SignupWelcomeScreen({ inviteError }: SignupWelcomeScreen
                         {errorMessage && <Alert>{errorMessage}</Alert>}
                     </div>
                 </form>
+                </FormOverlay>
             </div>
         </Screen>
     );

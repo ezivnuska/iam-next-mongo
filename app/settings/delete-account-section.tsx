@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { FormInput, Alert } from '@iam/ui';
+import FormOverlay from '@/app/ui/form-overlay';
 import { useUser } from '@/app/lib/providers/user-provider';
 import { deleteAccount } from '@/app/lib/actions/account';
 
@@ -50,6 +51,7 @@ export default function DeleteAccountSection() {
     }
 
     return (
+        <FormOverlay loading={loading}>
         <div className='flex flex-col gap-3'>
             <p className='text-sm text-gray-300'>
                 This cannot be undone. All your posts, memories, images, and account data will be permanently deleted.
@@ -85,5 +87,6 @@ export default function DeleteAccountSection() {
                 </button>
             </div>
         </div>
+        </FormOverlay>
     );
 }

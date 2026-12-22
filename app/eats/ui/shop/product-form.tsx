@@ -2,6 +2,7 @@
 
 import { useRef, useState, useTransition } from 'react';
 import { Button, FormInput, FormTextarea, Alert } from '@iam/ui';
+import FormOverlay from '@/app/ui/form-overlay';
 import ImageUploadInput from '@/app/ui/image-upload-input';
 import { createProduct, updateProduct } from '@/app/eats/lib/actions/shop-products';
 import type { ApiProduct } from '@iam/shared-types';
@@ -43,6 +44,7 @@ export default function ProductForm({ product, onSaved, onCancel }: ProductFormP
   };
 
   return (
+    <FormOverlay loading={isPending}>
     <form ref={formRef} onSubmit={handleSubmit} className='flex flex-col gap-3 p-4 bg-gray-900 rounded-xl border border-gray-700'>
       <h2 className='text-white font-semibold text-sm uppercase tracking-wide'>
         {product ? 'Edit Product' : 'New Product'}
@@ -73,5 +75,6 @@ export default function ProductForm({ product, onSaved, onCancel }: ProductFormP
         </Button>
       </div>
     </form>
+    </FormOverlay>
   );
 }

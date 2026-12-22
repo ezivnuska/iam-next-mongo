@@ -3,6 +3,7 @@
 'use client';
 
 import { ubuntu, Button, IconInput, useHorizontalLayout, AtSymbolIcon, KeyIcon, Alert, UserIcon } from '@iam/ui';
+import FormOverlay from '@/app/ui/form-overlay';
 import { useActionState, useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { register, type RegisterResult } from '@/app/lib/actions/register';
@@ -83,6 +84,7 @@ export default function SignupForm({ onToggleMode, onCancel, callbackUrl: propCa
   const colSpan2 = isLandscape ? 'col-start-2' : '';
 
   return (
+    <FormOverlay loading={isPending}>
     <form action={formAction} className={formClass}>
       <label className={labelClass} htmlFor='username'>Username</label>
       <IconInput id='username' name='username' type='text' placeholder='Choose a username' required minLength={2} maxLength={20} autoFocus variant={dark ? 'dark' : 'light'} icon={<UserIcon />} />
@@ -137,5 +139,6 @@ export default function SignupForm({ onToggleMode, onCancel, callbackUrl: propCa
         )}
       </div>
     </form>
+    </FormOverlay>
   );
 }

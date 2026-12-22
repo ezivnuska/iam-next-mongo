@@ -2,6 +2,7 @@
 
 import { Button, IconInput, KeyIcon, Alert } from '@iam/ui';
 import { useActionState } from 'react';
+import FormOverlay from '@/app/ui/form-overlay';
 import { resetPassword, type ResetPasswordResult } from '@/app/lib/actions/reset-password';
 import Link from 'next/link';
 
@@ -23,6 +24,7 @@ export default function ResetPasswordForm({ token }: { token: string }) {
   }
 
   return (
+    <FormOverlay loading={isPending}>
     <form action={formAction} className='flex flex-col rounded-lg bg-gray-50 px-4 py-2'>
       <input type='hidden' name='token' value={token} />
 
@@ -46,5 +48,6 @@ export default function ResetPasswordForm({ token }: { token: string }) {
         <Alert className='mt-3'>{result.error}</Alert>
       )}
     </form>
+    </FormOverlay>
   );
 }

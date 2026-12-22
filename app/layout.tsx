@@ -2,6 +2,7 @@
 
 import '@/app/ui/global.css';
 import { ubuntu } from '@iam/ui';
+import NextTopLoader from 'nextjs-toploader';
 import { auth } from '@/app/lib/auth';
 import { UserProvider } from '@/app/lib/providers/user-provider';
 import { ThemeProvider } from '@iam/ui';
@@ -37,6 +38,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 />
             </head>
             <body className={`${ubuntu.className} antialiased overflow-hidden flex flex-col bg-black`} style={{ height: '100dvh' }}>
+                <NextTopLoader color='#3b82f6' showSpinner={false} />
                 <UserProvider initialUser={session?.user ?? null}>
                     <ThemeProvider>
                         <AuthModalProvider>

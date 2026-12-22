@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { FormInput, FormTextarea, Button, Alert } from "@iam/ui";
 import { uploadFile } from "@/app/lib/actions/upload";
+import FormOverlay from "@/app/ui/form-overlay";
 import ImageUploadInput from "@/app/ui/image-upload-input";
 import LinkPreviewCard from "@/app/ui/link-preview-card";
 import { getBestVariant, IMAGE_SIZES } from "@/app/lib/utils/images";
@@ -126,6 +127,7 @@ export default function CreateEntryForm({ onSuccess, onClose, editItem }: Create
     : !!(content.trim() || file);
 
   return (
+    <FormOverlay loading={loading}>
     <form onSubmit={handleSubmit} className='flex flex-col gap-4'>
       <div>
         <label htmlFor='content' className={labelClass}>
@@ -223,5 +225,6 @@ export default function CreateEntryForm({ onSuccess, onClose, editItem }: Create
         </Button>
       </div>
     </form>
+    </FormOverlay>
   );
 }

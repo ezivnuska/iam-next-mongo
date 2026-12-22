@@ -7,6 +7,7 @@ import { useUser } from "@/app/lib/providers/user-provider";
 import { uploadFile } from "@/app/lib/actions/upload";
 import { useFilePreview } from "@/app/lib/hooks/useFilePreview";
 import { Button, ImageIcon, useScreenOrientation, Alert } from "@iam/ui";
+import FormOverlay from "@/app/ui/form-overlay";
 import type { Image } from "@/app/lib/definitions/image";
 
 interface UploadFormProps {
@@ -58,6 +59,7 @@ export default function UploadForm({ onUploadSuccess, onClose }: UploadFormProps
     };      
 
   return (
+    <FormOverlay loading={isUploading}>
     <form onSubmit={handleSubmit} className="space-y-4">
       <input
         ref={inputRef}
@@ -104,5 +106,6 @@ export default function UploadForm({ onUploadSuccess, onClose }: UploadFormProps
 
       {error && <Alert>{error}</Alert>}
     </form>
+    </FormOverlay>
   );
 }

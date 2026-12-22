@@ -6,6 +6,7 @@ import { useCart } from '@/app/eats/ui/shop/cart-context';
 import { useUser } from '@/app/lib/providers/user-provider';
 import OrderItems from '@/app/eats/ui/shop/order-items';
 import { Button, FormInput, Alert } from '@iam/ui';
+import FormOverlay from '@/app/ui/form-overlay';
 import { submitOrder } from '@/app/eats/lib/actions/shop-orders';
 
 export default function CartPage() {
@@ -52,6 +53,7 @@ export default function CartPage() {
         <OrderItems items={items.map(({ product, quantity }) => ({ product, quantity }))} />
       </div>
 
+      <FormOverlay loading={loading}>
       <form onSubmit={handleSubmit} className='flex flex-col gap-4'>
         <h2 className='text-white font-medium'>Delivery address</h2>
 
@@ -68,6 +70,7 @@ export default function CartPage() {
           {loading ? 'Placing order…' : `Place order — $${total.toFixed(2)}`}
         </Button>
       </form>
+      </FormOverlay>
     </div>
   );
 }

@@ -4,6 +4,7 @@
 
 import { useState } from 'react'
 import { Alert, FormTextarea, Button } from '@iam/ui'
+import FormOverlay from '@/app/ui/form-overlay'
 import type { CommentRefType } from '@/app/lib/definitions/comment'
 
 type CommentFormProps = {
@@ -50,6 +51,7 @@ export default function CommentForm({
 	}
 
 	return (
+		<FormOverlay loading={isSubmitting}>
 		<form onSubmit={handleSubmit} className="w-full">
 			{error && <Alert className='mb-3'>{error}</Alert>}
 			<div className="flex gap-2">
@@ -68,5 +70,6 @@ export default function CommentForm({
 				</Button>
 			</div>
 		</form>
+		</FormOverlay>
 	)
 }

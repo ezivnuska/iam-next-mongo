@@ -5,6 +5,7 @@
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { Alert } from '@iam/ui';
+import FormOverlay from '@/app/ui/form-overlay';
 import { searchUserByEmail } from '@/app/lib/actions/users';
 import { sendInviteAction, checkExistingInvitation } from '@/app/lib/actions/invitations';
 import FriendshipButton from '@/app/ui/friendship/friendship-button';
@@ -76,6 +77,7 @@ export default function FindOrInviteForm({ dark = false, onClose, onInviteSent }
                     </button>
                 )}
             </div>
+            <FormOverlay loading={loading}>
             <form onSubmit={handleSearch} className='flex gap-2'>
                 <input
                     type='email'
@@ -94,6 +96,7 @@ export default function FindOrInviteForm({ dark = false, onClose, onInviteSent }
                     {loading ? '…' : 'Search'}
                 </button>
             </form>
+            </FormOverlay>
 
             {state.kind === 'found' && (
                 <div className='flex items-center justify-between gap-3'>

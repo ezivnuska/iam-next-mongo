@@ -2,6 +2,7 @@
 
 import { Button, IconInput, AtSymbolIcon, Alert } from '@iam/ui';
 import { useActionState } from 'react';
+import FormOverlay from '@/app/ui/form-overlay';
 import { forgotPassword, type ForgotPasswordResult } from '@/app/lib/actions/forgot-password';
 import Link from 'next/link';
 
@@ -25,6 +26,7 @@ export default function ForgotPasswordForm() {
   }
 
   return (
+    <FormOverlay loading={isPending}>
     <form action={formAction} className='flex flex-col rounded-lg bg-gray-50 px-4 py-2'>
       <label className='font-medium text-gray-900 text-s mb-2 mt-3 block' htmlFor='email'>
         Email
@@ -47,5 +49,6 @@ export default function ForgotPasswordForm() {
         <Alert className='mt-3'>{result.error}</Alert>
       )}
     </form>
+    </FormOverlay>
   );
 }

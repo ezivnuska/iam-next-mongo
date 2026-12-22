@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { FormInput, Alert } from '@iam/ui';
+import FormOverlay from '@/app/ui/form-overlay';
 import { adminDeleteAccount } from '@/app/lib/actions/account';
 
 interface AdminDeleteAccountSectionProps {
@@ -47,6 +48,7 @@ export default function AdminDeleteAccountSection({ userId, username }: AdminDel
     }
 
     return (
+        <FormOverlay loading={loading}>
         <div className='flex flex-col gap-3'>
             <h3 className='text-sm font-semibold text-gray-500 uppercase tracking-wide'>Admin</h3>
             <p className='text-sm text-gray-300'>
@@ -83,5 +85,6 @@ export default function AdminDeleteAccountSection({ userId, username }: AdminDel
                 </button>
             </div>
         </div>
+        </FormOverlay>
     );
 }
