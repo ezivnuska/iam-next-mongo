@@ -57,11 +57,17 @@ export function serializeGames(games: RawGame[]): SerializedGame[] {
 }
 
 // Returns a copy of players with every hand cleared except the specified viewer's.
+// Accepts both plain objects and Mongoose subdocuments (calls toObject() when available).
 export function sanitizePlayers(players: Player[], viewerPlayerId?: string): Player[] {
-  return players.map(p => ({
-    ...p,
-    hand: p.id === viewerPlayerId ? p.hand : [],
-  }));
+  return players.map(raw => {
+    const p: Player = typeof (raw as unknown as { toObject?: () => Player }).toObject === 'function'
+      ? (raw as unknown as { toObject(): Player }).toObject()
+      : raw;
+    return {
+      ...p,
+      hand: p.id === viewerPlayerId ? p.hand : [],
+    };
+  });
 }
 
 // Safe for broadcast to all connected clients — no deck, no hole cards.

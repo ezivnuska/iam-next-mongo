@@ -215,14 +215,16 @@ export async function handlePlayerJoin(
     const { serializeGame } = await import('@/app/games/lib/utils/game-serialization');
     const serializedState = serializeGame(updatedGame);
 
-    const joinedPlayer = updatedGame?.players.find((p: Player) => p.id === userId);
+    // Use serialized (plain-object) players — spreading Mongoose subdocuments is unreliable
+    // and would leave id/username/chipCount blank on the client.
+    const joinedPlayer = serializedState.players.find(p => p.id === userId);
 
     await PokerSocketEmitter.emitPlayerJoined({
-      player: joinedPlayer,
-      players: updatedGame?.players || [],
-      playerCount: updatedGame?.players.length || 0,
-      lockTime: updatedGame?.lockTime ? new Date(updatedGame.lockTime).toISOString() : undefined,
-      actionHistory: updatedGame?.actionHistory || [],
+      player: joinedPlayer ?? { id: userId, username: username || 'Guest', chipCount: 0, hand: [] },
+      players: serializedState.players,
+      playerCount: serializedState.players.length,
+      lockTime: serializedState.lockTime,
+      actionHistory: serializedState.actionHistory || [],
     });
 
     if (updatedGame && updatedGame.players.length >= 2 && !updatedGame.locked) {
