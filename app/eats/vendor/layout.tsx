@@ -1,4 +1,5 @@
 export const dynamic = 'force-dynamic';
+export const metadata = { title: 'IAM Eats' };
 
 import { redirect } from 'next/navigation';
 import { requireAuth } from '@/app/lib/utils/auth';
