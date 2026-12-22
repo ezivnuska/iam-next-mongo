@@ -1,9 +1,29 @@
 // app/api/tiles/scores/route.ts
 
 import { NextResponse } from 'next/server'
+import { Types } from 'mongoose'
 import { withAuth } from '@/app/games/lib/api/with-auth'
 import { withRateLimit, RATE_LIMITS } from '@/app/lib/api/rate-limiter'
 import { UserRole } from '@/app/lib/definitions/user'
+import type { ImageVariant } from '@iam/shared-types'
+
+interface AvatarLean {
+    _id: Types.ObjectId
+    variants?: ImageVariant[]
+}
+
+interface UserLean {
+    _id: { toString(): string }
+    avatar?: AvatarLean | Types.ObjectId | null
+}
+
+interface TileScoreLean {
+    _id: { toString(): string }
+    userId: string
+    username: string
+    score: string
+    createdAt: { toISOString(): string }
+}
 
 export const GET = withRateLimit(RATE_LIMITS.READ, async () => {
     try {
@@ -46,17 +66,21 @@ export const GET = withRateLimit(RATE_LIMITS.READ, async () => {
             return NextResponse.json({ scores: [] })
         }
 
-        const userIds = [...new Set(rawScores.map((s: any) => s.userId))]
+        const typedScores = rawScores as TileScoreLean[]
+        const userIds = [...new Set(typedScores.map((s) => s.userId))]
         const users = await UserModel.find({ _id: { $in: userIds } })
             .populate('avatar')
-            .lean()
+            .lean<UserLean[]>()
 
         const userMap = new Map(users.map(u => [u._id.toString(), u]))
 
-        const scores = rawScores
-            .map((s: any) => {
+        const scores = typedScores
+            .map((s) => {
                 const user = userMap.get(s.userId)
                 if (!user) return null
+                const avatarDoc = user.avatar && typeof user.avatar === 'object' && '_id' in user.avatar
+                    ? user.avatar as AvatarLean
+                    : null
                 return {
                     _id: s._id.toString(),
                     score: s.score,
@@ -64,7 +88,7 @@ export const GET = withRateLimit(RATE_LIMITS.READ, async () => {
                     user: {
                         id: s.userId,
                         username: s.username,
-                        avatar: (user as any).avatar ?? null,
+                        avatar: avatarDoc,
                     },
                 }
             })
