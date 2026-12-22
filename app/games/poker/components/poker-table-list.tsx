@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useEffect } from 'react';
+import { useMemo, useEffect, useState } from 'react';
 import { usePlayers, useGameState, useViewers, usePokerActions } from '@/app/games/poker/lib/providers/poker-provider';
 import { useUser } from '@/app/lib/providers/user-provider';
 import { evaluateHand } from '@/app/games/poker/lib/utils/poker';
@@ -101,7 +101,22 @@ export default function PokerTableList({
       currentNotification?.metadata?.notificationType === 'waiting_for_humans'
     );
 
-    const winnerMessage = winner
+    // Only show the winner overlay when a live POKER_NOTIFICATION for the winner
+    // has actually arrived.  On page refresh the game state may have winner set
+    // but no notification fires — without this gate the overlay would render
+    // indefinitely with no dismiss path.
+    const [winnerNotificationSeen, setWinnerNotificationSeen] = useState(false);
+    useEffect(() => {
+      setWinnerNotificationSeen(false);
+    }, [winner?.winnerId]);
+    useEffect(() => {
+      const type = currentNotification?.metadata?.notificationType;
+      if (type === 'winner_determined' || type === 'game_tied') {
+        setWinnerNotificationSeen(true);
+      }
+    }, [currentNotification?.id]);
+
+    const winnerMessage = winner && winnerNotificationSeen
       ? winner.handRank
         ? `${winner.winnerName} wins with ${winner.handRank}!`
         : `${winner.winnerName} wins!`
