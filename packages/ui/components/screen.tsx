@@ -5,7 +5,7 @@ import clsx from 'clsx';
 import { useHorizontalLayout } from '../hooks/use-horizontal-layout';
 import { BreadcrumbProvider } from '../providers/breadcrumb-provider';
 import Brand from './brand';
-import HeaderBar from './header-bar';
+import ChromeSlot from './chrome-slot';
 
 export interface ScreenProps {
     children: React.ReactNode;
@@ -81,12 +81,12 @@ export default function Screen({
                         chromeIn ? 'translate-x-0' : '-translate-x-full',
                     )}
                 >
-                    <div className={clsx('@container flex flex-col h-full w-full ml-auto px-2', { 'justify-between': !loggedIn && !!headerEnd, 'items-center': centerAside })}>
+                    <div className={clsx('@container flex flex-col h-full w-full ml-auto', { 'justify-between': !loggedIn && !!headerEnd, 'items-center': centerAside })}>
                         {loggedIn ? (
                             <>
-                                <HeaderBar className='justify-center'>
+                                <ChromeSlot vertical>
                                     <Brand href={brandHref} stacked />
-                                </HeaderBar>
+                                </ChromeSlot>
                                 <div className='flex flex-col flex-1 items-center justify-center'>
                                     {appNav}
                                     {nav}
@@ -96,9 +96,9 @@ export default function Screen({
                         ) : (
                             <>
                                 <div>
-                                    <HeaderBar className='justify-center'>
+                                    <ChromeSlot vertical>
                                         <Brand href={brandHref} compact />
-                                    </HeaderBar>
+                                    </ChromeSlot>
                                     {appNav && <div className='flex flex-col w-full'>{appNav}</div>}
                                     {nav && <div className='flex flex-col w-full'>{nav}</div>}
                                 </div>
@@ -150,7 +150,7 @@ export default function Screen({
                     )}
                 >
                     {isLandscape ? (
-                        <div className='@container flex flex-col h-full w-full mr-auto px-2 pt-1'>
+                        <div className='@container flex flex-col h-full w-full mr-auto pt-1'>
                             {userControls && (
                                 <div className='flex justify-center w-full py-1'>
                                     <div className='w-2/3'>

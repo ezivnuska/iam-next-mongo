@@ -5,6 +5,7 @@ export { default as Screen } from './components/screen';
 export type { ScreenProps } from './components/screen';
 export { default as ShellScreen } from './components/shell-screen';
 export { default as Brand } from './components/brand';
+export { default as ChromeSlot } from './components/chrome-slot';
 export { Button } from './components/button';
 export { default as Modal } from './components/modal';
 export { default as PageContent } from './components/page-content';
