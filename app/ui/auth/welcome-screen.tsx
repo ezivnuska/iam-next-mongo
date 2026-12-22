@@ -2,7 +2,7 @@
 
 import { useActionState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Screen, Button, IconInput, AtSymbolIcon, KeyIcon, Alert } from '@iam/ui';
+import { Button, IconInput, AtSymbolIcon, KeyIcon, Alert } from '@iam/ui';
 import FormOverlay from '@/app/ui/form-overlay';
 import { authenticate } from '@/app/lib/actions/authenticate';
 import VerificationCodeForm from '@/app/ui/auth/verification-code-form';
@@ -23,18 +23,13 @@ export default function WelcomeScreen() {
     const displayError = isVerifyError ? undefined : errorMessage;
 
     if (isVerifyError && verifyEmail) {
-        return (
-            <Screen>
-                <VerificationCodeForm email={verifyEmail} autoSend />
-            </Screen>
-        );
+        return <VerificationCodeForm email={verifyEmail} autoSend />;
     }
 
     const labelClass = 'mb-2 mt-3 block text-s font-medium text-white';
 
     return (
-        <Screen>
-            <div className='flex flex-col flex-1 bg-black px-4 py-6'>
+        <div className='flex flex-col flex-1 bg-black px-4 py-6'>
                 <FormOverlay loading={isPending}>
                 <form action={formAction} className='flex flex-col gap-1'>
                     <label className={labelClass} htmlFor='email'>Email</label>
@@ -57,7 +52,6 @@ export default function WelcomeScreen() {
                     </div>
                 </form>
                 </FormOverlay>
-            </div>
-        </Screen>
+        </div>
     );
 }
