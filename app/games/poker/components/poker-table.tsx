@@ -5,6 +5,7 @@
 import { useMemo, useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { PageContent } from '@iam/ui';
+import GameBoard from '@/app/games/ui/game-board';
 import { SwatchIcon } from '@heroicons/react/24/outline';
 import { useSetTitle, useSetScreenLayout, useSetHeaderExtra } from '@/app/games/lib/providers/title-provider';
 import WatcherCount from './watcher-count';
@@ -242,6 +243,7 @@ export default function PokerTable() {
 
   return (
     <PageContent scrollable={false}>
+      <GameBoard>
       <PokerTableList
         showPlayerControls={showPlayerControls}
         handleActionTaken={handleActionTaken}
@@ -252,6 +254,7 @@ export default function PokerTable() {
         onLeave={userGameInfo.isUserInGame ? handleLeave : undefined}
         theme={theme}
       />
+      </GameBoard>
       {showGuestModal && typeof document !== 'undefined' && createPortal(
         <GuestUsernameModal
           isOpen={showGuestModal}
