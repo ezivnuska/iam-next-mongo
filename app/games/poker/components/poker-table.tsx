@@ -2,14 +2,14 @@
 
 'use client';
 
-import { useMemo, useState, useEffect, useCallback } from 'react';
+import { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { PageContent } from '@iam/ui';
 import GameBoard from '@/app/games/ui/game-board';
 import { SwatchIcon } from '@heroicons/react/24/outline';
 import { useSetTitle, useSetScreenLayout, useSetHeaderExtra } from '@/app/games/lib/providers/title-provider';
 import WatcherCount from './watcher-count';
-import { usePlayers, useGameState, usePokerActions, useViewers } from '@/app/games/poker/lib/providers/poker-provider';
+import { usePlayers, useGameState, usePokerActions, useViewers, useNotifications } from '@/app/games/poker/lib/providers/poker-provider';
 import { useUser } from '@/app/lib/providers/user-provider';
 import { createGuestUser, saveGuestCredentials, loadGuestCredentials, clearGuestCredentials } from '@/app/games/poker/lib/utils/guest-utils';
 import { useSocket } from '@/app/lib/providers/socket-provider';
@@ -30,6 +30,9 @@ export default function PokerTable() {
   const { leaveGame, joinGame } = usePokerActions();
   const { user, status, setUser } = useUser();
   const { socket, isConnected } = useSocket();
+  const { currentNotification } = useNotifications();
+  const currentNotificationRef = useRef(currentNotification);
+  useEffect(() => { currentNotificationRef.current = currentNotification; }, [currentNotification]);
   // Restore guest user from localStorage on page load (for reconnection after refresh)
   const [guestRestorationComplete, setGuestRestorationComplete] = useState(false);
 
@@ -186,6 +189,26 @@ export default function PokerTable() {
     socket.on(SOCKET_EVENTS.POKER_NOTIFICATION, handleTimerAction);
     return () => { socket.off(SOCKET_EVENTS.POKER_NOTIFICATION, handleTimerAction); };
   }, [socket, user?.id]);
+
+  // On page refresh the client loads state with winner set but the POKER_NOTIFICATION
+  // event never fires, so the onComplete that emits POKER_WINNER_NOTIFICATION_COMPLETE
+  // never runs.  After 1 s, check if a winner notification is actually showing:
+  //   - no → refresh case; unblock the server now
+  //   - yes → normal flow; onComplete will handle it
+  useEffect(() => {
+    if (!winner || !socket || !gameId) return;
+    const t = setTimeout(() => {
+      const notif = currentNotificationRef.current;
+      const isWinnerNotif =
+        notif?.metadata?.notificationType === 'winner_determined' ||
+        notif?.metadata?.notificationType === 'game_tied';
+      if (!isWinnerNotif) {
+        socket.emit(SOCKET_EVENTS.POKER_WINNER_NOTIFICATION_COMPLETE, { gameId });
+      }
+    }, 1000);
+    return () => clearTimeout(t);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [socket, gameId, winner?.winnerId]);
 
   const seatedIds = useMemo(() => new Set(players.filter(p => !p.isAI).map(p => p.id)), [players]);
   const displayedWatchers = useMemo(
