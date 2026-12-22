@@ -146,13 +146,14 @@ export async function deleteImage(imageId: string) {
       console.log(`Removed image reference from ${postsToUpdate.length} posts`);
     }
 
+    // Delete the DB document before S3 so that if S3 cleanup fails we have
+    // orphaned S3 files rather than a DB document pointing at deleted/partial files.
+    await ImageModel.findByIdAndDelete(imageId);
+
     for (const v of image.variants) {
       const key = extractS3KeyFromUrl(v.url);
       if (key) await deleteS3File(key);
     }
-
-    // Delete image document from MongoDB (this also removes likes since they're on the image document)
-    await ImageModel.findByIdAndDelete(imageId);
 
     // Log activity
     await logActivity({
