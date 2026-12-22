@@ -1,17 +1,19 @@
 'use client';
 
+import clsx from 'clsx';
 import Link from 'next/link';
 
 interface BrandProps {
     href?: string;
     compact?: boolean;
     stacked?: boolean;
+    className?: string;
 }
 
-export default function Brand({ href = '/', compact = false, stacked = false }: BrandProps) {
+export default function Brand({ href = '/', compact = false, stacked = false, className }: BrandProps) {
     if (stacked) {
         return (
-            <Link href={href} className='no-underline' style={{ color: 'inherit' }}>
+            <Link href={href} className={clsx('no-underline', className)} style={{ color: 'inherit' }}>
                 <span className='font-bold text-white flex flex-row flex-wrap justify-center items-center leading-tight text-sm @[48px]:text-base @[64px]:text-lg p-0.5'>
                     <span className='whitespace-nowrap'>iam</span>
                     <span className='whitespace-nowrap'>eric</span>
@@ -21,7 +23,7 @@ export default function Brand({ href = '/', compact = false, stacked = false }: 
     }
     if (compact) {
         return (
-            <Link href={href} className='no-underline' style={{ color: 'inherit' }}>
+            <Link href={href} className={clsx('no-underline', className)} style={{ color: 'inherit' }}>
                 <span className='font-bold text-white flex flex-col items-center leading-tight text-sm @[48px]:text-base @[64px]:text-lg p-0.5'>
                     <span className='whitespace-nowrap'>iam</span>
                     <span className='whitespace-nowrap'>eric</span>
@@ -32,7 +34,7 @@ export default function Brand({ href = '/', compact = false, stacked = false }: 
     return (
         <Link
             href={href}
-            className='no-underline'
+            className={clsx('no-underline', className)}
             style={{ color: 'inherit' }}
         >
             <span

@@ -74,9 +74,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             nav={(
                 isLandscape ? (
                     <div className='flex flex-col flex-1 w-full'>
-                        <div className='@container flex-none h-[var(--chrome-height)] w-full flex items-center justify-center'>
-                            <Brand href='/' compact />
-                        </div>
+                        <Brand href='/' compact className='@container flex-none h-[var(--chrome-height)] w-full flex items-center justify-center' />
                         <div className='flex flex-col flex-1 w-full gap-2 px-2'>
                             {authUser && (
                                 <Link href='/messages' className='@container flex-1 w-full flex items-center justify-center py-2 text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-md transition-colors' aria-label='Messages'>
@@ -99,10 +97,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                         </div>
                     </div>
                 ) : (
-                    <div className='flex flex-row h-full w-full px-4 py-1'>
-                        <ChromeSlot fill align='start'>
-                            <Brand href='/' stacked />
-                        </ChromeSlot>
+                    <div className='flex flex-row h-full w-full py-1'>
+                        <Brand href='/' stacked className='@container flex-1 h-full flex items-center justify-start pl-4' />
                         {authUser && (
                             <Link href='/messages' className='@container flex-1 h-full flex items-center justify-center text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-md transition-colors' aria-label='Messages'>
                                 <div className='relative size-5 @[48px]:size-6 @[64px]:size-8'>
@@ -121,7 +117,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                                 <PlaceSettingIcon className='w-full h-full' />
                             </div>
                         </Link>
-                        <ChromeSlot fill align='end'>
+                        <ChromeSlot fill align='end' className='pr-4'>
                             <div className='size-6 @[48px]:size-8 @[64px]:size-10'>
                                 <AuthControls user={authUser} onSignIn={openAuthModal} profileUrl={authUser ? `/users/${authUser.username}?t=profile` : '/profile'} fluid />
                             </div>
