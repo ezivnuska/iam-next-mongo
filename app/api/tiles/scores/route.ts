@@ -5,11 +5,6 @@ import { withAuth } from '@/app/games/lib/api/with-auth'
 import { withRateLimit, RATE_LIMITS } from '@/app/lib/api/rate-limiter'
 import { UserRole } from '@/app/lib/definitions/user'
 
-const parseTime = (time: string): number => {
-    const [m, s] = time.split(':').map(Number)
-    return m * 60 + s
-}
-
 export const GET = withRateLimit(RATE_LIMITS.READ, async () => {
     try {
         const { connectToDatabase } = await import('@/app/lib/mongoose')
@@ -19,35 +14,58 @@ export const GET = withRateLimit(RATE_LIMITS.READ, async () => {
         const { default: UserModel } = await import('@/app/lib/models/user')
         await import('@/app/lib/models/image') // register Image schema for populate
 
-        const rawScores = await TileScoreModel.find().lean()
+        const rawScores = await TileScoreModel.aggregate([
+            {
+                $addFields: {
+                    scoreSeconds: {
+                        $let: {
+                            vars: {
+                                parts: {
+                                    $map: {
+                                        input: { $split: ['$score', ':'] },
+                                        as: 'p',
+                                        in: { $toInt: '$$p' },
+                                    },
+                                },
+                            },
+                            in: {
+                                $add: [
+                                    { $multiply: [{ $arrayElemAt: ['$$parts', 0] }, 60] },
+                                    { $arrayElemAt: ['$$parts', 1] },
+                                ],
+                            },
+                        },
+                    },
+                },
+            },
+            { $sort: { scoreSeconds: 1 } },
+            { $limit: 100 },
+        ])
 
         if (rawScores.length === 0) {
             return NextResponse.json({ scores: [] })
         }
 
-        const userIds = [...new Set(rawScores.map(s => s.userId))]
+        const userIds = [...new Set(rawScores.map((s: any) => s.userId))]
         const users = await UserModel.find({ _id: { $in: userIds } })
             .populate('avatar')
             .lean()
 
         const userMap = new Map(users.map(u => [u._id.toString(), u]))
 
-        const scores = rawScores
-            .map(s => {
-                const user = userMap.get(s.userId)
-                return {
-                    _id: s._id.toString(),
-                    score: s.score,
-                    createdAt: s.createdAt.toISOString(),
-                    user: {
-                        id: s.userId,
-                        username: s.username,
-                        avatar: user?.avatar ?? null,
-                    },
-                }
-            })
-            .sort((a, b) => parseTime(a.score) - parseTime(b.score))
-            .slice(0, 100)
+        const scores = rawScores.map((s: any) => {
+            const user = userMap.get(s.userId)
+            return {
+                _id: s._id.toString(),
+                score: s.score,
+                createdAt: s.createdAt.toISOString(),
+                user: {
+                    id: s.userId,
+                    username: s.username,
+                    avatar: user?.avatar ?? null,
+                },
+            }
+        })
 
         return NextResponse.json({ scores })
     } catch (error) {
