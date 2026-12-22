@@ -104,26 +104,16 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     return calculateCurrentBet(playerBets, currentPlayerIndex, players);
   }, [playerBets, currentPlayerIndex, players]);
 
-  // Determine if the current user can act (it's their turn AND notifications are complete)
+  // Determine if the current user can act (it's their turn AND notifications are complete AND cards dealt)
   const canPlayerAct = useMemo(() => {
-    if (!user) {
-      return false;
-    }
+    if (!user) return false;
     const currentPlayer = players[currentPlayerIndex];
-
-    // Match by ID (works for both authenticated and guest users with stable IDs)
     const isCurrentPlayer = currentPlayer?.id === user.id;
-
     const notificationsActive = isActionNotificationActive();
-
-    // In Pre-Flop (stage 0), player must have hole cards dealt before they can act
-    if (stage === 0) {
-      const hasCards = currentPlayer?.hand && currentPlayer.hand.length > 0;
-      return isCurrentPlayer && !notificationsActive && hasCards;
-    }
-
-    return isCurrentPlayer && !notificationsActive;
-  }, [user, players, currentPlayerIndex, isActionNotificationActive, stage]);
+    // Always require cards to prevent showing action buttons before deal (guards stale stage state too)
+    const hasCards = !!(currentPlayer?.hand && currentPlayer.hand.length > 0);
+    return isCurrentPlayer && !notificationsActive && hasCards;
+  }, [user, players, currentPlayerIndex, isActionNotificationActive]);
 
   // Refs to access current state in socket handlers without re-subscribing
   const stateRef = useRef({

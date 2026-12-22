@@ -13,7 +13,7 @@
 
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useSocket } from '@/app/lib/providers/socket-provider';
 import { useUser } from '@/app/lib/providers/user-provider';
 import { useNotifications } from '../providers/notification-provider';
@@ -28,6 +28,8 @@ export function usePokerEventHandler(gameId: string | null) {
   const { socket } = useSocket();
   const { user } = useUser();
   const { players } = usePlayers();
+  const playersRef = useRef(players);
+  useEffect(() => { playersRef.current = players; }, [players]);
   const { showNotification, clearNotification, resetNotifications } = useNotifications();
   const { clearAllPlayerNotifications } = usePlayerNotifications();
   const { syncPotFromNotification, shouldSyncPot } = usePotSync();
@@ -41,7 +43,7 @@ export function usePokerEventHandler(gameId: string | null) {
 
     const handlePokerNotification = (payload: PokerNotificationPayload) => {
       // Watchers only see info notifications (winner, game_starting)
-      const isWatcher = !user || !players.some(p => p.id === user.id);
+      const isWatcher = !user || !playersRef.current.some(p => p.id === user.id);
       if (isWatcher && payload.category !== 'info' && payload.category !== 'blind') return;
 
       // Format message using shared formatter utility
@@ -171,5 +173,5 @@ export function usePokerEventHandler(gameId: string | null) {
       socket.off(SOCKET_EVENTS.POKER_NOTIFICATION, handlePokerNotification);
       socket.off(SOCKET_EVENTS.POKER_NOTIFICATION_CANCELED, handleNotificationCanceled);
     };
-  }, [socket, gameId, user, players, showNotification, clearNotification, resetNotifications, syncPotFromNotification, shouldSyncPot, clearTimerOptimistically, clearAllPlayerNotifications, playSound]);
+  }, [socket, gameId, user, showNotification, clearNotification, resetNotifications, syncPotFromNotification, shouldSyncPot, clearTimerOptimistically, clearAllPlayerNotifications, playSound]);
 }

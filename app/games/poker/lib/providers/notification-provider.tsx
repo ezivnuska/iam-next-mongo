@@ -35,11 +35,6 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   const notificationQueueRef = useRef<Notification[]>([]);
   const isProcessingRef = useRef(false);
 
-  // Keep ref in sync
-  useEffect(() => {
-    currentNotificationRef.current = currentNotification;
-  }, [currentNotification]);
-
   // Process the notification queue
   const processQueue = useCallback(() => {
     // If already processing or queue is empty, return
@@ -51,6 +46,9 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
 
     const nextNotification = notificationQueueRef.current.shift()!;
 
+    // Keep ref in sync synchronously so isActionNotificationActive() reads the right value
+    // immediately (before React re-renders), avoiding a one-render stale window.
+    currentNotificationRef.current = nextNotification;
     setCurrentNotification(nextNotification);
 
     // Auto-clear after duration and execute callback
@@ -65,6 +63,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         }
       }
 
+      currentNotificationRef.current = null;
       setCurrentNotification(null);
       timerRef.current = null;
       isProcessingRef.current = false;
@@ -105,6 +104,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       notification.onComplete();
     }
 
+    currentNotificationRef.current = null;
     setCurrentNotification(null);
     isProcessingRef.current = false;
 
@@ -124,16 +124,17 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     notificationQueueRef.current = [];
     isProcessingRef.current = false;
 
+    currentNotificationRef.current = null;
     setCurrentNotification(null);
   }, []);
 
   // Check if an action notification is currently active
-  // Includes action, blind, and deal (card dealing) notifications
+  // Reads from ref so this callback is stable — does not trigger re-renders in consumers
   const isActionNotificationActive = useCallback(() => {
-    return currentNotification?.type === 'action' ||
-           currentNotification?.type === 'blind' ||
-           currentNotification?.type === 'deal';
-  }, [currentNotification]);
+    return currentNotificationRef.current?.type === 'action' ||
+           currentNotificationRef.current?.type === 'blind' ||
+           currentNotificationRef.current?.type === 'deal';
+  }, []);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -150,7 +151,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     clearNotification,
     resetNotifications,
     isActionNotificationActive,
-  }), [currentNotification, showNotification, clearNotification, resetNotifications, isActionNotificationActive]);
+  }), [currentNotification, showNotification, clearNotification, resetNotifications]);
 
   return (
     <NotificationContext.Provider value={value}>
