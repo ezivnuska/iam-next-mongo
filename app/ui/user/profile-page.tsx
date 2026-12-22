@@ -168,7 +168,7 @@ export default function ProfilePage({ username, userId, isOwnProfile, initialCon
             )}
             {activeTab === 'settings' && (
                 <PageContentList>
-                    <div className='flex flex-col gap-2 py-2 px-4'>
+                    <div className='flex flex-col gap-2 py-2 px-2'>
                         <h3 className='text-sm font-semibold text-gray-500 uppercase tracking-wide'>Delete Account</h3>
                         <DeleteAccountSection />
                     </div>
@@ -176,7 +176,7 @@ export default function ProfilePage({ username, userId, isOwnProfile, initialCon
             )}
             {activeTab === 'profile' && (
                 <PageContentList>
-                    <div className='flex flex-col items-center gap-6 py-8 px-4'>
+                    <div className='flex flex-col items-center gap-6 py-8 px-2'>
                         <UserIdentity username={username} avatar={avatar} size={80} stacked />
                         <div className='flex flex-col gap-3 w-full max-w-xs'>
                             <div className='flex justify-between text-sm'>

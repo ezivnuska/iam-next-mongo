@@ -76,11 +76,11 @@ export default function FriendsView({ userId, isOwnProfile = true }: FriendsView
     };
 
     if (loading) {
-        return <p className='px-4 py-8 text-sm text-gray-400'>Loading…</p>;
+        return <p className='px-2 py-8 text-sm text-gray-400'>Loading…</p>;
     }
 
     return (
-        <div className='flex flex-col gap-6 px-4 py-4'>
+        <div className='flex flex-col gap-6 px-2 py-4'>
             {pendingRequests.length > 0 && (
                 <section className='flex flex-col gap-3'>
                     <h2 className='text-sm font-semibold text-gray-400 uppercase tracking-wide'>
