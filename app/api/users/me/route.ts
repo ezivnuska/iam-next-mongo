@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/app/lib/mongoose";
 import UserModel from "@/app/lib/models/user";
 import "@/app/lib/models/image"; // Required for populate("avatar")
-import { normalizeUser } from '@iam/db';
+import { normalizeUser, type UserLike } from '@iam/db';
 import { requireAuth, UnauthorizedError } from "@/app/lib/utils/auth";
 
 export async function GET() {
@@ -16,13 +16,13 @@ export async function GET() {
         const userDoc = await UserModel.findById(userId).populate(
             "avatar",
             "_id variants"
-        ).lean();
+        ).lean<UserLike>();
 
         if (!userDoc) {
             return NextResponse.json({ error: "User not found" }, { status: 404 });
         }
 
-        return NextResponse.json(normalizeUser(userDoc as any));
+        return NextResponse.json(normalizeUser(userDoc));
     } catch (err) {
         console.error("Failed to fetch full user:", err);
         if (err instanceof UnauthorizedError) {

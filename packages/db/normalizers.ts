@@ -1,8 +1,24 @@
-import type { User, Image, Message, MessageParticipant, ApiAvatar } from '@iam/shared-types'
-import type { UserDocument } from './models/user'
+import type { User, Image, Message, MessageParticipant, ApiAvatar, UserRole } from '@iam/shared-types'
 import type { MessageDocument } from './models/message'
 
-export function normalizeUser(doc: UserDocument): User {
+type AvatarLike =
+  | { _id?: { toString(): string }; userId?: { toString(): string }; username?: string; alt?: string; variants: { size?: string; filename?: string; width?: number; height?: number; url?: string }[] }
+  | { toString(): string }
+
+export type UserLike = {
+  _id: { toString(): string }
+  username: string
+  email: string
+  role: UserRole
+  bio: string
+  verified: boolean
+  createdAt: { toISOString(): string }
+  updatedAt: { toISOString(): string }
+  emailVerified?: Date | null
+  avatar?: AvatarLike | null
+}
+
+export function normalizeUser(doc: UserLike): User {
     return {
         id: doc._id.toString(),
         username: doc.username,
@@ -31,11 +47,11 @@ export function normalizeUser(doc: UserDocument): User {
     }
 }
 
-export function normalizeUsers(rawUsers: UserDocument[]): User[] {
+export function normalizeUsers(rawUsers: UserLike[]): User[] {
     return rawUsers.map(normalizeUser)
 }
 
-export function normalizePublicUser(doc: UserDocument) {
+export function normalizePublicUser(doc: UserLike) {
     return {
         id: doc._id.toString(),
         username: doc.username,
