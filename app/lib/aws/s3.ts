@@ -19,24 +19,6 @@ function getS3Client() {
   return _s3Client
 }
 
-export async function uploadFileToS3(file: File | Blob, folder = "uploads") {
-  const fileName = `${Date.now()}-${'name' in file ? (file as File).name : "file"}`;
-  const arrayBuffer = await file.arrayBuffer();
-  const buffer = Buffer.from(arrayBuffer);
-
-  const command = new PutObjectCommand({
-    Bucket: process.env.AWS_BUCKET_NAME!,
-    Key: `${folder}/${fileName}`,
-    Body: buffer,
-    ContentType: file.type || "application/octet-stream",
-    ACL: 'public-read',
-  });
-
-  await getS3Client().send(command);
-
-  return `https://${process.env.AWS_BUCKET_NAME}.s3.${process.env.AWS_REGION}.amazonaws.com/${folder}/${fileName}`;
-}
-
 const IMAGE_MIME: Record<string, string> = {
   jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp',
 }
