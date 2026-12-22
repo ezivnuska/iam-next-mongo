@@ -55,3 +55,21 @@ export function serializeGame(game: RawGame): SerializedGame {
 export function serializeGames(games: RawGame[]): SerializedGame[] {
   return games.map(serializeGame);
 }
+
+// Returns a copy of players with every hand cleared except the specified viewer's.
+export function sanitizePlayers(players: Player[], viewerPlayerId?: string): Player[] {
+  return players.map(p => ({
+    ...p,
+    hand: p.id === viewerPlayerId ? p.hand : [],
+  }));
+}
+
+// Safe for broadcast to all connected clients — no deck, no hole cards.
+export function sanitizeGameForBroadcast(game: SerializedGame): SerializedGame {
+  return { ...game, deck: [], players: sanitizePlayers(game.players) };
+}
+
+// Safe for unicast to a specific player — includes only their own hole cards.
+export function sanitizeGameForPlayer(game: SerializedGame, playerId: string): SerializedGame {
+  return { ...game, deck: [], players: sanitizePlayers(game.players, playerId) };
+}

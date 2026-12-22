@@ -2,7 +2,7 @@
 
 import { emitViaAPI, getIO } from '@/app/api/socket/io';
 import { SOCKET_EVENTS } from '@/app/lib/socket/events';
-import { serializeGame } from './game-serialization';
+import { serializeGame, sanitizeGameForBroadcast, sanitizeGameForPlayer, sanitizePlayers } from './game-serialization';
 import type { PokerGameDocument } from '@/app/games/poker/lib/models/poker-game';
 import type {
   PokerNotificationPayload,
@@ -17,17 +17,22 @@ type SocketData = { userId?: string; username?: string };
 export class PokerSocketEmitter {
   static async emitStateUpdate(game: PokerGameDocument) {
     const serialized = serializeGame(game);
-    await emitViaAPI(SOCKET_EVENTS.POKER_STATE_UPDATE, serialized);
+    await emitViaAPI(SOCKET_EVENTS.POKER_STATE_UPDATE, sanitizeGameForBroadcast(serialized));
+    for (const player of serialized.players) {
+      if (player.hand?.length && player.id) {
+        await emitViaAPI(SOCKET_EVENTS.POKER_STATE_UPDATE, sanitizeGameForPlayer(serialized, player.id), `user:${player.id}`);
+      }
+    }
   }
 
   static async emitStateUpdateToUser(game: PokerGameDocument, userId: string) {
     const serialized = serializeGame(game);
-    await emitViaAPI(SOCKET_EVENTS.POKER_STATE_UPDATE, serialized, `user:${userId}`);
+    await emitViaAPI(SOCKET_EVENTS.POKER_STATE_UPDATE, sanitizeGameForPlayer(serialized, userId), `user:${userId}`);
   }
 
   static async emitGameCreated(game: PokerGameDocument) {
     const serialized = serializeGame(game);
-    await emitViaAPI(SOCKET_EVENTS.POKER_GAME_CREATED, serialized);
+    await emitViaAPI(SOCKET_EVENTS.POKER_GAME_CREATED, sanitizeGameForBroadcast(serialized));
   }
 
   static async emitGameDeleted(gameId: string) {
@@ -37,13 +42,20 @@ export class PokerSocketEmitter {
   static async emitPlayerJoined(payload: {
     player: Pick<PokerPlayer, 'id' | 'username' | 'chipCount' | 'hand'>; players: PokerPlayer[]; playerCount: number; lockTime?: string; actionHistory: unknown[];
   }) {
-    await emitViaAPI(SOCKET_EVENTS.POKER_PLAYER_JOINED, payload);
+    await emitViaAPI(SOCKET_EVENTS.POKER_PLAYER_JOINED, {
+      ...payload,
+      player: { ...payload.player, hand: [] },
+      players: sanitizePlayers(payload.players),
+    });
   }
 
   static async emitPlayerLeft(payload: {
     playerId: string; players: PokerPlayer[]; playerCount: number; gameReset?: boolean; actionHistory: unknown[];
   }) {
-    await emitViaAPI(SOCKET_EVENTS.POKER_PLAYER_LEFT, payload);
+    await emitViaAPI(SOCKET_EVENTS.POKER_PLAYER_LEFT, {
+      ...payload,
+      players: sanitizePlayers(payload.players),
+    });
   }
 
   static async emitPlayerPresenceUpdated(payload: { playerId: string; isAway: boolean }) {
@@ -54,7 +66,10 @@ export class PokerSocketEmitter {
     locked: true; stage: number; players: PokerPlayer[]; currentPlayerIndex: number;
     lockTime?: string; pot?: PokerBet[]; playerBets?: number[]; actionHistory?: unknown[];
   }) {
-    await emitViaAPI(SOCKET_EVENTS.POKER_GAME_LOCKED, payload);
+    await emitViaAPI(SOCKET_EVENTS.POKER_GAME_LOCKED, {
+      ...payload,
+      players: sanitizePlayers(payload.players),
+    });
   }
 
   static async emitGameUnlocked(payload: {
@@ -68,25 +83,47 @@ export class PokerSocketEmitter {
     pot: PokerBet[]; playerBets: number[]; currentPlayerIndex: number;
     dealerButtonPosition?: number; actionHistory: unknown[]; winner?: PokerWinner;
   }) {
-    await emitViaAPI(SOCKET_EVENTS.POKER_STATE_UPDATE, payload);
+    await emitViaAPI(SOCKET_EVENTS.POKER_STATE_UPDATE, {
+      ...payload,
+      players: sanitizePlayers(payload.players),
+    });
   }
 
   static async emitBetPlaced(payload: {
     playerIndex: number; chipCount: number; pot: PokerBet[]; playerBets: number[];
     currentPlayerIndex: number; actionHistory: unknown[]; players?: PokerPlayer[];
   }) {
-    await emitViaAPI(SOCKET_EVENTS.POKER_BET_PLACED, payload);
+    await emitViaAPI(SOCKET_EVENTS.POKER_BET_PLACED, {
+      ...payload,
+      players: payload.players ? sanitizePlayers(payload.players) : undefined,
+    });
   }
 
   static async emitCardsDealt(payload: {
     stage: number; communalCards: PokerCard[]; deckCount: number;
     players?: PokerPlayer[]; currentPlayerIndex?: number;
   }) {
-    await emitViaAPI(SOCKET_EVENTS.POKER_CARDS_DEALT, payload);
+    await emitViaAPI(SOCKET_EVENTS.POKER_CARDS_DEALT, {
+      ...payload,
+      players: payload.players ? sanitizePlayers(payload.players) : undefined,
+    });
+    if (payload.players) {
+      for (const player of payload.players) {
+        if (player.hand?.length && player.id) {
+          await emitViaAPI(SOCKET_EVENTS.POKER_CARDS_DEALT, {
+            ...payload,
+            players: sanitizePlayers(payload.players, player.id),
+          }, `user:${player.id}`);
+        }
+      }
+    }
   }
 
   static async emitRoundComplete(payload: { winner: PokerWinner; players: PokerPlayer[] }) {
-    await emitViaAPI(SOCKET_EVENTS.POKER_ROUND_COMPLETE, payload);
+    await emitViaAPI(SOCKET_EVENTS.POKER_ROUND_COMPLETE, {
+      ...payload,
+      players: sanitizePlayers(payload.players),
+    });
   }
 
   static async emitDealerButtonMoved(payload: { dealerButtonPosition: number }) {
