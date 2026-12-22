@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { FormInput } from '@iam/ui';
 import { useUser } from '@/app/lib/providers/user-provider';
 import { deleteAccount } from '@/app/lib/actions/account';
 
@@ -56,12 +57,13 @@ export default function DeleteAccountSection() {
             <p className='text-sm text-gray-300'>
                 Type <span className='font-mono font-semibold'>{username}</span> to confirm.
             </p>
-            <input
+            <FormInput
                 type='text'
                 value={input}
                 onChange={e => setInput(e.target.value)}
                 placeholder={username}
-                className='w-full max-w-xs border border-gray-600 bg-gray-800 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 placeholder:text-gray-500'
+                className='w-full max-w-xs'
+                ring='red'
                 disabled={loading}
                 autoFocus
             />

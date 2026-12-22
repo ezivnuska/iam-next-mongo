@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef, useCallback } from 'react'
+import { FormTextarea } from '@iam/ui'
 
 type ComposeFormProps = {
   onSend: (text: string) => Promise<void>
@@ -39,7 +40,7 @@ export default function ComposeForm({ onSend, disabled }: ComposeFormProps) {
 
   return (
     <div className='p-3 border-t border-gray-700 flex gap-2 items-end'>
-      <textarea
+      <FormTextarea
         ref={textareaRef}
         value={text}
         onChange={(e) => setText(e.target.value)}
@@ -47,7 +48,8 @@ export default function ComposeForm({ onSend, disabled }: ComposeFormProps) {
         placeholder='Write a message...'
         disabled={sending || disabled}
         rows={1}
-        className='flex-1 px-3 py-2 border border-gray-600 rounded-2xl text-sm resize-none focus:outline-none focus:ring-2 focus:ring-sky-500 bg-gray-800 text-white placeholder:text-gray-500 max-h-32 overflow-y-auto'
+        shape='pill'
+        className='flex-1 text-sm max-h-32 overflow-y-auto'
         style={{ minHeight: '36px' }}
       />
       <button

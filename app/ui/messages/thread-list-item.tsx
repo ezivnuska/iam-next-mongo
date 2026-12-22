@@ -1,6 +1,6 @@
 'use client'
 
-import { UserAvatar } from '@iam/ui'
+import { UserAvatar, Badge } from '@iam/ui'
 import { formatRelativeTime } from '@/app/lib/utils/format-date'
 import { useUser } from '@/app/lib/providers/user-provider'
 import type { MessageThread } from '@/app/lib/definitions/message'
@@ -52,11 +52,7 @@ export default function ThreadListItem({ thread, isActive, onSelect }: ThreadLis
           >
             {isSelf ? `You: ${lastMessage.text}` : lastMessage.text}
           </p>
-          {unreadCount > 0 && (
-            <span className='shrink-0 w-5 h-5 flex items-center justify-center rounded-full bg-blue-500 text-white text-xs font-semibold'>
-              {unreadCount > 9 ? '9+' : unreadCount}
-            </span>
-          )}
+          <Badge count={unreadCount} color='blue' size='md' />
         </div>
       </div>
     </button>

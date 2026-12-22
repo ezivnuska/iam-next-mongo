@@ -3,6 +3,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Alert, FormTextarea } from '@iam/ui'
 import type { CommentRefType } from '@/app/lib/definitions/comment'
 
 type CommentFormProps = {
@@ -50,18 +51,14 @@ export default function CommentForm({
 
 	return (
 		<form onSubmit={handleSubmit} className="w-full">
-			{error && (
-				<div className="mb-3 p-3 bg-red-900/50 border border-red-700 text-red-300 rounded-lg text-sm">
-					{error}
-				</div>
-			)}
+			{error && <Alert className='mb-3'>{error}</Alert>}
 			<div className="flex gap-2">
-				<textarea
+				<FormTextarea
 					value={content}
 					onChange={(e) => setContent(e.target.value)}
 					placeholder={placeholder}
 					disabled={isSubmitting}
-					className="flex-1 min-h-[80px] px-3 py-2 border border-gray-600 bg-gray-800 text-white rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent disabled:bg-gray-700 disabled:cursor-not-allowed placeholder:text-gray-500"
+					className="flex-1 min-h-[80px]"
 					rows={3}
 				/>
 			</div>

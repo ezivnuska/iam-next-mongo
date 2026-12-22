@@ -1,6 +1,7 @@
 'use client';
 
 import clsx from 'clsx';
+import Badge from './badge';
 
 export interface TabItem {
     value: string;
@@ -38,11 +39,7 @@ export default function TabBar({ tabs, activeTab, onTabChange }: TabBarProps) {
                         <div className='flex items-center'>
                             <div className='relative shrink-0'>
                                 <tab.icon className='w-6 h-6' />
-                                {!!tab.badge && tab.badge > 0 && (
-                                    <span className='absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full text-[8px] font-bold flex items-center justify-center leading-none'>
-                                        {tab.badge > 9 ? '9+' : tab.badge}
-                                    </span>
-                                )}
+                                {!!tab.badge && <Badge count={tab.badge} overlay />}
                             </div>
                             <span className={clsx(
                                 'text-sm font-semibold whitespace-nowrap transition-all duration-300 overflow-hidden',
