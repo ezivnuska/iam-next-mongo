@@ -169,43 +169,31 @@ async function executeScheduledAction(gameId: string) {
       let betAmount: number;
 
       const { fold, placeBet } = await import('../actions/poker-game-controller');
-      const { PokerSocketEmitter } = await import('@/app/games/lib/utils/socket-helper');
 
+      // placeBet() calls finalizeActionAndContinue() which emits a full state update —
+      // no additional emitGameActionResults needed for timer-triggered actions.
       switch (actionToExecute) {
-        case 'fold': {
+        case 'fold':
           await fold(gameId, targetPlayerId, true);
-          // fold() emits all required notifications and state updates internally;
-          // no additional emissions needed here.
           break;
-        }
-        case 'call': {
+        case 'call':
           betAmount = selectedBetAmount !== undefined ? selectedBetAmount : currentBet;
-          const resultCall = await placeBet(gameId, targetPlayerId, betAmount, true);
-          await PokerSocketEmitter.emitGameActionResults(resultCall.events);
+          await placeBet(gameId, targetPlayerId, betAmount, true);
           break;
-        }
-        case 'check': {
-          const resultCheck = await placeBet(gameId, targetPlayerId, 0, true);
-          await PokerSocketEmitter.emitGameActionResults(resultCheck.events);
+        case 'check':
+          await placeBet(gameId, targetPlayerId, 0, true);
           break;
-        }
-        case 'bet': {
+        case 'bet':
           betAmount = selectedBetAmount !== undefined ? selectedBetAmount : 1;
-          const resultBet = await placeBet(gameId, targetPlayerId, betAmount, true);
-          await PokerSocketEmitter.emitGameActionResults(resultBet.events);
+          await placeBet(gameId, targetPlayerId, betAmount, true);
           break;
-        }
-        case 'raise': {
+        case 'raise':
           betAmount = selectedBetAmount !== undefined ? selectedBetAmount : (currentBet + 1);
-          const resultRaise = await placeBet(gameId, targetPlayerId, betAmount, true);
-          await PokerSocketEmitter.emitGameActionResults(resultRaise.events);
+          await placeBet(gameId, targetPlayerId, betAmount, true);
           break;
-        }
-        default: {
+        default:
           betAmount = selectedBetAmount !== undefined ? selectedBetAmount : 1;
-          const resultDefault = await placeBet(gameId, targetPlayerId, betAmount, true);
-          await PokerSocketEmitter.emitGameActionResults(resultDefault.events);
-        }
+          await placeBet(gameId, targetPlayerId, betAmount, true);
       }
 
       // Note: placeBet() already handles starting the next timer internally
@@ -409,13 +397,6 @@ export async function setTurnTimerAction(
     // Timer might have been cleared or doesn't exist
     return game.toObject();
   }
-
-  // Emit event to notify all clients
-  const { PokerSocketEmitter } = await import('@/app/games/lib/utils/socket-helper');
-  await PokerSocketEmitter.emitTimerActionSet({
-    playerId,
-    action,
-  });
 
   return updatedGame.toObject();
 }

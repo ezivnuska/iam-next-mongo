@@ -46,33 +46,23 @@ export async function finalizeActionAndContinue(
   // so no other operation can interleave. We pass the re-fetched game directly
   // to handleReadyForNextTurn, eliminating the release-then-reacquire race window.
   setTimeout(async () => {
+    const { releaseGameLock } = await import('../locking/game-lock-utils');
     try {
       const { PokerGame } = await import('@/app/games/poker/lib/models/poker-game');
       const freshGame = await PokerGame.findById(gameId);
       if (!freshGame) {
-        const { releaseGameLock } = await import('../locking/game-lock-utils');
         await releaseGameLock(gameId);
         return;
       }
-
       const { handleReadyForNextTurn } = await import('../turn/turn-handler');
-      try {
-        await handleReadyForNextTurn(gameId, freshGame);
-      } catch (error: unknown) {
-        const { releaseGameLock } = await import('../locking/game-lock-utils');
-        await releaseGameLock(gameId);
-        if (error instanceof Error && (error.name === 'VersionError' || error.message?.includes('version'))) {
-          // Silent - expected during concurrent operations
-        } else {
-          console.error(`[${actionType.toUpperCase()}] Turn advancement error:`, error);
-        }
+      await handleReadyForNextTurn(gameId, freshGame);
+    } catch (error: unknown) {
+      await releaseGameLock(gameId).catch(() => {});
+      if (error instanceof Error && (error.name === 'VersionError' || error.message?.includes('version'))) {
+        // Silent - expected during concurrent operations
+      } else {
+        console.error(`[${actionType.toUpperCase()}] Turn advancement error:`, error);
       }
-    } catch (outerError: unknown) {
-      console.error(`[${actionType.toUpperCase()}] Failed to advance turn:`, outerError);
-      try {
-        const { releaseGameLock } = await import('../locking/game-lock-utils');
-        await releaseGameLock(gameId);
-      } catch {}
     }
   }, POKER_TIMERS.PLAYER_ACTION_NOTIFICATION_DURATION_MS);
 }

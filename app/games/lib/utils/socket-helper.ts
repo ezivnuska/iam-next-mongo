@@ -82,17 +82,6 @@ export class PokerSocketEmitter {
     await emitViaAPI(SOCKET_EVENTS.POKER_GAME_UNLOCKED, payload);
   }
 
-  static async emitGameRestart(payload: {
-    stage: number; locked: boolean; players: PokerPlayer[]; communalCards: PokerCard[];
-    pot: PokerBet[]; playerBets: number[]; currentPlayerIndex: number;
-    dealerButtonPosition?: number; actionHistory: unknown[]; winner?: PokerWinner;
-  }) {
-    await emitViaAPI(SOCKET_EVENTS.POKER_STATE_UPDATE, {
-      ...payload,
-      players: sanitizePlayers(payload.players),
-    });
-  }
-
   static async emitBetPlaced(payload: {
     playerIndex: number; chipCount: number; pot: PokerBet[]; playerBets: number[];
     currentPlayerIndex: number; actionHistory: unknown[]; players?: PokerPlayer[];
@@ -156,19 +145,6 @@ export class PokerSocketEmitter {
     await emitViaAPI(SOCKET_EVENTS.POKER_ACTION_TIMER_CLEARED, {});
   }
 
-  static async emitTimerActionSet(payload: {
-    playerId: string; action: 'fold' | 'call' | 'check' | 'bet' | 'raise';
-  }) {
-    await emitViaAPI(SOCKET_EVENTS.POKER_ACTION_TIMER_ACTION_SET, payload);
-  }
-
-  static async emitGameNotification(payload: {
-    message: string; type: 'blind' | 'deal' | 'action' | 'info';
-    duration?: number; excludeUserId?: string;
-  }) {
-    const { excludeUserId, ...data } = payload;
-    await emitViaAPI(SOCKET_EVENTS.POKER_GAME_NOTIFICATION, data, undefined, excludeUserId);
-  }
 
   static async emitGameActionResults(results: {
     betPlaced?: Parameters<typeof PokerSocketEmitter.emitBetPlaced>[0];

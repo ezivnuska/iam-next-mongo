@@ -84,11 +84,6 @@ export const SOCKET_EVENTS = {
 	POKER_ACTION_TIMER_PAUSED: 'poker:action_timer_paused',
 	POKER_ACTION_TIMER_RESUMED: 'poker:action_timer_resumed',
 	POKER_ACTION_TIMER_CLEARED: 'poker:action_timer_cleared',
-	POKER_ACTION_TIMER_ACTION_SET: 'poker:action_timer_action_set',
-
-	// Poker events - Game notifications (legacy - being phased out)
-	POKER_GAME_NOTIFICATION: 'poker:game_notification',
-
 	// Poker events - Notification events (new event-based system)
 	POKER_NOTIFICATION: 'poker:notification', // Generic notification event
 	POKER_NOTIFICATION_CANCELED: 'poker:notification_canceled', // Cancel active notification
