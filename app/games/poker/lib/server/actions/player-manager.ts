@@ -189,7 +189,7 @@ export async function handlePlayerJoin(
       username: username || 'Guest',
     }, options);
 
-    // Manage AI: add on first human join, remove on second human join
+    // Manage AI: add immediately on first human join, remove on second human join
     const humanCount = (gameState.players as Player[]).filter((p: Player) => !p.isAI).length;
     const hasAI = (gameState.players as Player[]).some((p: Player) => p.isAI);
 
@@ -198,8 +198,8 @@ export async function handlePlayerJoin(
         const { removeAIPlayerFromGame } = await import('../ai/ai-player-manager');
         await removeAIPlayerFromGame(gameId);
       }
-      const { queueWaitingForHumansNotification } = await import('../notifications/notification-queue-manager');
-      await queueWaitingForHumansNotification(gameId);
+      const { addAIPlayerToGame } = await import('../ai/ai-player-manager');
+      await addAIPlayerToGame(gameId);
     } else if (humanCount >= 2 && hasAI) {
       const { removeAIPlayerFromGame } = await import('../ai/ai-player-manager');
       await removeAIPlayerFromGame(gameId);
