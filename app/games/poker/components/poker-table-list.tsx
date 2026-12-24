@@ -178,7 +178,7 @@ export default function PokerTableList({
             ? undefined
             : getPlayerNotification(slot.player.id)?.message;
         return (
-            <div key={slot.player.id} className='min-w-0 flex flex-col items-center justify-center border border-white'>
+            <div key={slot.player.id} className='min-w-0 flex flex-col items-center justify-center'>
                 <PlayerRow
                     player={slot.player}
                     isCurrentUser={isCurrentUser}
@@ -233,7 +233,7 @@ export default function PokerTableList({
 
             {/* Player list */}
             {(hasHumanPlayers || locked) && players.length > 0 && (
-                <div className={clsx('flex flex-row mt-2 rounded-lg gap-2 p-0.5 border border-dashed border-white', isLandscape ? 'justify-evenly' : 'justify-between')}>
+                <div className={clsx('flex flex-row mt-2 gap-2', isLandscape ? 'justify-evenly' : 'justify-between')}>
                     {renderSlots()}
                 </div>
             )}
