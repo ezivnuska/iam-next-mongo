@@ -145,7 +145,7 @@ export default function PokerTableList({
     const winnerPlayer = winner ? players.find(p => p.id === winner.winnerId) : undefined;
     const showWinnerHand = !!winnerPlayer && winnerPlayer.hand.length > 0 && winnerPlayer.id !== user?.id;
 
-    const renderSlots = (vertical: boolean) => slots.map(slot => {
+    const renderSlots = () => slots.map(slot => {
         if (slot.type === 'empty') return null;
         if (slot.player.isAI && !locked && !hasHumanPlayers) return null;
         const isCurrentUser = user?.id === slot.player.id;
@@ -170,7 +170,6 @@ export default function PokerTableList({
                     isCurrentUser={isCurrentUser}
                     isDealer={slot.slotIndex === dealerButtonPosition}
                     className={stateClasses}
-                    vertical={vertical}
                 />
                 <div className='h-5 flex items-center justify-center'>
                     {actionLabel && (
@@ -223,7 +222,7 @@ export default function PokerTableList({
             {/* Player list */}
             {(hasHumanPlayers || locked) && players.length > 0 && (
                 <div className='flex flex-1 flex-row mt-2 rounded-lg gap-2 p-0.5 border border-dashed border-white'>
-                    {renderSlots(true)}
+                    {renderSlots()}
                 </div>
             )}
 
