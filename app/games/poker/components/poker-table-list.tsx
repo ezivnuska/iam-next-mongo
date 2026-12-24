@@ -2,7 +2,7 @@
 
 import clsx from 'clsx';
 import { useMemo, useEffect, useState } from 'react';
-import { usePlayers, useGameState, useViewers, usePokerActions } from '@/app/games/poker/lib/providers/poker-provider';
+import { usePlayers, useGameState, useViewers } from '@/app/games/poker/lib/providers/poker-provider';
 import { useUser } from '@/app/lib/providers/user-provider';
 import { evaluateHand } from '@/app/games/poker/lib/utils/poker';
 import CommunalCards from './communal-cards';
@@ -10,7 +10,6 @@ import Pot from './pot';
 import PlayerControlsBar from './player-controls-bar';
 import PlayerRow from './player-row';
 import { StaleGameModal } from './stale-game-modal';
-import GameCenterDisplay from './game-center-display';
 import Lobby from './lobby';
 import CountdownDisplay from './countdown-display';
 import { useNotifications } from '@/app/games/poker/lib/providers/notification-provider';
@@ -47,7 +46,6 @@ interface PokerTableListProps {
     handleStaleReset: () => void;
     canJoin: boolean;
     onJoin: () => void;
-    onLeave?: () => void;
     theme?: 'default' | 'neumorph';
     spectators?: Array<{ userId: string; username: string }>;
 }
@@ -59,13 +57,11 @@ export default function PokerTableList({
     handleStaleReset,
     canJoin,
     onJoin,
-    onLeave,
     theme,
     spectators = [],
 }: PokerTableListProps) {
     const { players } = usePlayers();
     const { locked, currentPlayerIndex, dealerButtonPosition, winner, communalCards, actionTimer } = useGameState();
-    const { startGame } = usePokerActions();
     const { currentNotification } = useNotifications();
 
     const winningIds = useMemo(() => {
@@ -202,7 +198,7 @@ export default function PokerTableList({
         );
     });
 
-    const showGameHeader = isCountingDown || isWaitingForStart || !canJoin || !!winnerMessage;
+    const showGameHeader = !!winnerMessage || isCountingDown || (!canJoin && !isWaitingForStart);
 
     return (
         <div
@@ -232,24 +228,6 @@ export default function PokerTableList({
                                     : null
                         }
                     </div>
-                    <div className='flex items-center shrink-0 gap-1'>
-                        {isWaitingForStart && !canJoin && (
-                            <button
-                                onClick={startGame}
-                                className='px-3 py-1 rounded-full bg-green-500 hover:bg-green-400 active:bg-green-600 text-white text-xs font-semibold transition-colors'
-                            >
-                                New Game
-                            </button>
-                        )}
-                        {!locked && onLeave && (
-                            <button
-                                onClick={onLeave}
-                                className='text-xs text-white/50 hover:text-white transition-colors px-2 py-1'
-                            >
-                                Leave
-                            </button>
-                        )}
-                    </div>
                 </div>
             )}
 
@@ -262,7 +240,6 @@ export default function PokerTableList({
 
             {/* Game area */}
             <div className='relative flex flex-1 min-h-0 flex-col gap-4 px-4 py-2'>
-                <GameCenterDisplay canJoin={canJoin && !winnerMessage} onJoin={onJoin} />
 
                 {isLandscape ? (
                     /* Landscape: two columns */
@@ -285,11 +262,9 @@ export default function PokerTableList({
                 )}
             </div>
 
-            {spectators.length > 0 && (
-                <div className='px-4 pb-2'>
-                    <Lobby spectators={spectators} />
-                </div>
-            )}
+            <div className='px-4 pb-2'>
+                <Lobby spectators={spectators} canJoin={canJoin && !winnerMessage} onJoin={onJoin} />
+            </div>
 
             {showStaleModal && <StaleGameModal onResetTriggered={handleStaleReset} />}
         </div>

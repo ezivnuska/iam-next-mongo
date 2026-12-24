@@ -212,8 +212,8 @@ export default function PokerTable() {
 
   const seatedIds = useMemo(() => new Set(players.filter(p => !p.isAI).map(p => p.id)), [players]);
   const displayedWatchers = useMemo(
-    () => watcherList.filter(w => !seatedIds.has(w.userId) && w.userId !== user?.id),
-    [watcherList, seatedIds, user?.id]
+    () => watcherList.filter(w => !seatedIds.has(w.userId)),
+    [watcherList, seatedIds]
   );
   const headerExtraNode = useMemo(
     () => (
@@ -274,7 +274,6 @@ export default function PokerTable() {
         handleStaleReset={handleStaleReset}
         canJoin={canJoin}
         onJoin={handleJoinClick}
-        onLeave={userGameInfo.isUserInGame ? handleLeave : undefined}
         theme={theme}
         spectators={displayedWatchers}
       />
