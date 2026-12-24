@@ -11,7 +11,6 @@ import PlayerControlsBar from './player-controls-bar';
 import PlayerRow from './player-row';
 import { StaleGameModal } from './stale-game-modal';
 import GameCenterDisplay from './game-center-display';
-import WinnerOverlay from './winner-overlay';
 import CountdownDisplay from './countdown-display';
 import { useNotifications } from '@/app/games/poker/lib/providers/notification-provider';
 import { usePlayerNotifications } from '@/app/games/poker/lib/providers/player-notification-provider';
@@ -172,6 +171,7 @@ export default function PokerTableList({
                     isDealer={slot.slotIndex === dealerButtonPosition}
                     className={stateClasses}
                     reverse={slot.slotIndex === lastVisibleSlotIndex}
+                    winningIds={winnerCards?.winningIds}
                 />
                 <div className='h-5 flex items-center justify-center'>
                     {actionLabel && (
@@ -184,7 +184,7 @@ export default function PokerTableList({
         );
     });
 
-    const showGameHeader = isCountingDown || !canJoin;
+    const showGameHeader = isCountingDown || !canJoin || !!winnerMessage;
 
     return (
         <div
@@ -205,9 +205,11 @@ export default function PokerTableList({
                         />
                     )}
                     <div className='flex-1 flex items-center justify-center'>
-                        {isCountingDown
-                            ? <CountdownDisplay message={countdownMessage} />
-                            : <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={handleActionTaken} />
+                        {winnerMessage
+                            ? <span className='text-white text-sm font-semibold text-center px-4'>{winnerMessage}</span>
+                            : isCountingDown
+                                ? <CountdownDisplay message={countdownMessage} />
+                                : <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={handleActionTaken} />
                         }
                     </div>
                     {!locked && onLeave && (
@@ -230,7 +232,6 @@ export default function PokerTableList({
 
             {/* Game area */}
             <div className='relative flex flex-1 min-h-0 flex-col gap-4 px-4 py-2'>
-                <WinnerOverlay message={winnerMessage} winnerCards={winnerCards} />
                 <GameCenterDisplay canJoin={canJoin && !winnerMessage} onJoin={onJoin} />
 
                 {isLandscape ? (
@@ -242,11 +243,9 @@ export default function PokerTableList({
                         </div>
                         {/* Col 2 (expand): communal cards */}
                         <div className='flex-1 flex flex-col min-h-0'>
-                            {!winner && (
-                                <div className='flex-1 flex items-center justify-center min-h-0'>
-                                    <CommunalCards />
-                                </div>
-                            )}
+                            <div className='flex-1 flex items-center justify-center min-h-0'>
+                            <CommunalCards winningIds={winnerCards?.winningIds} />
+                        </div>
                         </div>
                     </div>
                 ) : (
@@ -257,11 +256,9 @@ export default function PokerTableList({
                             <Pot />
                         </div>
                         {/* Communal cards */}
-                        {!winner && (
-                            <div className='flex justify-center'>
-                                <CommunalCards />
-                            </div>
-                        )}
+                        <div className='flex justify-center'>
+                            <CommunalCards winningIds={winnerCards?.winningIds} />
+                        </div>
                     </>
                 )}
             </div>

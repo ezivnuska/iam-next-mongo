@@ -18,6 +18,7 @@ interface PlayerRowProps {
     isDealer: boolean;
     className?: string;
     reverse?: boolean;
+    winningIds?: Set<string>;
 }
 
 export default function PlayerRow({
@@ -26,6 +27,7 @@ export default function PlayerRow({
     isDealer,
     className,
     reverse,
+    winningIds,
 }: PlayerRowProps) {
     const { winner, locked } = useGameState();
     const isLandscape = useScreenOrientation() === 'landscape';
@@ -49,7 +51,7 @@ export default function PlayerRow({
     const handRow = (
         <div className='flex flex-1 flex-row items-center justify-center px-1.5 pb-1'>
             {showFaceUp
-                ? <div className={handScale}><Hand cards={player.hand} hidden={false} /></div>
+                ? <div className={handScale}><Hand cards={player.hand} hidden={false} winningIds={winningIds} /></div>
                 : isCurrentUser
                     ? <div className='h-28' />
                     : <div className={handScale}><Hand cards={HIDDEN_HAND} hidden={true} /></div>
