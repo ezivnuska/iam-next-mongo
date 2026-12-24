@@ -88,8 +88,24 @@ export const createStateUpdateHandler = (deps: SocketHandlerDeps) => {
       }
     }
 
+    // If the broadcast strips the current user's hand (unicast follows shortly after),
+    // preserve the existing hand to avoid a visible flicker.
+    const userId = deps.user?.id;
+    let playersUpdate = payload.players;
+    if (userId && payload.locked && !payload.winner) {
+      const incomingMe = payload.players.find(p => p.id === userId);
+      if (incomingMe && !incomingMe.hand?.length) {
+        const existingMe = deps.stateRef.current.players.find(p => p.id === userId);
+        if (existingMe?.hand?.length) {
+          playersUpdate = payload.players.map(p =>
+            p.id === userId ? { ...p, hand: existingMe.hand } : p
+          );
+        }
+      }
+    }
+
     // Update all state to prevent sync issues
-    deps.updaters.updatePlayers(payload.players);
+    deps.updaters.updatePlayers(playersUpdate);
     deps.updaters.updateBettingState(payload.pot, payload.playerBets || [], payload.currentPlayerIndex || 0);
     deps.updaters.updateStageState(payload.stage, payload.communalCards, payload.deck, payload.stages as GameStageProps[] | undefined);
     deps.updaters.updateGameStatus(payload.locked, payload.lockTime, payload.winner);
