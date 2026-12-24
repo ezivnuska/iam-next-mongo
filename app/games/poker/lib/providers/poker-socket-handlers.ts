@@ -4,7 +4,6 @@ import type { Socket } from 'socket.io-client';
 import type { Player, Card, Bet, GameStageProps, SerializedActionTimer } from '@/app/games/poker/lib/definitions/poker';
 import type { User } from '@/app/lib/definitions';
 import { clearGuestCredentials } from '@/app/games/poker/lib/utils/guest-utils';
-import type { PokerSoundType } from '../hooks/use-poker-sounds';
 import type {
   PokerStateUpdatePayload,
   PokerGameDeletedPayload,
@@ -50,18 +49,10 @@ export interface StateUpdaters {
 export interface SocketHandlerDeps {
   stateRef: React.MutableRefObject<GameStateSnapshot>;
   updaters: StateUpdaters;
-  gameId: string | null;
-  resetGameState: () => void;
-  setAvailableGames: React.Dispatch<React.SetStateAction<Array<{ id: string; code: string; creatorId: string | null }>>>;
-  setStage: (stage: number) => void;
-  setCommunalCards: (cards: Card[]) => void;
-  setWinner: (winner?: PokerWinner) => void;
   setActionTimer: React.Dispatch<React.SetStateAction<SerializedActionTimer | undefined>>;
   setActionHistory: (history: unknown[]) => void;
   setIsActionProcessing: (processing: boolean) => void;
   setPendingAction: (action: { type: 'bet' | 'fold' | 'call' | 'raise'; playerId: string } | null) => void;
-  setAutoAdvanceMode?: (mode: boolean) => void;
-  playSound: (sound: PokerSoundType) => void;
   user?: User | null;
   setUser?: (user: User | null) => void;
 }
@@ -118,10 +109,6 @@ export const createStateUpdateHandler = (deps: SocketHandlerDeps) => {
       deps.setActionTimer(payload.actionTimer as SerializedActionTimer);
     }
 
-    if (payload.autoAdvanceMode !== undefined) {
-      deps.setAutoAdvanceMode?.(payload.autoAdvanceMode);
-    }
-
     // Clear action processing state (used for fold action which triggers full state update)
     deps.setIsActionProcessing(false);
     deps.setPendingAction(null);
@@ -153,8 +140,7 @@ export const createGameDeletedHandler = (
   return (payload: PokerGameDeletedPayload) => {
     setAvailableGames(prev => prev.filter(g => g.id !== payload.gameId));
 
-    // If the deleted game is the current game OR gameId is null (viewing a game without tracking ID), reset game state
-    if (gameId === payload.gameId || gameId === null) {
+    if (gameId === payload.gameId) {
       resetGameState();
     }
   };
@@ -219,12 +205,12 @@ export const createBetPlacedHandler = (
   setActionHistory: (history: unknown[]) => void,
   setIsActionProcessing: (processing: boolean) => void,
   setPendingAction: (action: { type: 'bet' | 'fold' | 'call' | 'raise'; playerId: string } | null) => void,
-  updatePlayers?: (players: Player[]) => void
+  updatePlayers: (players: Player[]) => void
 ) => {
   return (payload: PokerBetPlacedPayload) => {
     updateBettingState(payload.pot, payload.playerBets, payload.currentPlayerIndex);
 
-    if (payload.players && updatePlayers) {
+    if (payload.players) {
       updatePlayers(payload.players);
     }
 
@@ -241,15 +227,15 @@ export const createBetPlacedHandler = (
 
 export const createCardsDealtHandler = (
   updateStageState: (stage: number, communalCards: Card[], deck: Card[], stages?: GameStageProps[]) => void,
-  updatePlayers?: (players: Player[]) => void,
-  setCurrentPlayerIndex?: (index: number) => void
+  updatePlayers: (players: Player[]) => void,
+  setCurrentPlayerIndex: (index: number) => void
 ) => {
   return (payload: PokerCardsDealtPayload) => {
-    if (payload.currentPlayerIndex !== undefined && setCurrentPlayerIndex) {
+    if (payload.currentPlayerIndex !== undefined) {
       setCurrentPlayerIndex(payload.currentPlayerIndex);
     }
 
-    if (payload.players && updatePlayers) {
+    if (payload.players) {
       updatePlayers(payload.players);
     }
 

@@ -5,7 +5,7 @@
 import { useEffect } from 'react';
 import type { Socket } from 'socket.io-client';
 import { SOCKET_EVENTS } from '@/app/lib/socket/events';
-import type { Player, Card, SerializedActionTimer } from '@/app/games/poker/lib/definitions/poker';
+import type { SerializedActionTimer } from '@/app/games/poker/lib/definitions/poker';
 import type { PokerWinner } from '@/app/lib/socket/events';
 import type { User } from '@/app/lib/definitions';
 
@@ -30,7 +30,6 @@ import {
   type GameStateSnapshot,
   type StateUpdaters,
 } from './poker-socket-handlers';
-import type { PokerSoundType } from '../hooks/use-poker-sounds';
 
 /**
  * Dependencies required for socket effects
@@ -45,13 +44,11 @@ export interface PokerSocketEffectsDeps {
   resetGameState: () => void;
   setAvailableGames: React.Dispatch<React.SetStateAction<Array<{ id: string; code: string; creatorId: string | null }>>>;
   setStage: (stage: number) => void;
-  setCommunalCards: (cards: Card[]) => void;
   setWinner: (winner?: PokerWinner) => void;
   setActionTimer: React.Dispatch<React.SetStateAction<SerializedActionTimer | undefined>>;
   setActionHistory: (history: unknown[]) => void;
   setIsActionProcessing: (processing: boolean) => void;
   setPendingAction: (action: { type: 'bet' | 'fold' | 'call' | 'raise'; playerId: string } | null) => void;
-  playSound: (sound: PokerSoundType) => void;
   setCurrentPlayerIndex: (index: number) => void;
   setDealerButtonPosition: (position: number) => void;
 }
@@ -100,13 +97,11 @@ export function usePokerSocketEffects(deps: PokerSocketEffectsDeps) {
     resetGameState,
     setAvailableGames,
     setStage,
-    setCommunalCards,
     setWinner,
     setActionTimer,
     setActionHistory,
     setIsActionProcessing,
     setPendingAction,
-    playSound,
     setCurrentPlayerIndex,
     setDealerButtonPosition,
   } = deps;
@@ -118,17 +113,10 @@ export function usePokerSocketEffects(deps: PokerSocketEffectsDeps) {
     const handleStateUpdate = createStateUpdateHandler({
       stateRef,
       updaters,
-      gameId,
-      resetGameState,
-      setAvailableGames,
-      setStage,
-      setCommunalCards,
-      setWinner,
       setActionTimer,
       setActionHistory,
       setIsActionProcessing,
       setPendingAction,
-      playSound,
       user,
       setUser,
     });
@@ -185,13 +173,11 @@ export function usePokerSocketEffects(deps: PokerSocketEffectsDeps) {
     resetGameState,
     setAvailableGames,
     setStage,
-    setCommunalCards,
     setWinner,
     setActionTimer,
     setActionHistory,
     setIsActionProcessing,
     setPendingAction,
-    playSound,
     setCurrentPlayerIndex,
     setDealerButtonPosition,
   ]);

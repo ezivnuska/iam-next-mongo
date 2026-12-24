@@ -488,13 +488,11 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     resetGameState,
     setAvailableGames,
     setStage,
-    setCommunalCards,
     setWinner,
     setActionTimer,
     setActionHistory,
     setIsActionProcessing,
     setPendingAction,
-    playSound,
     setCurrentPlayerIndex,
     setDealerButtonPosition,
   });
