@@ -158,8 +158,9 @@ async function finalizeFoldAndTriggerRestart(
   // Emit full game state update
   await PokerSocketEmitter.emitStateUpdate(game.toObject());
 
-  // NOTE: Game reset is now triggered by client after winner notification completes
-  // This prevents premature clearing of communal cards and duplicate game_starting notifications
+  // Server-side safety: reset game if client never sends POKER_WINNER_NOTIFICATION_COMPLETE
+  const { StageManager } = await import('@/app/games/poker/lib/server/flow/stage-manager');
+  StageManager.scheduleSafetyReset(gameId);
 }
 
 /**

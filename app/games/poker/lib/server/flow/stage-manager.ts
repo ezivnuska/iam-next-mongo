@@ -499,11 +499,18 @@ export class StageManager {
       });
     }
 
-    // Server-side safety: reset the game after the winner display duration even if
-    // no client ever sends POKER_WINNER_NOTIFICATION_COMPLETE (e.g. page refresh).
-    // The timer is stored so resetGameForNextRound can cancel it when the client
-    // signals first, eliminating the double-reset race condition.
     const gameId = String(game._id);
+    StageManager.scheduleSafetyReset(gameId);
+  }
+
+  /**
+   * Schedule a server-side safety reset after winner notification duration.
+   * Called by both endGame (normal path) and fold-handler (fold-win path) so that
+   * the game resets even if the client never sends POKER_WINNER_NOTIFICATION_COMPLETE.
+   * The timer is tracked in pendingResetTimers so resetGameForNextRound can cancel it
+   * when the client signals first, eliminating any double-reset race.
+   */
+  static scheduleSafetyReset(gameId: string): void {
     const resetDelay = POKER_GAME_CONFIG.WINNER_NOTIFICATION_DURATION_MS + 2000;
     const timerId = setTimeout(async () => {
       pendingResetTimers.delete(gameId);
@@ -513,10 +520,9 @@ export class StageManager {
         if (freshGame.players.length >= 2) {
           await StageManager.resetGameForNextRound(freshGame);
         } else {
-          // Fewer than 2 players remain (a player left during winner declaration).
-          // This is a legitimate leave, not a stale game — emit a state update
-          // so connected clients see the reset cleanly, without the StaleGameModal.
+          // Fewer than 2 players remain — reset cleanly without StaleGameModal
           const { resetSingletonGame } = await import('../game/singleton-game');
+          const { PokerSocketEmitter } = await import('@/app/games/lib/utils/socket-helper');
           const resetGame = await resetSingletonGame(gameId);
           await PokerSocketEmitter.emitStateUpdate(resetGame);
         }
@@ -525,7 +531,6 @@ export class StageManager {
       }
     }, resetDelay);
     pendingResetTimers.set(gameId, timerId);
-
   }
 
   /**
