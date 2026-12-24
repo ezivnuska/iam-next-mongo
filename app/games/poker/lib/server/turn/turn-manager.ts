@@ -152,7 +152,12 @@ export class TurnManager {
     const allPlayersWhoCanActHaveActed = playersWhoCanActIds.every(id => playersActed.has(id));
 
 
-    const bettingComplete = (allBetsEqual && allPlayersWhoCanActHaveActed) || playersWhoCanAct.length === 0;
+    // Also complete when only one player can act and they've acted, even if their
+    // bet exceeds remaining all-in amounts (no one left to call the overage).
+    const bettingComplete =
+      (allBetsEqual && allPlayersWhoCanActHaveActed) ||
+      playersWhoCanAct.length === 0 ||
+      (playersWhoCanAct.length === 1 && allPlayersWhoCanActHaveActed);
 
 
     return {
