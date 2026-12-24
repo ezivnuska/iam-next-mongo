@@ -6,7 +6,6 @@ import { usePlayers, useGameState, useViewers, usePokerActions } from '@/app/gam
 import { useUser } from '@/app/lib/providers/user-provider';
 import { evaluateHand } from '@/app/games/poker/lib/utils/poker';
 import CommunalCards from './communal-cards';
-import Hand from './player-hand';
 import Pot from './pot';
 import PlayerControlsBar from './player-controls-bar';
 import PlayerRow from './player-row';
@@ -65,7 +64,7 @@ export default function PokerTableList({
     theme,
 }: PokerTableListProps) {
     const { players } = usePlayers();
-    const { stage, locked, currentPlayerIndex, dealerButtonPosition, winner, communalCards, actionTimer } = useGameState();
+    const { locked, currentPlayerIndex, dealerButtonPosition, winner, communalCards, actionTimer } = useGameState();
     const { currentNotification } = useNotifications();
 
     const winnerCards = useMemo(() => {
@@ -142,8 +141,6 @@ export default function PokerTableList({
 
     const hasHumanPlayers = players.some(p => !p.isAI);
 
-    const winnerPlayer = winner ? players.find(p => p.id === winner.winnerId) : undefined;
-    const showWinnerHand = !!winnerPlayer && winnerPlayer.hand.length > 0 && winnerPlayer.id !== user?.id;
 
     const renderSlots = () => slots.map(slot => {
         if (slot.type === 'empty') return null;
@@ -221,7 +218,7 @@ export default function PokerTableList({
 
             {/* Player list */}
             {(hasHumanPlayers || locked) && players.length > 0 && (
-                <div className='flex flex-1 flex-row mt-2 rounded-lg gap-2 p-0.5 border border-dashed border-white'>
+                <div className='flex flex-row mt-2 rounded-lg gap-2 p-0.5 border border-dashed border-white'>
                     {renderSlots()}
                 </div>
             )}
@@ -233,37 +230,26 @@ export default function PokerTableList({
 
                 {isLandscape ? (
                     /* Landscape: three columns */
-                    <>
-                        <div className='flex flex-row flex-1 min-h-0 gap-4'>
-                            {/* Col 1 (fixed): pot */}
-                            <div className='w-24 flex items-center justify-center'>
-                                <Pot />
-                            </div>
-                            {/* Col 2 (expand): communal cards */}
-                            <div className='flex-1 flex flex-col min-h-0'>
-                                {!winner && (
-                                    <div className='flex-1 flex items-center justify-center min-h-0'>
-                                        <CommunalCards />
-                                    </div>
-                                )}
-                            </div>
-                            {/* Col 3 (fixed): winner hand */}
-                            <div className='w-24 flex flex-col items-center justify-center'>
-                                {showWinnerHand && <Hand cards={winnerPlayer!.hand} hidden={false} />}
-                            </div>
+                    <div className='flex flex-row flex-1 min-h-0 gap-4'>
+                        {/* Col 1 (fixed): pot */}
+                        <div className='w-24 flex items-center justify-center'>
+                            <Pot />
                         </div>
-                    </>
+                        {/* Col 2 (expand): communal cards */}
+                        <div className='flex-1 flex flex-col min-h-0'>
+                            {!winner && (
+                                <div className='flex-1 flex items-center justify-center min-h-0'>
+                                    <CommunalCards />
+                                </div>
+                            )}
+                        </div>
+                    </div>
                 ) : (
                     /* Portrait: top row + communal cards */
                     <>
-                        {/* Top row: pot | winner hand */}
-                        <div className='flex flex-row w-full items-center'>
-                            <div className='flex-1 flex items-center justify-center'>
-                                <Pot />
-                            </div>
-                            <div className='w-20 flex items-center justify-center'>
-                                {showWinnerHand && <Hand cards={winnerPlayer!.hand} hidden={false} />}
-                            </div>
+                        {/* Top row: pot */}
+                        <div className='flex flex-row w-full items-center justify-center'>
+                            <Pot />
                         </div>
                         {/* Communal cards */}
                         {!winner && (

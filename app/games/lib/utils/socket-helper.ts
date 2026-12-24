@@ -122,7 +122,7 @@ export class PokerSocketEmitter {
   static async emitRoundComplete(payload: { winner: PokerWinner; players: PokerPlayer[] }) {
     await emitViaAPI(SOCKET_EVENTS.POKER_ROUND_COMPLETE, {
       ...payload,
-      players: sanitizePlayers(payload.players),
+      players: payload.players.map(p => ({ ...p, hand: p.folded ? [] : p.hand })),
     });
   }
 

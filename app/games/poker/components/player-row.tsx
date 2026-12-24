@@ -40,13 +40,16 @@ export default function PlayerRow({
         </div>
     );
 
+    const revealHand = !!winner && !player.folded && player.hand.length > 0;
     const handRow = (
         <div className='flex flex-1 flex-row items-center justify-center px-1.5 pb-1'>
             {isCurrentUser
                 ? player.hand.length > 0
                     ? <Hand cards={player.hand} hidden={false} />
                     : <div className='h-28' />
-                : <Hand cards={HIDDEN_HAND} hidden={true} />
+                : revealHand
+                    ? <Hand cards={player.hand} hidden={false} />
+                    : <Hand cards={HIDDEN_HAND} hidden={true} />
             }
         </div>
     );
