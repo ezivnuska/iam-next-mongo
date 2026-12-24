@@ -4,7 +4,7 @@ import type { PokerGameDocument } from '../../models/poker-game';
 import { PokerGame } from '../../models/poker-game';
 import { GameStage, StageStatus, type Player } from '../../definitions/poker';
 import { POKER_GAME_CONFIG } from '../../config/poker-constants';
-import { ensureCommunalCardsComplete } from './poker-dealer';
+import { ensureCommunalCardsComplete, initializeDeck } from './poker-dealer';
 import { determineWinner } from '../../utils/poker';
 import { awardPotToWinners, savePlayerBalances } from './poker-game-flow';
 import { randomBytes } from 'crypto';
@@ -18,6 +18,38 @@ import type { ValidationResult } from '../../definitions/validation';
 const pendingResetTimers = new Map<string, NodeJS.Timeout>();
 // Guard against concurrent resetGameForNextRound calls (client signal + safety timer)
 const resetInProgress = new Set<string>();
+
+function applyRoundResetFields(game: PokerGameDocument): void {
+  game.winner = undefined;
+  game.stage = 0;
+  game.communalCards = [];
+  game.playerBets = [];
+  game.currentPlayerIndex = 0;
+  game.actionHistory = [];
+  game.pot = [];
+  game.pots = [];
+  game.deck = initializeDeck();
+  game.stages = [];
+  game.lockTime = undefined;
+  game.stageStatus = undefined;
+  game.stageCompletionChecks = undefined;
+}
+
+function markRoundResetModified(game: PokerGameDocument, full = false): void {
+  game.markModified('winner');
+  game.markModified('stage');
+  game.markModified('communalCards');
+  game.markModified('playerBets');
+  game.markModified('pot');
+  game.markModified('pots');
+  game.markModified('actionHistory');
+  game.markModified('players');
+  if (full) {
+    game.markModified('currentPlayerIndex');
+    game.markModified('deck');
+    game.markModified('stages');
+  }
+}
 
 /**
  * StageManager - Single source of truth for stage lifecycle
@@ -382,22 +414,7 @@ export class StageManager {
     // Reset game for next round - refetch to get latest version after save
     let gameToReset = await PokerGame.findById(game._id);
     if (gameToReset) {
-      // Initialize a fresh shuffled deck for the new game
-      const { initializeDeck } = await import('./poker-dealer');
-
-      gameToReset.winner = undefined;
-      gameToReset.stage = 0; // Back to Preflop (stage 0)
-      gameToReset.communalCards = [];
-      gameToReset.playerBets = [];
-      gameToReset.currentPlayerIndex = 0;
-      gameToReset.actionHistory = [];
-      gameToReset.pot = [];
-      gameToReset.pots = [];
-      gameToReset.deck = initializeDeck(); // Fresh shuffled deck
-      gameToReset.stages = [];
-      gameToReset.lockTime = undefined;
-      gameToReset.stageStatus = undefined;
-      gameToReset.stageCompletionChecks = undefined;
+      applyRoundResetFields(gameToReset);
 
       // Remove players with insufficient balance or who are away
       const { BIG_BLIND } = POKER_GAME_CONFIG;
@@ -484,15 +501,7 @@ export class StageManager {
         // Unlock the game and save
         gameToReset.locked = false;
 
-        // Mark all reset fields as modified so they're saved and sent to clients
-        gameToReset.markModified('winner');
-        gameToReset.markModified('stage');
-        gameToReset.markModified('communalCards');
-        gameToReset.markModified('playerBets');
-        gameToReset.markModified('pot');
-        gameToReset.markModified('pots');
-        gameToReset.markModified('actionHistory');
-        gameToReset.markModified('players');
+        markRoundResetModified(gameToReset);
         await gameToReset.save();
 
         // Process any queued players now that the game is unlocked
@@ -533,30 +542,14 @@ export class StageManager {
         gameToReset.dealerButtonPosition = 0;
         gameToReset.markModified('dealerButtonPosition');
         gameToReset.locked = false;
-        gameToReset.markModified('winner');
-        gameToReset.markModified('stage');
-        gameToReset.markModified('communalCards');
-        gameToReset.markModified('playerBets');
-        gameToReset.markModified('pot');
-        gameToReset.markModified('pots');
-        gameToReset.markModified('actionHistory');
-        gameToReset.markModified('players');
+        markRoundResetModified(gameToReset);
         await gameToReset.save();
         await PokerSocketEmitter.emitNotificationCanceled();
         await PokerSocketEmitter.emitStateUpdate(gameToReset);
         return;
       }
 
-      gameToReset.markModified('winner');
-      gameToReset.markModified('stage');
-      gameToReset.markModified('communalCards');
-      gameToReset.markModified('playerBets');
-      gameToReset.markModified('currentPlayerIndex');
-      gameToReset.markModified('actionHistory');
-      gameToReset.markModified('pot');
-      gameToReset.markModified('deck');
-      gameToReset.markModified('stages');
-      gameToReset.markModified('players');
+      markRoundResetModified(gameToReset, true);
 
       // Retry save with version conflict handling
       let saveAttempts = 0;
@@ -575,29 +568,9 @@ export class StageManager {
             const freshGame = await PokerGame.findById(gameToReset._id);
             if (freshGame) {
               // Reapply all the reset changes to the fresh document
-              const { initializeDeck } = await import('./poker-dealer');
-              freshGame.winner = undefined;
-              freshGame.stage = 0;
-              freshGame.communalCards = [];
-              freshGame.playerBets = [];
-              freshGame.currentPlayerIndex = 0;
-              freshGame.actionHistory = [];
-              freshGame.pot = [];
-              freshGame.pots = [];
-              freshGame.deck = initializeDeck();
-              freshGame.stages = [];
-              freshGame.lockTime = undefined;
+              applyRoundResetFields(freshGame);
               freshGame.players = gameToReset.players; // Keep the filtered players
-              freshGame.markModified('winner');
-              freshGame.markModified('stage');
-              freshGame.markModified('communalCards');
-              freshGame.markModified('playerBets');
-              freshGame.markModified('currentPlayerIndex');
-              freshGame.markModified('actionHistory');
-              freshGame.markModified('pot');
-              freshGame.markModified('deck');
-              freshGame.markModified('stages');
-              freshGame.markModified('players');
+              markRoundResetModified(freshGame, true);
               gameToReset = freshGame;
             } else {
               throw new Error('Game not found during retry');
