@@ -5,12 +5,11 @@ import PlayerActionIcons from './player-action-icons';
 interface PlayerControlsBarProps {
   showPlayerControls: boolean;
   onActionTaken: () => void;
-  compact?: boolean;
 }
 
-export default function PlayerControlsBar({ showPlayerControls, onActionTaken, compact }: PlayerControlsBarProps) {
+export default function PlayerControlsBar({ showPlayerControls, onActionTaken }: PlayerControlsBarProps) {
   return (
-    <div className={`${compact ? 'h-8' : 'h-12'} flex items-center w-full rounded-lg px-2 py-1 bg-black`}>
+    <div className='h-12 flex items-center w-full rounded-lg px-2 py-1'>
       {showPlayerControls && <PlayerActionIcons onActionTaken={onActionTaken} />}
     </div>
   );

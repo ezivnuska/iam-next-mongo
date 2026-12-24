@@ -1,5 +1,6 @@
 'use client';
 
+import clsx from 'clsx';
 import { useMemo, useEffect, useState } from 'react';
 import { usePlayers, useGameState, useViewers, usePokerActions } from '@/app/games/poker/lib/providers/poker-provider';
 import { useUser } from '@/app/lib/providers/user-provider';
@@ -18,6 +19,7 @@ import { useNotifications } from '@/app/games/poker/lib/providers/notification-p
 import { usePlayerNotifications } from '@/app/games/poker/lib/providers/player-notification-provider';
 import { usePokerEventHandler } from '@/app/games/poker/lib/hooks/use-poker-event-handler';
 import { useActionTimerPercentage } from '@/app/games/poker/lib/hooks/use-action-timer-percentage';
+import { useCountdownPercentage } from '@/app/games/poker/lib/hooks/use-countdown-percentage';
 import { useScreenOrientation } from '@/app/games/lib/hooks/use-screen-orientation';
 
 const ACTION_LABELS: Partial<Record<string, string>> = {
@@ -125,6 +127,8 @@ export default function PokerTableList({
     const countdownMessage = isCountingDown ? currentNotification!.message : null;
     const countdownDuration = isCountingDown ? currentNotification!.duration : undefined;
     const countdownStart = isCountingDown ? currentNotification!.timestamp : undefined;
+    const countdownPercent = useCountdownPercentage(countdownDuration, countdownStart);
+    const headerBarPercent = isCountingDown ? countdownPercent : timerPercentage;
 
     const blindPostingPlayerId = currentNotification?.metadata?.notificationType === 'blind_posted'
       ? currentNotification.metadata.playerId
@@ -145,19 +149,27 @@ export default function PokerTableList({
         if (slot.type === 'empty') return null;
         if (slot.player.isAI && !locked && !hasHumanPlayers) return null;
         const isCurrentUser = user?.id === slot.player.id;
+        const isCurrentPlayer = slot.slotIndex === currentPlayerIndex;
+        const isWinner = slot.player.id === winner?.winnerId;
+        const isActive = isCurrentPlayer && !slot.player.folded;
+        const isBlindPosting = blindPostingPlayerId === slot.player.id;
+        const stateClasses = clsx({
+            'opacity-50': slot.player.isAway || slot.player.folded,
+            'nm-active bg-black/30 shadow-[0_0_16px_rgba(74,222,128,0.65)] ring-1 ring-green-400': isActive && !isWinner,
+            'nm-blind bg-green-900 ring-1 ring-blue-300': !isActive && !isWinner && isBlindPosting,
+            'bg-green-900 ring-1 ring-white/15': !isActive && !isWinner && !isBlindPosting,
+            'nm-winner ring-2 ring-yellow-400': isWinner,
+        });
         const actionLabel = isCurrentUser || slot.player.isAllIn
             ? undefined
             : getPlayerNotification(slot.player.id)?.message;
         return (
-            <div key={slot.player.id} className='flex-1 min-w-0 flex flex-col items-center'>
+            <div key={slot.player.id} className='flex-1 min-w-0 flex flex-col items-center border border-white'>
                 <PlayerRow
                     player={slot.player}
-                    index={slot.slotIndex}
-                    currentPlayerIndex={currentPlayerIndex}
                     isCurrentUser={isCurrentUser}
                     isDealer={slot.slotIndex === dealerButtonPosition}
-                    isPendingLeave={false}
-                    isBlindPosting={blindPostingPlayerId === slot.player.id}
+                    className={stateClasses}
                     vertical={vertical}
                 />
                 <div className='h-5 flex items-center justify-center'>
@@ -176,7 +188,7 @@ export default function PokerTableList({
     return (
         <div
             data-poker-theme={theme === 'neumorph' ? 'neumorph' : undefined}
-            className={`relative flex flex-col flex-1 min-h-0 border border-white/10 ${showGameHeader ? 'pt-12' : ''}`}
+            className={`relative flex flex-col flex-1 min-h-0 ${showGameHeader ? 'pt-12' : ''}`}
         >
             {/* Fixed header: countdown (pre-game) or player controls (active game) */}
             {showGameHeader && (
@@ -185,15 +197,15 @@ export default function PokerTableList({
                         ? 'top-0 left-[var(--aside-width)] right-0'
                         : 'top-[var(--chrome-height)] left-0 right-0'
                 }`}>
-                    {timerPercentage > 0 && (
+                    {headerBarPercent > 0 && (
                         <div
                             className='absolute top-0 left-0 h-0.5 bg-yellow-400 transition-all duration-100'
-                            style={{ width: `${timerPercentage}%` }}
+                            style={{ width: `${headerBarPercent}%` }}
                         />
                     )}
                     <div className='flex-1 flex items-center justify-center'>
                         {isCountingDown
-                            ? <CountdownDisplay message={countdownMessage} duration={countdownDuration} start={countdownStart} />
+                            ? <CountdownDisplay message={countdownMessage} />
                             : <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={handleActionTaken} />
                         }
                     </div>
@@ -210,10 +222,8 @@ export default function PokerTableList({
 
             {/* Player list */}
             {(hasHumanPlayers || locked) && players.length > 0 && (
-                <div className='flex flex-row items-center mt-2 border border-white/20'>
-                    <div className='flex flex-1 flex-row rounded-lg gap-2 p-0.5 border border-dashed border-white'>
-                        {renderSlots(true)}
-                    </div>
+                <div className='flex flex-1 flex-row mt-2 rounded-lg gap-2 p-0.5 border border-dashed border-white'>
+                    {renderSlots(true)}
                 </div>
             )}
 

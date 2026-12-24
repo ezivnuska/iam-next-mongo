@@ -8,37 +8,20 @@ import Hand from './player-hand';
 
 interface PlayerRowProps {
     player: Player;
-    index: number;
-    currentPlayerIndex: number;
     isCurrentUser: boolean;
     isDealer: boolean;
-    isPendingLeave?: boolean;
-    isBlindPosting?: boolean;
+    className?: string;
     vertical?: boolean;
 }
 
 export default function PlayerRow({
     player,
-    index,
-    currentPlayerIndex,
     isCurrentUser,
     isDealer,
-    isPendingLeave,
-    isBlindPosting,
+    className,
     vertical,
 }: PlayerRowProps) {
     const { winner, locked } = useGameState();
-    const isCurrentPlayer = index === currentPlayerIndex;
-    const isWinner = player.id === winner?.winnerId;
-    const isActive = isCurrentPlayer && !player.folded;
-
-    const stateClasses = {
-        'opacity-50': player.isAway || player.folded || isPendingLeave,
-        'nm-active bg-black/30 shadow-[0_0_16px_rgba(74,222,128,0.65)] ring-1 ring-green-400': isActive && !isWinner,
-        'nm-blind bg-green-900 ring-1 ring-blue-300': !isActive && !isWinner && !!isBlindPosting,
-        'bg-green-900 ring-1 ring-white/15': !isActive && !isWinner && !isBlindPosting,
-        'nm-winner ring-2 ring-yellow-400': isWinner,
-    };
 
     const chipsRow = (
         <div className='flex items-center gap-0.5'>
@@ -65,8 +48,8 @@ export default function PlayerRow({
     if (vertical) {
         return (
             <div className={clsx(
-                'poker-player-row relative flex flex-col overflow-hidden rounded-lg transition-all duration-300',
-                stateClasses,
+                'poker-player-row relative flex flex-col w-full overflow-hidden rounded-lg transition-all duration-300',
+                className,
             )}>
                 <div className='flex flex-row items-center gap-1.5 px-1.5 pt-2 pb-1'>
                     <div className='h-[36px] shrink-0'>
@@ -84,8 +67,8 @@ export default function PlayerRow({
 
     return (
         <div className={clsx(
-            'poker-player-row relative flex flex-col overflow-hidden rounded-lg transition-all duration-300',
-            stateClasses,
+            'poker-player-row relative flex flex-col w-full overflow-hidden rounded-lg transition-all duration-300',
+            className,
         )}>
             <div className='flex flex-row items-center gap-3 px-3 pt-2 pb-1'>
                 <div className='h-[50px] shrink-0'>
