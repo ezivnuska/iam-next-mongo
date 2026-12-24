@@ -16,7 +16,7 @@ export default function Hand({ cards, hidden = true }: HandProps) {
     const staggerOffsetY = 4;
 
     return (
-        <div className='flex flex-1 relative w-[60px] h-[60px] mx-2'>
+        <div className='flex relative w-[102px] h-28 mx-2'>
             {cards.map((card, index) => (
                 <div
                     key={`${card.id}-${index}`}
@@ -27,7 +27,7 @@ export default function Hand({ cards, hidden = true }: HandProps) {
                         zIndex: index + 1,
                     }}
                 >
-                    <Card card={card} size='sm' hidden={hidden} />
+                    <Card card={card} size='md' hidden={hidden} />
                 </div>
             ))}
         </div>

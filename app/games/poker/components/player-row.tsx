@@ -43,10 +43,10 @@ export default function PlayerRow({
     );
 
     const handRow = isCurrentUser && (
-        <div className='px-1.5 pb-1'>
+        <div className='flex flex-1 flex-row items-center justify-center px-1.5 pb-1 border border-white'>
             {player.hand.length > 0
                 ? <Hand cards={player.hand} hidden={false} />
-                : <div className='h-[60px]' />
+                : <div className='h-28' />
             }
         </div>
     );
@@ -56,7 +56,7 @@ export default function PlayerRow({
             'poker-player-row relative flex flex-col w-full flex-1 overflow-hidden rounded-lg transition-all duration-300',
             className,
         )}>
-            <div className={`flex flex-row flex-1 pt-2 pb-1 ${vertical ? 'gap-1.5 px-1.5' : 'gap-3 px-3'}`}>
+            <div className={`flex flex-row pt-2 pb-1 ${vertical ? 'gap-1.5 px-1.5' : 'gap-3 px-3'}`}>
                 <div className='w-12 h-12'>
                     <UserAvatar username={player.username} isAI={player.isAI} />
                 </div>
