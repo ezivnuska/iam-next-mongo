@@ -12,46 +12,27 @@
  */
 
 import { PokerSocketEmitter } from '@/app/games/lib/utils/socket-helper';
-import { POKER_GAME_CONFIG, POKER_TIMERS } from '../../config/poker-constants';
+import { POKER_GAME_CONFIG } from '../../config/poker-constants';
 import { scheduleGameLock, cancelGameLock } from '../locking/game-lock-manager';
 
 interface NotificationQueueItem {
-  type: 'game_starting' | 'cards_dealt';
+  type: 'game_starting';
   gameId?: string;
-  stageName?: string; // For cards_dealt: 'PRE-FLOP', 'FLOP', 'TURN', 'RIVER'
-  durationSeconds?: number; // For game_starting: countdown duration override
+  durationSeconds?: number;
 }
 
 // Store queue per game
 const gameQueues = new Map<string, NotificationQueueItem[]>();
 const processingGames = new Set<string>();
 
-// Timer for the "waiting for humans" phase (before AI joins)
-let waitingForHumansTimeout: NodeJS.Timeout | null = null;
-
-function cancelWaitingForHumans(): void {
-  if (waitingForHumansTimeout) {
-    clearTimeout(waitingForHumansTimeout);
-    waitingForHumansTimeout = null;
-  }
-}
-
-export function isWaitingForHumans(): boolean {
-  return waitingForHumansTimeout !== null;
-}
-
 // Track currently displaying notification and its cancellation
-const activeNotifications = new Map<string, {
-  type: 'game_starting' | 'cards_dealt';
-  cancelFn?: () => void;
-}>();
+const activeNotifications = new Map<string, { cancelFn?: () => void }>();
 
 /**
  * Shared: cancel any active game_starting notification, reset lock timers,
  * and push a fresh game_starting item onto the queue.
  */
 async function resetGameStartingNotification(gameId: string, durationSeconds: number = POKER_GAME_CONFIG.AUTO_LOCK_DELAY_SECONDS): Promise<void> {
-  cancelWaitingForHumans();
   if (!gameQueues.has(gameId)) {
     gameQueues.set(gameId, []);
   }
@@ -60,7 +41,7 @@ async function resetGameStartingNotification(gameId: string, durationSeconds: nu
   const activeNotification = activeNotifications.get(gameId);
 
   const hasQueuedGameStarting = queue.some(item => item.type === 'game_starting');
-  const hasActiveGameStarting = activeNotification?.type === 'game_starting';
+  const hasActiveGameStarting = !!activeNotification;
 
   if (hasQueuedGameStarting || hasActiveGameStarting) {
     await PokerSocketEmitter.emitNotificationCanceled();
@@ -131,34 +112,6 @@ export async function queueGameStartingNotification(gameId: string): Promise<voi
 }
 
 /**
- * Add a cards dealt notification to the queue
- */
-export async function queueCardsDealtNotification(
-  gameId: string,
-  stageName: 'PRE-FLOP' | 'FLOP' | 'TURN' | 'RIVER'
-): Promise<void> {
-
-  // Initialize queue if doesn't exist
-  if (!gameQueues.has(gameId)) {
-    gameQueues.set(gameId, []);
-  }
-
-  const queue = gameQueues.get(gameId)!;
-
-  // Add cards dealt notification
-  queue.push({
-    type: 'cards_dealt',
-    stageName,
-  });
-
-
-  // Start processing if not already processing
-  if (!processingGames.has(gameId)) {
-    processQueue(gameId);
-  }
-}
-
-/**
  * Process the notification queue for a game
  */
 async function processQueue(gameId: string): Promise<void> {
@@ -195,7 +148,7 @@ async function processQueue(gameId: string): Promise<void> {
       };
 
       // Track active notification with cancel function
-      activeNotifications.set(gameId, { type: 'game_starting', cancelFn });
+      activeNotifications.set(gameId, { cancelFn });
 
       const durationSec = item.durationSeconds ?? POKER_GAME_CONFIG.AUTO_LOCK_DELAY_SECONDS;
 
@@ -242,22 +195,6 @@ async function processQueue(gameId: string): Promise<void> {
         scheduleGameLock(gameId, lockTime);
       }
 
-    } else if (item.type === 'cards_dealt') {
-      // Track active notification
-      activeNotifications.set(gameId, { type: 'cards_dealt' });
-
-      // Emit cards dealt notification
-      await PokerSocketEmitter.emitNotification({
-        notificationType: 'cards_dealt',
-        category: 'deal',
-        stageName: item.stageName!,
-      });
-
-      // Wait for notification to complete (2 seconds)
-      await new Promise(resolve => setTimeout(resolve, POKER_TIMERS.PLAYER_ACTION_NOTIFICATION_DURATION_MS));
-
-      // Clear active notification
-      activeNotifications.delete(gameId);
     }
   }
 
@@ -273,8 +210,6 @@ async function processQueue(gameId: string): Promise<void> {
  * Clear queue for a game (called when game starts or is deleted)
  */
 export function clearQueue(gameId: string): void {
-  cancelWaitingForHumans();
-
   // Cancel any active notification
   const activeNotification = activeNotifications.get(gameId);
   if (activeNotification?.cancelFn) {
@@ -286,40 +221,3 @@ export function clearQueue(gameId: string): void {
   activeNotifications.delete(gameId);
 }
 
-/**
- * Start the "waiting for humans" phase after the first human joins.
- * After 5 seconds, adds AI if still only 1 human, then kicks off a short game-starting countdown.
- */
-export async function queueWaitingForHumansNotification(gameId: string): Promise<void> {
-  cancelWaitingForHumans();
-  cancelGameLock(gameId);
-  const { cancelGameRestart } = await import('../locking/game-lock-manager');
-  cancelGameRestart(gameId);
-
-  await PokerSocketEmitter.emitNotification({
-    notificationType: 'waiting_for_humans',
-    category: 'info',
-    countdownSeconds: POKER_GAME_CONFIG.WAITING_FOR_HUMANS_DELAY_SECONDS,
-  });
-
-  waitingForHumansTimeout = setTimeout(async () => {
-    waitingForHumansTimeout = null;
-    const { PokerGame } = await import('../../models/poker-game');
-    const game = await PokerGame.findById(gameId);
-    if (!game) return;
-    const humanCount = (game.players as Array<{ isAI?: boolean }>).filter(p => !p.isAI).length;
-    if (humanCount === 0) return;
-
-    if (humanCount === 1) {
-      const { addAIPlayerToGame } = await import('../ai/ai-player-manager');
-      await addAIPlayerToGame(gameId);
-      // Push state update so clients see the AI row immediately
-      const { PokerGame: PG } = await import('../../models/poker-game');
-      const updatedGame = await PG.findById(gameId);
-      if (updatedGame) await PokerSocketEmitter.emitStateUpdate(updatedGame);
-      // Brief pause so the user registers the AI joined before the countdown starts
-      await new Promise(resolve => setTimeout(resolve, 1000));
-    }
-    await resetGameStartingNotification(gameId, POKER_GAME_CONFIG.GAME_STARTING_POST_AI_SECONDS);
-  }, POKER_GAME_CONFIG.WAITING_FOR_HUMANS_DELAY_MS);
-}

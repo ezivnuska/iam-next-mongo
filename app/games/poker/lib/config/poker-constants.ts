@@ -36,14 +36,6 @@ export const POKER_GAME_CONFIG = {
   /** Big blind amount in chips */
   BIG_BLIND: 2,
 
-  /** Delay in milliseconds before AI joins if no second human arrives */
-  WAITING_FOR_HUMANS_DELAY_MS: 5000,
-
-  /** Delay in seconds before AI joins if no second human arrives (for timer display) */
-  WAITING_FOR_HUMANS_DELAY_SECONDS: 5,
-
-  /** Duration in seconds for game-starting countdown after AI joins */
-  GAME_STARTING_POST_AI_SECONDS: 3,
 } as const;
 
 export const POKER_TIMERS = {

@@ -221,10 +221,8 @@ export async function handlePlayerJoin(
     });
 
     if (updatedGame && updatedGame.players.length >= 2 && !updatedGame.locked) {
-      const { queuePlayerJoinedNotification, isWaitingForHumans } = await import('../notifications/notification-queue-manager');
-      if (!isWaitingForHumans()) {
-        await queuePlayerJoinedNotification(gameId);
-      }
+      const { queuePlayerJoinedNotification } = await import('../notifications/notification-queue-manager');
+      await queuePlayerJoinedNotification(gameId);
     }
 
     return { success: true, gameState: serializedState };
