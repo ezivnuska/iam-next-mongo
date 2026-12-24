@@ -64,10 +64,9 @@ function processFoldAndDetermineWinner(
   }));
   game.markModified('players'); // Mark modified after awarding pot and resetting all-in
 
-  // Clear pot and end game
+  // Clear pot
   game.pot = [];
   game.pots = [];
-  game.locked = false;
 
   return winnerInfo;
 }
@@ -141,9 +140,17 @@ async function finalizeFoldAndTriggerRestart(
   });
   game.markModified('actionHistory');
 
-  // Advance to End stage
+  // Advance to End stage — sync both systems
   game.stage = GameStage.End;
   game.markModified('stage');
+  game.currentStep = {
+    stageNumber: 5,
+    stepNumber: 1,
+    stepId: 'stage_5_step_1',
+    startedAt: new Date(),
+    completedRequirements: [],
+  };
+  game.markModified('currentStep');
 
   // Save with processing flag already released by finalizeActionAndEndGame
   await game.save();
