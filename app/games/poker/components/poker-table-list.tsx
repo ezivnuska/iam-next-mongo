@@ -138,9 +138,7 @@ export default function PokerTableList({
 
     const hasHumanPlayers = players.some(p => !p.isAI);
 
-    const currentUserPlayer = user ? players.find(p => p.id === user.id) : undefined;
     const winnerPlayer = winner ? players.find(p => p.id === winner.winnerId) : undefined;
-    const showUserHand = !!currentUserPlayer && currentUserPlayer.hand.length > 0 && !currentUserPlayer.folded;
     const showWinnerHand = !!winnerPlayer && winnerPlayer.hand.length > 0 && winnerPlayer.id !== user?.id;
 
     const renderSlots = (vertical: boolean) => slots.map(slot => {
@@ -182,7 +180,7 @@ export default function PokerTableList({
         >
             {/* Fixed header: countdown (pre-game) or player controls (active game) */}
             {showGameHeader && (
-                <div className={`fixed z-20 flex items-center justify-center h-12 ${
+                <div className={`fixed z-20 flex items-center h-12 ${
                     isLandscape
                         ? 'top-0 left-[var(--aside-width)] right-0'
                         : 'top-[var(--chrome-height)] left-0 right-0'
@@ -193,18 +191,11 @@ export default function PokerTableList({
                             style={{ width: `${timerPercentage}%` }}
                         />
                     )}
-                    {isCountingDown
-                        ? <CountdownDisplay message={countdownMessage} duration={countdownDuration} start={countdownStart} />
-                        : <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={handleActionTaken} />
-                    }
-                </div>
-            )}
-
-            {/* Player list */}
-            {(hasHumanPlayers || locked) && players.length > 0 && (
-                <div className='flex flex-row items-center mt-2 border border-white/20'>
-                    <div className='flex flex-1 flex-row rounded-lg gap-2 p-0.5 border border-dashed border-white'>
-                        {renderSlots(true)}
+                    <div className='flex-1 flex items-center justify-center'>
+                        {isCountingDown
+                            ? <CountdownDisplay message={countdownMessage} duration={countdownDuration} start={countdownStart} />
+                            : <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={handleActionTaken} />
+                        }
                     </div>
                     {!locked && onLeave && (
                         <button
@@ -217,6 +208,15 @@ export default function PokerTableList({
                 </div>
             )}
 
+            {/* Player list */}
+            {(hasHumanPlayers || locked) && players.length > 0 && (
+                <div className='flex flex-row items-center mt-2 border border-white/20'>
+                    <div className='flex flex-1 flex-row rounded-lg gap-2 p-0.5 border border-dashed border-white'>
+                        {renderSlots(true)}
+                    </div>
+                </div>
+            )}
+
             {/* Game area */}
             <div className='relative flex flex-1 min-h-0 flex-col gap-4 px-4 py-4'>
                 <WinnerOverlay message={winnerMessage} winnerCards={winnerCards} />
@@ -226,10 +226,9 @@ export default function PokerTableList({
                     /* Landscape: three columns */
                     <>
                         <div className='flex flex-row flex-1 min-h-0 gap-4'>
-                            {/* Col 1 (fixed): user hand + pot */}
-                            <div className='w-24 flex flex-col items-center gap-4'>
-                                {showUserHand && <div className='shrink-0'><Hand cards={currentUserPlayer!.hand} hidden={false} /></div>}
-                                <div className='flex-1 flex items-center justify-center min-h-0'><Pot /></div>
+                            {/* Col 1 (fixed): pot */}
+                            <div className='w-24 flex items-center justify-center'>
+                                <Pot />
                             </div>
                             {/* Col 2 (expand): communal cards */}
                             <div className='flex-1 flex flex-col min-h-0'>
@@ -248,11 +247,8 @@ export default function PokerTableList({
                 ) : (
                     /* Portrait: top row + communal cards */
                     <>
-                        {/* Top row: user hand | pot | winner hand */}
+                        {/* Top row: pot | winner hand */}
                         <div className='flex flex-row w-full items-center'>
-                            <div className='w-20 flex items-center justify-center'>
-                                {showUserHand && <Hand cards={currentUserPlayer!.hand} hidden={false} />}
-                            </div>
                             <div className='flex-1 flex items-center justify-center'>
                                 <Pot />
                             </div>
