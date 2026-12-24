@@ -58,7 +58,7 @@ export default function PlayerRow({
 
     return (
         <div className={clsx(
-            'poker-player-row relative flex flex-col w-full flex-1 overflow-hidden rounded-lg transition-all duration-300',
+            'poker-player-row relative flex flex-col w-full max-w-[144px] overflow-hidden rounded-lg transition-all duration-300',
             className,
         )}>
             <div className={`flex ${reverse ? 'flex-row-reverse' : 'flex-row'} gap-1.5 px-1.5 pt-2 pb-1`}>

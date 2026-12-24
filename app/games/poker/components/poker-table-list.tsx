@@ -2,7 +2,7 @@
 
 import clsx from 'clsx';
 import { useMemo, useEffect, useState } from 'react';
-import { usePlayers, useGameState, useViewers, usePokerActions } from '@/app/games/poker/lib/providers/poker-provider';
+import { usePlayers, useGameState, useViewers } from '@/app/games/poker/lib/providers/poker-provider';
 import { useUser } from '@/app/lib/providers/user-provider';
 import { evaluateHand } from '@/app/games/poker/lib/utils/poker';
 import CommunalCards from './communal-cards';
@@ -13,7 +13,6 @@ import { StaleGameModal } from './stale-game-modal';
 import GameCenterDisplay from './game-center-display';
 import WinnerOverlay from './winner-overlay';
 import CountdownDisplay from './countdown-display';
-import type { WinnerCards } from './winner-overlay';
 import { useNotifications } from '@/app/games/poker/lib/providers/notification-provider';
 import { usePlayerNotifications } from '@/app/games/poker/lib/providers/player-notification-provider';
 import { usePokerEventHandler } from '@/app/games/poker/lib/hooks/use-poker-event-handler';
@@ -167,7 +166,7 @@ export default function PokerTableList({
             ? undefined
             : getPlayerNotification(slot.player.id)?.message;
         return (
-            <div key={slot.player.id} className='flex-1 min-w-0 flex flex-col items-center border border-white'>
+            <div key={slot.player.id} className='flex-1 min-w-0 flex flex-col items-center justify-center border border-white'>
                 <PlayerRow
                     player={slot.player}
                     isCurrentUser={isCurrentUser}
