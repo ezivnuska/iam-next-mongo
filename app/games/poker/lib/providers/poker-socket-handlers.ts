@@ -301,12 +301,12 @@ export const createPlayerPresenceUpdatedHandler = (
 
 export const createGameUnlockedHandler = (
   updateGameStatus: (locked: boolean, lockTime?: string, winner?: PokerWinner) => void,
-  setStage: (stage: number) => void,
+  updateStageState: (stage: number, communalCards: Card[], deck: Card[], stages?: GameStageProps[]) => void,
   setDealerButtonPosition: (position: number) => void
 ) => {
   return (payload: { locked: false; stage: number; dealerButtonPosition: number }) => {
     updateGameStatus(false, undefined, undefined);
-    setStage(payload.stage);
+    updateStageState(payload.stage, [], []);
     setDealerButtonPosition(payload.dealerButtonPosition);
   };
 };

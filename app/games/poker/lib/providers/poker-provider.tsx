@@ -487,7 +487,6 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     updaters,
     resetGameState,
     setAvailableGames,
-    setStage,
     setWinner,
     setActionTimer,
     setActionHistory,

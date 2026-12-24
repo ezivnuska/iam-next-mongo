@@ -43,7 +43,6 @@ export interface PokerSocketEffectsDeps {
   updaters: StateUpdaters;
   resetGameState: () => void;
   setAvailableGames: React.Dispatch<React.SetStateAction<Array<{ id: string; code: string; creatorId: string | null }>>>;
-  setStage: (stage: number) => void;
   setWinner: (winner?: PokerWinner) => void;
   setActionTimer: React.Dispatch<React.SetStateAction<SerializedActionTimer | undefined>>;
   setActionHistory: (history: unknown[]) => void;
@@ -53,39 +52,6 @@ export interface PokerSocketEffectsDeps {
   setDealerButtonPosition: (position: number) => void;
 }
 
-/**
- * Custom hook to manage all poker socket event handlers
- *
- * This hook:
- * - Registers all socket event listeners
- * - Creates handlers for game state updates, bets, cards, timers, etc.
- * - Cleans up listeners on unmount
- * - Re-registers when dependencies change
- *
- * @param deps - All dependencies needed for socket handlers
- *
- * @example
- * ```tsx
- * usePokerSocketEffects({
- *   socket,
- *   gameId,
- *   stateRef,
- *   updaters: {
- *     updateGameId,
- *     updatePlayers,
- *     updateBettingState,
- *     updateStageState,
- *     updateGameStatus,
- *   },
- *   resetGameState,
- *   setAvailableGames,
- *   setStage,
- *   setCommunalCards,
- *   setWinner,
- *   setActionTimer,
- * });
- * ```
- */
 export function usePokerSocketEffects(deps: PokerSocketEffectsDeps) {
   const {
     socket,
@@ -96,7 +62,6 @@ export function usePokerSocketEffects(deps: PokerSocketEffectsDeps) {
     updaters,
     resetGameState,
     setAvailableGames,
-    setStage,
     setWinner,
     setActionTimer,
     setActionHistory,
@@ -127,7 +92,7 @@ export function usePokerSocketEffects(deps: PokerSocketEffectsDeps) {
     const handlePlayerLeft = createPlayerLeftHandler(updaters.updatePlayers, updaters.updateGameStatus, setActionHistory, user);
     const handlePlayerPresenceUpdated = createPlayerPresenceUpdatedHandler(updaters.updatePlayers, () => stateRef.current.players);
     const handleGameLocked = createGameLockedHandler(updaters.updatePlayers, updaters.updateGameStatus, setActionHistory);
-    const handleGameUnlocked = createGameUnlockedHandler(updaters.updateGameStatus, setStage, setDealerButtonPosition);
+    const handleGameUnlocked = createGameUnlockedHandler(updaters.updateGameStatus, updaters.updateStageState, setDealerButtonPosition);
     const handleBetPlaced = createBetPlacedHandler(updaters.updateBettingState, setActionHistory, setIsActionProcessing, setPendingAction, updaters.updatePlayers);
 
     const handleCardsDealt = createCardsDealtHandler(updaters.updateStageState, updaters.updatePlayers, setCurrentPlayerIndex);
@@ -172,7 +137,6 @@ export function usePokerSocketEffects(deps: PokerSocketEffectsDeps) {
     updaters,
     resetGameState,
     setAvailableGames,
-    setStage,
     setWinner,
     setActionTimer,
     setActionHistory,
