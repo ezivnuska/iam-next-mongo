@@ -82,38 +82,6 @@ export function dealCommunalCardsByStage(
 }
 
 /**
- * Collect all cards from the game state (deck, communal, and player hands)
- */
-export function collectAllCards(
-  deck: Card[],
-  communalCards: Card[],
-  players: Player[]
-): Card[] {
-  const allCards: Card[] = [
-    ...deck,
-    ...communalCards,
-    ...players.flatMap((p: Player) => p.hand),
-  ];
-
-  return allCards;
-}
-
-/**
- * Collect and reshuffle all cards from game state
- * Used for game restart
- */
-export function reshuffleAllCards(
-  deck: Card[],
-  communalCards: Card[],
-  players: Player[]
-): Card[] {
-  const allCards = collectAllCards(deck, communalCards, players);
-  const shuffled = shuffleDeck(allCards);
-
-  return shuffled;
-}
-
-/**
  * Ensure communal cards have the correct count for current stage
  * Safety check to fill missing cards if needed
  */

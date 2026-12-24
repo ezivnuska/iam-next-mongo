@@ -17,8 +17,6 @@ export {
   dealPlayerCards,
   dealCommunalCards,
   dealCommunalCardsByStage,
-  collectAllCards,
-  reshuffleAllCards,
   ensureCommunalCardsComplete,
 } from './flow/poker-dealer';
 
@@ -26,7 +24,6 @@ export {
 export {
   savePlayerBalances,
   awardPotToWinners,
-  dealCommunalCardsForStage as dealCommunalCardsWithStageUpdate,
 } from './flow/poker-game-flow';
 
 // Export timer management functions
