@@ -80,6 +80,7 @@ export async function finalizeActionAndContinue(
 /**
  * Finalize action when game ends: save balances, clear timer, save game
  * Used by fold handler when a winner is determined
+ * Caller is responsible for the final state update emit.
  */
 export async function finalizeActionAndEndGame(
   game: PokerGameDocument,
@@ -92,10 +93,7 @@ export async function finalizeActionAndEndGame(
   // Clear timer
   await clearGameTimer(game, gameId);
 
-  // Release lock before save to prevent lock timeout issues
+  // Release processing lock and save; caller emits state after finishing setup
   game.processing = false;
   await game.save();
-
-  // Emit full game state update
-  await PokerSocketEmitter.emitStateUpdate(game.toObject());
 }
