@@ -1,7 +1,6 @@
-// app/ui/poker/communal-cards.tsx
-
 'use client';
 
+import clsx from 'clsx';
 import { memo } from 'react';
 import { useGameState, usePlayers } from '@/app/games/poker/lib/providers/poker-provider';
 import Card from './card';
@@ -20,19 +19,17 @@ function CommunalCards({ winningIds }: CommunalCardsProps) {
   const containerWidth = shouldShowCards ? cardWidth + (communalCards.length - 1) * (cardWidth / 2) : 0;
 
   return (
-    <div className='relative' style={{ width: `${containerWidth}px`, height: '108px' }}>
+    <div className='relative h-[108px]' style={{ width: `${containerWidth}px` }}>
         {shouldShowCards && communalCards.map((card, index) => {
-            const key = `${card.type}-${card.suit}`;
-            const isWinning = winningIds?.has(key);
-            const highlight = winningIds
-                ? isWinning
-                    ? 'shadow-[0_0_10px_rgba(250,204,21,0.9)] ring-1 ring-yellow-400 rounded-lg'
-                    : 'opacity-40'
-                : '';
+            const cardKey = `${card.type}-${card.suit}`;
+            const isWinning = winningIds?.has(cardKey);
             return (
                 <div
-                    key={`communal-card-${index}`}
-                    className={`absolute transition ${highlight}`}
+                    key={card.id}
+                    className={clsx('absolute transition', {
+                        'shadow-[0_0_10px_rgba(250,204,21,0.9)] ring-1 ring-yellow-400 rounded-lg': winningIds && isWinning,
+                        'opacity-40': winningIds && !isWinning,
+                    })}
                     style={{ left: `${index * 36}px`, zIndex: index }}
                 >
                     <Card card={card} size='md' hidden={false} />
