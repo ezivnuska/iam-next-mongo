@@ -21,7 +21,7 @@ export default function Hand({ cards, hidden = true, winningIds }: HandProps) {
                 const isWinning = winningIds?.has(`${card.type}-${card.suit}`);
                 return (
                     <div
-                        key={card.id}
+                        key={card.id ?? `${card.type}-${card.suit}`}
                         className={clsx('absolute transition rounded-lg', {
                             'shadow-[0_0_10px_rgba(250,204,21,0.9)] ring-1 ring-yellow-400': !hidden && winningIds && isWinning,
                         })}

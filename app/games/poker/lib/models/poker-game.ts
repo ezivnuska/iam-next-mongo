@@ -69,6 +69,7 @@ export interface PokerGameDocument extends Document {
 
 const CardSchema = new Schema<Card>(
   {
+    id: { type: String, required: true },
     type: { type: Number, required: true },
     suit: {
       type: String,
