@@ -23,12 +23,6 @@ export default function PlayerRow({
 }: PlayerRowProps) {
     const { winner, locked } = useGameState();
 
-    const usernameRow = (
-        <div className='flex items-center min-w-0'>
-            <span className='text-base font-medium truncate text-white'>{player.username}</span>
-        </div>
-    );
-
     const chipsRow = (
         <div className='flex items-center gap-1'>
             {player.isAllIn && !winner ? (
@@ -61,7 +55,7 @@ export default function PlayerRow({
                     <UserAvatar username={player.username} isAI={player.isAI} />
                 </div>
                 <div className='flex flex-col min-w-0 flex-1'>
-                    {usernameRow}
+                    <span className='text-base font-medium truncate text-white'>{player.username}</span>
                     {chipsRow}
                 </div>
             </div>
