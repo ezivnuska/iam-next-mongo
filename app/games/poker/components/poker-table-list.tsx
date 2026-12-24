@@ -197,7 +197,7 @@ export default function PokerTableList({
             {showGameHeader && (
                 <div className={`fixed z-20 flex items-center h-12 ${
                     isLandscape
-                        ? 'top-0 left-[var(--aside-width)] right-0 max-w-[var(--max-width-content)]'
+                        ? 'top-0 left-[var(--aside-width)] right-[var(--aside-width)] max-w-[var(--max-width-content)]'
                         : 'top-[var(--chrome-height)] left-0 right-0'
                 }`}>
                     {headerBarPercent > 0 && (
