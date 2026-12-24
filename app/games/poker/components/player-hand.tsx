@@ -24,7 +24,6 @@ export default function Hand({ cards, hidden = true, winningIds }: HandProps) {
                         key={card.id}
                         className={clsx('absolute transition rounded-lg', {
                             'shadow-[0_0_10px_rgba(250,204,21,0.9)] ring-1 ring-yellow-400': !hidden && winningIds && isWinning,
-                            'opacity-40': !hidden && winningIds && !isWinning,
                         })}
                         style={{
                             top: `${index * STAGGER_Y}px`,
@@ -33,6 +32,9 @@ export default function Hand({ cards, hidden = true, winningIds }: HandProps) {
                         }}
                     >
                         <Card card={card} size='md' hidden={hidden} />
+                        {!hidden && winningIds && !isWinning && (
+                            <div className='absolute inset-0 bg-black/50 rounded-lg transition' />
+                        )}
                     </div>
                 );
             })}

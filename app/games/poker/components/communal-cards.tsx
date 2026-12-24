@@ -26,13 +26,15 @@ function CommunalCards({ winningIds }: CommunalCardsProps) {
             return (
                 <div
                     key={card.id}
-                    className={clsx('absolute transition', {
-                        'shadow-[0_0_10px_rgba(250,204,21,0.9)] ring-1 ring-yellow-400 rounded-lg': winningIds && isWinning,
-                        'opacity-40': winningIds && !isWinning,
+                    className={clsx('absolute transition rounded-lg', {
+                        'shadow-[0_0_10px_rgba(250,204,21,0.9)] ring-1 ring-yellow-400': winningIds && isWinning,
                     })}
                     style={{ left: `${index * 36}px`, zIndex: index }}
                 >
                     <Card card={card} size='md' hidden={false} />
+                    {winningIds && !isWinning && (
+                        <div className='absolute inset-0 bg-black/50 rounded-lg transition' />
+                    )}
                 </div>
             );
         })}
