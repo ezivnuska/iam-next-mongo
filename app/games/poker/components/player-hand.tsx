@@ -1,9 +1,10 @@
-// app/ui/poker/player-hand.tsx
-
 'use client';
 
+import clsx from 'clsx';
 import Card from './card';
 import type { Card as CardType } from '@/app/games/poker/lib/definitions/poker';
+
+const STAGGER_Y = 4;
 
 interface HandProps {
     cards: CardType[];
@@ -12,26 +13,22 @@ interface HandProps {
 }
 
 export default function Hand({ cards, hidden = true, winningIds }: HandProps) {
-    const staggerOffsetX = hidden ? 8 : 30;
-    const staggerOffsetY = 4;
+    const staggerX = hidden ? 8 : 30;
 
     return (
         <div className='flex relative w-[102px] h-28 mx-2'>
             {cards.map((card, index) => {
-                const key = `${card.type}-${card.suit}`;
-                const isWinning = winningIds?.has(key);
-                const highlight = !hidden && winningIds
-                    ? isWinning
-                        ? 'shadow-[0_0_10px_rgba(250,204,21,0.9)] ring-1 ring-yellow-400'
-                        : 'opacity-40'
-                    : '';
+                const isWinning = winningIds?.has(`${card.type}-${card.suit}`);
                 return (
                     <div
-                        key={`${card.id}-${index}`}
-                        className={`absolute transition rounded-lg ${highlight}`}
+                        key={card.id}
+                        className={clsx('absolute transition rounded-lg', {
+                            'shadow-[0_0_10px_rgba(250,204,21,0.9)] ring-1 ring-yellow-400': !hidden && winningIds && isWinning,
+                            'opacity-40': !hidden && winningIds && !isWinning,
+                        })}
                         style={{
-                            top: `${index * staggerOffsetY}px`,
-                            left: `${index * staggerOffsetX}px`,
+                            top: `${index * STAGGER_Y}px`,
+                            left: `${index * staggerX}px`,
                             zIndex: index + 1,
                         }}
                     >
