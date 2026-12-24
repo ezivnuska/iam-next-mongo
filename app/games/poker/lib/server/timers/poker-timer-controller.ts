@@ -173,19 +173,9 @@ async function executeScheduledAction(gameId: string) {
 
       switch (actionToExecute) {
         case 'fold': {
-          const foldResult = await fold(gameId, targetPlayerId, true);
-          await PokerSocketEmitter.emitPlayerLeft({
-            playerId: targetPlayerId,
-            players: foldResult.players,
-            playerCount: foldResult.players.length,
-            actionHistory: foldResult.actionHistory || [],
-          });
-          if (foldResult.winner) {
-            await PokerSocketEmitter.emitRoundComplete({
-              winner: foldResult.winner,
-              players: foldResult.players,
-            });
-          }
+          await fold(gameId, targetPlayerId, true);
+          // fold() emits all required notifications and state updates internally;
+          // no additional emissions needed here.
           break;
         }
         case 'call': {
