@@ -173,24 +173,40 @@ export default function PokerTableList({
         );
     });
 
+    const showGameHeader = isCountingDown || !canJoin;
+
     return (
         <div
             data-poker-theme={theme === 'neumorph' ? 'neumorph' : undefined}
-            className='relative flex flex-col flex-1 min-h-0'
+            className={`relative flex flex-col flex-1 min-h-0 ${showGameHeader ? 'pt-12' : ''}`}
         >
+            {/* Fixed header: countdown (pre-game) or player controls (active game) */}
+            {showGameHeader && (
+                <div className={`fixed z-20 flex items-center justify-center h-12 ${
+                    isLandscape
+                        ? 'top-0 left-[var(--aside-width)] right-0'
+                        : 'top-[var(--chrome-height)] left-0 right-0'
+                }`}>
+                    {timerPercentage > 0 && (
+                        <div
+                            className='absolute top-0 left-0 h-0.5 bg-yellow-400 transition-all duration-100'
+                            style={{ width: `${timerPercentage}%` }}
+                        />
+                    )}
+                    {isCountingDown
+                        ? <CountdownDisplay message={countdownMessage} duration={countdownDuration} start={countdownStart} />
+                        : <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={handleActionTaken} />
+                    }
+                </div>
+            )}
+
             {/* Player list */}
             {(hasHumanPlayers || locked) && players.length > 0 && (
                 <div className='flex flex-row items-center gap-2 flex-none mx-2 mt-2'>
-                    <div className='relative flex-1 min-w-0'>
+                    <div className='flex-1 min-w-0'>
                         <div className='flex flex-row overflow-x-auto overflow-y-hidden rounded-lg gap-2 p-0.5'>
                             {renderSlots(true)}
                         </div>
-                        {timerPercentage > 0 && (
-                            <div
-                                className='absolute bottom-0 left-0 h-0.5 bg-yellow-400 transition-all duration-100'
-                                style={{ width: `${timerPercentage}%` }}
-                            />
-                        )}
                     </div>
                     {!locked && onLeave && (
                         <button
@@ -211,24 +227,14 @@ export default function PokerTableList({
                 {isLandscape ? (
                     /* Landscape: three columns */
                     <>
-                        {isCountingDown && (
-                            <div className='absolute inset-0 z-10 flex items-center justify-center'>
-                                <CountdownDisplay message={countdownMessage} duration={countdownDuration} start={countdownStart} />
-                            </div>
-                        )}
                         <div className='flex flex-row flex-1 min-h-0 gap-4'>
                             {/* Col 1 (fixed): user hand + pot */}
                             <div className='w-24 flex flex-col items-center gap-4'>
                                 {showUserHand && <div className='shrink-0'><Hand cards={currentUserPlayer!.hand} hidden={false} /></div>}
                                 <div className='flex-1 flex items-center justify-center min-h-0'><Pot /></div>
                             </div>
-                            {/* Col 2 (expand): controls + communal cards */}
+                            {/* Col 2 (expand): communal cards */}
                             <div className='flex-1 flex flex-col min-h-0'>
-                                {!canJoin && (
-                                    <div className='shrink-0'>
-                                        <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={handleActionTaken} compact />
-                                    </div>
-                                )}
                                 {!winner && (
                                     <div className='flex-1 flex items-center justify-center min-h-0'>
                                         <CommunalCards />
@@ -242,28 +248,19 @@ export default function PokerTableList({
                         </div>
                     </>
                 ) : (
-                    /* Portrait: top row + controls strip + communal cards */
+                    /* Portrait: top row + communal cards */
                     <>
-                        {/* Top row: user hand | pot or countdown | winner hand */}
+                        {/* Top row: user hand | pot | winner hand */}
                         <div className='flex flex-row w-full items-center'>
                             <div className='w-20 flex items-center justify-center'>
                                 {showUserHand && <Hand cards={currentUserPlayer!.hand} hidden={false} />}
                             </div>
                             <div className='flex-1 flex items-center justify-center'>
-                                {isCountingDown
-                                    ? <CountdownDisplay message={countdownMessage} duration={countdownDuration} start={countdownStart} />
-                                    : <Pot />
-                                }
+                                <Pot />
                             </div>
                             <div className='w-20 flex items-center justify-center'>
                                 {showWinnerHand && <Hand cards={winnerPlayer!.hand} hidden={false} />}
                             </div>
-                        </div>
-                        {/* Controls strip */}
-                        <div className='w-full flex items-center justify-center shrink-0'>
-                            {!canJoin && (
-                                <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={handleActionTaken} />
-                            )}
                         </div>
                         {/* Communal cards */}
                         {!winner && (
