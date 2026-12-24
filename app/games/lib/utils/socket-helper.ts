@@ -2,7 +2,7 @@
 
 import { emitViaAPI, getIO } from '@/app/api/socket/io';
 import { SOCKET_EVENTS } from '@/app/lib/socket/events';
-import { serializeGame, sanitizeGameForBroadcast, sanitizeGameForPlayer, sanitizePlayers } from './game-serialization';
+import { serializeGame, sanitizeGameForBroadcast, sanitizeGameForReveal, sanitizeGameForPlayer, sanitizePlayers } from './game-serialization';
 import type { PokerGameDocument } from '@/app/games/poker/lib/models/poker-game';
 import type {
   PokerNotificationPayload,
@@ -17,6 +17,10 @@ type SocketData = { userId?: string; username?: string };
 export class PokerSocketEmitter {
   static async emitStateUpdate(game: PokerGameDocument) {
     const serialized = serializeGame(game);
+    if (serialized.winner) {
+      await emitViaAPI(SOCKET_EVENTS.POKER_STATE_UPDATE, sanitizeGameForReveal(serialized));
+      return;
+    }
     await emitViaAPI(SOCKET_EVENTS.POKER_STATE_UPDATE, sanitizeGameForBroadcast(serialized));
     for (const player of serialized.players) {
       if (player.hand?.length && player.id) {

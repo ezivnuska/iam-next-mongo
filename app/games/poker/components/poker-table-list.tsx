@@ -39,7 +39,6 @@ const ACTION_BADGE: Record<string, string> = {
 
 const MAX_SLOTS = 5;
 
-
 interface PokerTableListProps {
     showPlayerControls: boolean;
     handleActionTaken: () => void;
@@ -65,13 +64,12 @@ export default function PokerTableList({
     const { locked, currentPlayerIndex, dealerButtonPosition, winner, communalCards, actionTimer } = useGameState();
     const { currentNotification } = useNotifications();
 
-    const winnerCards = useMemo(() => {
+    const winningIds = useMemo(() => {
         if (!winner || winner.isTie || communalCards.length === 0) return undefined;
         const winnerPlayer = players.find(p => p.id === winner.winnerId);
         if (!winnerPlayer || winnerPlayer.hand.length === 0) return undefined;
         const bestHand = evaluateHand([...winnerPlayer.hand, ...communalCards]);
-        const winningIds = new Set(bestHand.cards.map(c => `${c.type}-${c.suit}`));
-        return { communal: communalCards, hole: winnerPlayer.hand, winningIds };
+        return new Set(bestHand.cards.map(c => `${c.type}-${c.suit}`));
     }, [winner, players, communalCards]);
     const { gameId } = useViewers();
     usePokerEventHandler(gameId);
@@ -171,11 +169,11 @@ export default function PokerTableList({
                     isDealer={slot.slotIndex === dealerButtonPosition}
                     className={stateClasses}
                     reverse={slot.slotIndex === lastVisibleSlotIndex}
-                    winningIds={winnerCards?.winningIds}
+                    winningIds={winningIds}
                 />
                 <div className='h-5 flex items-center justify-center'>
                     {actionLabel && (
-                        <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded ${ACTION_BADGE[actionLabel] ?? 'bg-white/10 text-white/50'}`}>
+                        <span className={clsx('text-[10px] font-medium px-1.5 py-0.5 rounded', ACTION_BADGE[actionLabel] ?? 'bg-white/10 text-white/50')}>
                             {actionLabel}
                         </span>
                     )}
@@ -189,7 +187,7 @@ export default function PokerTableList({
     return (
         <div
             data-poker-theme={theme === 'neumorph' ? 'neumorph' : undefined}
-            className={`relative flex flex-col flex-1 min-h-0 ${showGameHeader ? 'pt-12' : ''}`}
+            className={clsx('relative flex flex-col flex-1 min-h-0', { 'pt-12': showGameHeader })}
         >
             {/* Fixed header: countdown (pre-game) or player controls (active game) */}
             {showGameHeader && (
@@ -235,17 +233,15 @@ export default function PokerTableList({
                 <GameCenterDisplay canJoin={canJoin && !winnerMessage} onJoin={onJoin} />
 
                 {isLandscape ? (
-                    /* Landscape: three columns */
+                    /* Landscape: two columns */
                     <div className='flex flex-row flex-1 min-h-0 gap-4'>
                         {/* Col 1 (fixed): pot */}
                         <div className='w-24 flex items-center justify-center'>
                             <Pot />
                         </div>
                         {/* Col 2 (expand): communal cards */}
-                        <div className='flex-1 flex flex-col min-h-0'>
-                            <div className='flex-1 flex items-center justify-center min-h-0'>
-                            <CommunalCards winningIds={winnerCards?.winningIds} />
-                        </div>
+                        <div className='flex-1 flex items-center justify-center min-h-0'>
+                            <CommunalCards winningIds={winningIds} />
                         </div>
                     </div>
                 ) : (
@@ -257,7 +253,7 @@ export default function PokerTableList({
                         </div>
                         {/* Communal cards */}
                         <div className='flex justify-center'>
-                            <CommunalCards winningIds={winnerCards?.winningIds} />
+                            <CommunalCards winningIds={winningIds} />
                         </div>
                     </>
                 )}

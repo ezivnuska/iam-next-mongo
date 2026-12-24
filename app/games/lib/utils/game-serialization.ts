@@ -75,6 +75,15 @@ export function sanitizeGameForBroadcast(game: SerializedGame): SerializedGame {
   return { ...game, deck: [], players: sanitizePlayers(game.players) };
 }
 
+// Safe for winner reveal broadcast — exposes non-folded hands to all clients.
+export function sanitizeGameForReveal(game: SerializedGame): SerializedGame {
+  return {
+    ...game,
+    deck: [],
+    players: game.players.map(p => ({ ...p, hand: p.folded ? [] : p.hand })),
+  };
+}
+
 // Safe for unicast to a specific player — includes only their own hole cards.
 export function sanitizeGameForPlayer(game: SerializedGame, playerId: string): SerializedGame {
   return { ...game, deck: [], players: sanitizePlayers(game.players, playerId) };
