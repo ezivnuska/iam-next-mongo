@@ -22,7 +22,7 @@ function Pot() {
   }, [players, playerBets, locked]);
 
   return (
-    <div className='h-9'>
+    <div className='min-h-9'>
         {potTotal > 0 && (
             <>
                 {/* If there are side pots, display them separately */}

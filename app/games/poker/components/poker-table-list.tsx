@@ -274,17 +274,11 @@ export default function PokerTableList({
                         </div>
                     </div>
                 ) : (
-                    /* Portrait: top row + communal cards */
-                    <>
-                        {/* Top row: pot */}
-                        <div className='flex items-center justify-center'>
-                            <Pot />
-                        </div>
-                        {/* Communal cards */}
-                        <div className='flex justify-center'>
-                            <CommunalCards winningIds={winningIds} />
-                        </div>
-                    </>
+                    /* Portrait: stacked, vertically centered */
+                    <div className='flex flex-1 flex-col items-center justify-center gap-4'>
+                        <Pot />
+                        <CommunalCards winningIds={winningIds} />
+                    </div>
                 )}
             </div>
 

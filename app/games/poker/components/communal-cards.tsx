@@ -29,7 +29,7 @@ function CommunalCards({ winningIds }: CommunalCardsProps) {
                     className={clsx('absolute transition rounded-lg', {
                         'shadow-[0_0_10px_rgba(250,204,21,0.9)] ring-1 ring-yellow-400': winningIds && isWinning,
                     })}
-                    style={{ left: `${index * 36}px`, zIndex: index }}
+                    style={{ left: `${index * (cardWidth / 2)}px`, zIndex: index }}
                 >
                     <Card card={card} size='md' hidden={false} />
                     {winningIds && !isWinning && (
