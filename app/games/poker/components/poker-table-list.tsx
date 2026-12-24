@@ -142,6 +142,12 @@ export default function PokerTableList({
     const hasHumanPlayers = players.some(p => !p.isAI);
 
 
+    const lastVisibleSlotIndex = slots.reduce<number>((last, slot) => {
+        if (slot.type === 'empty') return last;
+        if (slot.player.isAI && !locked && !hasHumanPlayers) return last;
+        return slot.slotIndex;
+    }, -1);
+
     const renderSlots = () => slots.map(slot => {
         if (slot.type === 'empty') return null;
         if (slot.player.isAI && !locked && !hasHumanPlayers) return null;
@@ -167,6 +173,7 @@ export default function PokerTableList({
                     isCurrentUser={isCurrentUser}
                     isDealer={slot.slotIndex === dealerButtonPosition}
                     className={stateClasses}
+                    reverse={slot.slotIndex === lastVisibleSlotIndex}
                 />
                 <div className='h-5 flex items-center justify-center'>
                     {actionLabel && (

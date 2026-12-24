@@ -17,6 +17,7 @@ interface PlayerRowProps {
     isCurrentUser: boolean;
     isDealer: boolean;
     className?: string;
+    reverse?: boolean;
 }
 
 export default function PlayerRow({
@@ -24,11 +25,12 @@ export default function PlayerRow({
     isCurrentUser,
     isDealer,
     className,
+    reverse,
 }: PlayerRowProps) {
     const { winner, locked } = useGameState();
 
     const chipsRow = (
-        <div className='flex items-center gap-1'>
+        <div className={`flex items-center gap-1 ${reverse ? 'flex-row-reverse' : ''}`}>
             {player.isAllIn && !winner ? (
                 <span className='text-white px-1 py-0 bg-red-500 rounded text-[10px] font-bold leading-tight'>ALL-IN</span>
             ) : (
@@ -59,11 +61,11 @@ export default function PlayerRow({
             'poker-player-row relative flex flex-col w-full flex-1 overflow-hidden rounded-lg transition-all duration-300',
             className,
         )}>
-            <div className='flex flex-row gap-1.5 px-1.5 pt-2 pb-1'>
+            <div className={`flex ${reverse ? 'flex-row-reverse' : 'flex-row'} gap-1.5 px-1.5 pt-2 pb-1`}>
                 <div className='w-12 h-12'>
                     <UserAvatar username={player.username} isAI={player.isAI} />
                 </div>
-                <div className='flex flex-col min-w-0 flex-1'>
+                <div className={`flex flex-col min-w-0 flex-1 ${reverse ? 'items-end' : ''}`}>
                     <span className='text-base font-medium truncate text-white'>{player.username}</span>
                     {chipsRow}
                 </div>
