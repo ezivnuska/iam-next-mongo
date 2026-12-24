@@ -169,10 +169,6 @@ export default function PokerTableList({
         const isBlindPosting = blindPostingPlayerId === slot.player.id;
         const stateClasses = clsx({
             'opacity-50': slot.player.isAway || slot.player.folded,
-            'nm-active bg-black/30 shadow-[0_0_16px_rgba(74,222,128,0.65)] ring-1 ring-green-400': isActive && !isWinner,
-            'nm-blind bg-green-900 ring-1 ring-blue-300': !isActive && !isWinner && isBlindPosting,
-            'bg-green-900 ring-1 ring-white/15': !isActive && !isWinner && !isBlindPosting,
-            'nm-winner ring-2 ring-yellow-400': isWinner,
         });
         const actionLabel = isCurrentUser || slot.player.isAllIn
             ? undefined
