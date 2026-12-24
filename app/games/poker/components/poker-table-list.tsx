@@ -151,7 +151,7 @@ export default function PokerTableList({
             ? undefined
             : getPlayerNotification(slot.player.id)?.message;
         return (
-            <div key={slot.player.id} className='flex flex-col items-center'>
+            <div key={slot.player.id} className='flex-1 min-w-0 flex flex-col items-center'>
                 <PlayerRow
                     player={slot.player}
                     index={slot.slotIndex}
@@ -178,7 +178,7 @@ export default function PokerTableList({
     return (
         <div
             data-poker-theme={theme === 'neumorph' ? 'neumorph' : undefined}
-            className={`relative flex flex-col flex-1 min-h-0 ${showGameHeader ? 'pt-12' : ''}`}
+            className={`relative flex flex-col flex-1 min-h-0 border border-white/10 ${showGameHeader ? 'pt-12' : ''}`}
         >
             {/* Fixed header: countdown (pre-game) or player controls (active game) */}
             {showGameHeader && (
@@ -202,11 +202,9 @@ export default function PokerTableList({
 
             {/* Player list */}
             {(hasHumanPlayers || locked) && players.length > 0 && (
-                <div className='flex flex-row items-center gap-2 flex-none mx-2 mt-2'>
-                    <div className='flex-1 min-w-0'>
-                        <div className='flex flex-row overflow-x-auto overflow-y-hidden rounded-lg gap-2 p-0.5'>
-                            {renderSlots(true)}
-                        </div>
+                <div className='flex flex-row items-center mt-2 border border-white/20'>
+                    <div className='flex flex-1 flex-row rounded-lg gap-2 p-0.5 border border-dashed border-white'>
+                        {renderSlots(true)}
                     </div>
                     {!locked && onLeave && (
                         <button
