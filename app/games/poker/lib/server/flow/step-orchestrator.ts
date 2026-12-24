@@ -105,7 +105,7 @@ async function tryAdvanceStep(gameId: string): Promise<void> {
     if (!requirementsMet) return;
 
     // Check for early completion (all fold except one)
-    const earlyCompletion = await checkEarlyCompletion(gameId);
+    const earlyCompletion = await checkEarlyCompletion(gameId, game);
     if (earlyCompletion) {
       await skipToWinner(gameId);
       await executeCurrentStep(gameId);

@@ -40,7 +40,7 @@ export async function handleReadyForNextTurn(gameId: string, lockedGame?: PokerG
   // Check for early completion first (all folded except one, or all-in situation)
   const { checkEarlyCompletion, completeRequirement } = await import('../flow/step-manager');
   const { RequirementType } = await import('../flow/step-definitions');
-  const earlyCompletion = await checkEarlyCompletion(gameId);
+  const earlyCompletion = await checkEarlyCompletion(gameId, game);
 
   if (earlyCompletion) {
     game.processing = false;

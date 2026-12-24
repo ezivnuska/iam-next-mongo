@@ -88,22 +88,15 @@ export async function addPlayer(
     // Explicitly mark players array as modified for Mongoose
     game.markModified('players');
 
-    await game.save();
-
-    // Set/Reset lockTime flag when we have 2+ total players (used to trigger notification queue)
-    // Note: AI player is always present in singleton game, so this will trigger when first human joins
-    // IMPORTANT: Always reset lockTime when a new player joins to give everyone the full countdown
-    // lockTime accounts for game_starting notification (10s countdown)
-    // SKIP this when adding queued players (they shouldn't reset the existing countdown)
+    // Set lockTime before save so it's included in the single write
+    // SKIP when adding queued players (they shouldn't reset the existing countdown)
     if (game.players.length >= 2 && !game.locked && !options.skipLockTimeReset) {
-      const lockTime = new Date(Date.now() + POKER_GAME_CONFIG.AUTO_LOCK_DELAY_MS);
-      game.lockTime = lockTime;
-      await PokerGame.findByIdAndUpdate(gameId, { lockTime });
+      game.lockTime = new Date(Date.now() + POKER_GAME_CONFIG.AUTO_LOCK_DELAY_MS);
+      game.markModified('lockTime');
     }
 
-    // Return fresh game state
-    const finalGame = await PokerGame.findById(gameId);
-    return finalGame ? finalGame.toObject() : game.toObject();
+    await game.save();
+    return game.toObject();
   }, POKER_RETRY_CONFIG);
 }
 

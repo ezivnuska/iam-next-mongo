@@ -92,6 +92,44 @@ export async function completeRequirement(
 }
 
 /**
+ * Complete multiple requirements in one DB write
+ */
+export async function completeRequirements(
+  gameId: string,
+  requirementTypes: RequirementType[]
+): Promise<boolean> {
+  const game = await executeWithRetry(
+    async () => {
+      const game = await PokerGame.findById(gameId);
+      if (!game || !game.currentStep) throw new Error('Cannot complete requirements - no current step');
+      return game;
+    },
+    async (game: PokerGameDocument) => {
+      let modified = false;
+      for (const type of requirementTypes) {
+        if (!game.currentStep!.completedRequirements.includes(type)) {
+          game.currentStep!.completedRequirements.push(type);
+          modified = true;
+        }
+      }
+      if (modified) game.markModified('currentStep');
+    }
+  ).catch(error => {
+    console.error('[StepManager]', error.message);
+    return null;
+  });
+
+  if (!game || !game.currentStep) return false;
+
+  const step = getCurrentStep(game.currentStep.stageNumber, game.currentStep.stepNumber);
+  if (!step) return false;
+
+  return step.requirements.every(req =>
+    game.currentStep!.completedRequirements.includes(req.type)
+  );
+}
+
+/**
  * Advance to the next step in the game flow
  */
 export async function advanceToNextStep(gameId: string): Promise<{
@@ -192,8 +230,8 @@ export async function getCurrentStepInfo(gameId: string): Promise<GameStep | nul
  * Returns true only when all other players have FOLDED (not just all-in)
  * All-in players are still in the hand and should go to showdown
  */
-export async function checkEarlyCompletion(gameId: string): Promise<boolean> {
-  const game = await PokerGame.findById(gameId);
+export async function checkEarlyCompletion(gameId: string, existingGame?: PokerGameDocument): Promise<boolean> {
+  const game = existingGame ?? await PokerGame.findById(gameId);
   if (!game) return false;
 
   // Never trigger early completion at Showdown (stage 4) or End (stage 5):
@@ -316,8 +354,7 @@ async function executePostSmallBlind(gameId: string): Promise<number> {
     currentPlayerIndex: -1,
   });
 
-  await completeRequirement(gameId, RequirementType.BLINDS_POSTED);
-  await completeRequirement(gameId, RequirementType.NOTIFICATION_COMPLETE);
+  await completeRequirements(gameId, [RequirementType.BLINDS_POSTED, RequirementType.NOTIFICATION_COMPLETE]);
 
   return 2000;
 }
@@ -355,8 +392,7 @@ async function executePostBigBlind(gameId: string): Promise<number> {
     currentPlayerIndex: -1,
   });
 
-  await completeRequirement(gameId, RequirementType.BLINDS_POSTED);
-  await completeRequirement(gameId, RequirementType.NOTIFICATION_COMPLETE);
+  await completeRequirements(gameId, [RequirementType.BLINDS_POSTED, RequirementType.NOTIFICATION_COMPLETE]);
 
   return 2000;
 }
@@ -403,8 +439,7 @@ async function executeDealHoleCards(gameId: string): Promise<number> {
     currentPlayerIndex: game.currentPlayerIndex,
   });
 
-  await completeRequirement(gameId, RequirementType.CARDS_DEALT);
-  await completeRequirement(gameId, RequirementType.NOTIFICATION_COMPLETE);
+  await completeRequirements(gameId, [RequirementType.CARDS_DEALT, RequirementType.NOTIFICATION_COMPLETE]);
 
   return POKER_TIMERS.PLAYER_ACTION_NOTIFICATION_DURATION_MS;
 }
@@ -445,8 +480,7 @@ async function executeDealFlop(gameId: string): Promise<number> {
     currentPlayerIndex: game.currentPlayerIndex,
   });
 
-  await completeRequirement(gameId, RequirementType.CARDS_DEALT);
-  await completeRequirement(gameId, RequirementType.NOTIFICATION_COMPLETE);
+  await completeRequirements(gameId, [RequirementType.CARDS_DEALT, RequirementType.NOTIFICATION_COMPLETE]);
 
   return POKER_TIMERS.PLAYER_ACTION_NOTIFICATION_DURATION_MS;
 }
@@ -487,8 +521,7 @@ async function executeDealTurn(gameId: string): Promise<number> {
     currentPlayerIndex: game.currentPlayerIndex,
   });
 
-  await completeRequirement(gameId, RequirementType.CARDS_DEALT);
-  await completeRequirement(gameId, RequirementType.NOTIFICATION_COMPLETE);
+  await completeRequirements(gameId, [RequirementType.CARDS_DEALT, RequirementType.NOTIFICATION_COMPLETE]);
 
   return POKER_TIMERS.PLAYER_ACTION_NOTIFICATION_DURATION_MS;
 }
@@ -529,8 +562,7 @@ async function executeDealRiver(gameId: string): Promise<number> {
     currentPlayerIndex: game.currentPlayerIndex,
   });
 
-  await completeRequirement(gameId, RequirementType.CARDS_DEALT);
-  await completeRequirement(gameId, RequirementType.NOTIFICATION_COMPLETE);
+  await completeRequirements(gameId, [RequirementType.CARDS_DEALT, RequirementType.NOTIFICATION_COMPLETE]);
 
   return POKER_TIMERS.PLAYER_ACTION_NOTIFICATION_DURATION_MS;
 }
@@ -605,8 +637,7 @@ async function executeDetermineWinner(gameId: string): Promise<number> {
 
   if (!game) return 0;
 
-  await completeRequirement(gameId, RequirementType.WINNER_DETERMINED);
-  await completeRequirement(gameId, RequirementType.NOTIFICATION_COMPLETE);
+  await completeRequirements(gameId, [RequirementType.WINNER_DETERMINED, RequirementType.NOTIFICATION_COMPLETE]);
 
   return POKER_GAME_CONFIG.WINNER_NOTIFICATION_DURATION_MS;
 }
