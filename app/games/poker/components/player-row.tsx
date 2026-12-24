@@ -45,33 +45,13 @@ export default function PlayerRow({
         </div>
     );
 
-    if (vertical) {
-        return (
-            <div className={clsx(
-                'poker-player-row relative flex flex-col w-full overflow-hidden rounded-lg transition-all duration-300',
-                className,
-            )}>
-                <div className='flex flex-row items-center gap-1.5 px-1.5 pt-2 pb-1'>
-                    <div className='h-[36px] shrink-0'>
-                        <UserAvatar username={player.username} isAI={player.isAI} />
-                    </div>
-                    <div className='flex flex-col min-w-0 flex-1'>
-                        <span className='text-[11px] font-medium truncate text-white leading-none'>{player.username}</span>
-                        {chipsRow}
-                    </div>
-                </div>
-                {handRow}
-            </div>
-        );
-    }
-
     return (
         <div className={clsx(
-            'poker-player-row relative flex flex-col w-full overflow-hidden rounded-lg transition-all duration-300',
+            'poker-player-row relative flex flex-col w-full flex-1 overflow-hidden rounded-lg transition-all duration-300',
             className,
         )}>
-            <div className='flex flex-row items-center gap-3 px-3 pt-2 pb-1'>
-                <div className='h-[50px] shrink-0'>
+            <div className={`flex flex-row flex-1 pt-2 pb-1 ${vertical ? 'gap-1.5 px-1.5' : 'gap-3 px-3'}`}>
+                <div className={`${vertical ? 'w-[60px] h-[60px]' : 'h-[60px]'} shrink-0`}>
                     <UserAvatar username={player.username} isAI={player.isAI} />
                 </div>
                 <div className='flex flex-col min-w-0 flex-1'>
