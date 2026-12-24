@@ -28,6 +28,7 @@ import {
 
 import {
   createJoinGameAction,
+  createStartGameAction,
   createPlaceBetAction,
   createFoldAction,
   createLeaveGameAction,
@@ -234,6 +235,7 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     createJoinGameAction(setGameId, socket, user?.username || user?.email, setUser),
     [socket, user, setUser]
   );
+  const startGame = useCallback(createStartGameAction(gameId, socket), [gameId, socket]);
 
   // Wrap placeBet to set processing state and update optimistically
   const placeBetOriginal = useCallback(createPlaceBetAction(gameId, socket), [gameId, socket]);
@@ -548,6 +550,7 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
 
   const actionsValue = useMemo(() => ({
     joinGame,
+    startGame,
     placeBet,
     fold,
     leaveGame,
@@ -556,7 +559,7 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     clearTimerOptimistically,
     playSound,
     updateBettingState,
-  }), [joinGame, placeBet, fold, leaveGame, deleteGameFromLobby, setTurnTimerAction, clearTimerOptimistically, playSound, updateBettingState]);
+  }), [joinGame, startGame, placeBet, fold, leaveGame, deleteGameFromLobby, setTurnTimerAction, clearTimerOptimistically, playSound, updateBettingState]);
 
   const processingValue = useMemo(() => ({
     isActionProcessing,

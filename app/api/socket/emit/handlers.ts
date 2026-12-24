@@ -321,6 +321,28 @@ export async function handlePlayerDisconnected(body: SignalBody): Promise<NextRe
     return NextResponse.json({ success: true })
 }
 
+export async function handleStartGame(body: SignalBody): Promise<NextResponse> {
+    const { gameId, userId } = body
+    if (!gameId) return NextResponse.json({ error: 'Missing gameId' }, { status: 400 })
+    if (!isValidObjectId(gameId)) return NextResponse.json({ error: 'Invalid game ID' }, { status: 400 })
+
+    const rateLimit = checkSocketRateLimit(userId ?? `game:${gameId}`, 'poker:start_game', SOCKET_RATE_LIMITS.GAME_ACTION)
+    if (rateLimit.isLimited) return rateLimited(rateLimit.resetTime, 'Too many requests. Please slow down.')
+
+    const { PokerGame } = await import('@/app/games/poker/lib/models/poker-game')
+    const game = await PokerGame.findById(gameId)
+    if (!game) return NextResponse.json({ error: 'Game not found' }, { status: 404 })
+    if (game.locked) return NextResponse.json({ success: true }) // already running
+
+    const { PokerSocketEmitter } = await import('@/app/games/lib/utils/socket-helper')
+    await PokerSocketEmitter.emitNotificationCanceled()
+
+    const { queueGameStartingNotification } = await import('@/app/games/poker/lib/server/notifications/notification-queue-manager')
+    await queueGameStartingNotification(gameId)
+
+    return NextResponse.json({ success: true })
+}
+
 // ---------------------------------------------------------------------------
 // Dispatch table
 // ---------------------------------------------------------------------------
@@ -334,6 +356,7 @@ export const SIGNAL_HANDLERS: Record<string, (body: SignalBody) => Promise<NextR
     'poker:set_timer_action':             handleSetTimerAction,
     'poker:set_presence':                 handleSetPresence,
     'poker:winner_notification_complete': handleWinnerNotificationComplete,
+    'poker:start_game':                   handleStartGame,
     'poker:player_reconnected':           handlePlayerReconnected,
     'poker:player_disconnected':          handlePlayerDisconnected,
 }

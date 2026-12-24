@@ -64,6 +64,9 @@ export function usePokerEventHandler(gameId: string | null) {
       if ((payload.notificationType === 'game_starting' || payload.notificationType === 'waiting_for_humans') && payload.countdownSeconds) {
         // Countdown-based notifications
         duration = payload.countdownSeconds * 1000;
+      } else if (payload.notificationType === 'waiting_for_start') {
+        // Stays until the server emits POKER_NOTIFICATION_CANCELED when player triggers start
+        duration = Number.MAX_SAFE_INTEGER;
       } else if (payload.notificationType === 'winner_determined' || payload.notificationType === 'game_tied') {
         duration = POKER_GAME_CONFIG.WINNER_NOTIFICATION_DURATION_MS;
       } else if (isPlayerAction || isPreGameNotification) {

@@ -50,6 +50,7 @@ export interface ViewersContextValue {
 
 export interface ActionsContextValue {
   joinGame: (gameId: string, guestUsername?: string) => Promise<void>;
+  startGame: () => Promise<void>;
   placeBet: (chipCount: number) => Promise<void>;
   fold: () => Promise<void>;
   leaveGame: () => Promise<void>;

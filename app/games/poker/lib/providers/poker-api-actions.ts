@@ -63,6 +63,13 @@ export const createJoinGameAction = (
   };
 };
 
+export const createStartGameAction = (gameId: string | null, socket: Socket | null) => {
+  return async () => {
+    if (!gameId || !socket || !socket.connected) return;
+    socket.emit('poker:start_game', { gameId });
+  };
+};
+
 export const createPlaceBetAction = (gameId: string | null, socket: Socket | null) => {
   return async (chipCount: number = 1) => {
     if (!gameId || !socket || !socket.connected) {

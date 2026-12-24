@@ -2,7 +2,7 @@
 
 import clsx from 'clsx';
 import { useMemo, useEffect, useState } from 'react';
-import { usePlayers, useGameState, useViewers } from '@/app/games/poker/lib/providers/poker-provider';
+import { usePlayers, useGameState, useViewers, usePokerActions } from '@/app/games/poker/lib/providers/poker-provider';
 import { useUser } from '@/app/lib/providers/user-provider';
 import { evaluateHand } from '@/app/games/poker/lib/utils/poker';
 import CommunalCards from './communal-cards';
@@ -62,6 +62,7 @@ export default function PokerTableList({
 }: PokerTableListProps) {
     const { players } = usePlayers();
     const { locked, currentPlayerIndex, dealerButtonPosition, winner, communalCards, actionTimer } = useGameState();
+    const { startGame } = usePokerActions();
     const { currentNotification } = useNotifications();
 
     const winningIds = useMemo(() => {
@@ -97,6 +98,9 @@ export default function PokerTableList({
       currentNotification?.metadata?.notificationType === 'game_starting' ||
       currentNotification?.metadata?.notificationType === 'waiting_for_humans'
     );
+
+    const isWaitingForStart = !winner && !locked &&
+      currentNotification?.metadata?.notificationType === 'waiting_for_start';
 
     // Only show the winner overlay when a live POKER_NOTIFICATION for the winner
     // has actually arrived.  On page refresh the game state may have winner set
@@ -182,7 +186,7 @@ export default function PokerTableList({
         );
     });
 
-    const showGameHeader = isCountingDown || !canJoin || !!winnerMessage;
+    const showGameHeader = isCountingDown || isWaitingForStart || !canJoin || !!winnerMessage;
 
     return (
         <div
@@ -205,9 +209,16 @@ export default function PokerTableList({
                     <div className='flex-1 flex items-center justify-center'>
                         {winnerMessage
                             ? <span className='text-white text-sm font-semibold text-center px-4'>{winnerMessage}</span>
-                            : isCountingDown
-                                ? <CountdownDisplay message={countdownMessage} />
-                                : <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={handleActionTaken} />
+                            : isWaitingForStart && !canJoin
+                                ? <button
+                                    onClick={startGame}
+                                    className='px-6 py-1.5 rounded-full bg-green-500 hover:bg-green-400 active:bg-green-600 text-white text-sm font-semibold transition-colors'
+                                  >
+                                    Start Game
+                                  </button>
+                                : isCountingDown
+                                    ? <CountdownDisplay message={countdownMessage} />
+                                    : <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={handleActionTaken} />
                         }
                     </div>
                     {!locked && onLeave && (
