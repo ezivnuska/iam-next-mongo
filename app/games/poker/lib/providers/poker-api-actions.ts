@@ -113,8 +113,7 @@ export const createFoldAction = (gameId: string | null, socket: Socket | null) =
 
       const errorHandler = (data: { error?: string }) => {
         const errorMessage = data.error || 'Failed to fold';
-        console.error('[Fold]', errorMessage);
-        alert(`Failed to fold: ${errorMessage}`);
+        console.warn('[Fold]', errorMessage);
         socket.off('poker:fold_success', successHandler);
       };
 

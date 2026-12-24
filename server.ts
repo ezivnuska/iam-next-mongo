@@ -36,11 +36,21 @@ function makeSignalBridge(emitUrl: string) {
   if (!secret) throw new Error('[server] INTERNAL_SECRET is not configured')
   const headers = { 'Content-Type': 'application/json', 'x-internal-secret': secret }
   return async (signal: string, body: Record<string, unknown> = {}) => {
-    const res = await fetch(emitUrl, {
-      method: 'POST', headers,
-      body: JSON.stringify({ signal, ...body }),
-    })
-    return { ok: res.ok, data: await res.json() as Record<string, unknown> }
+    let lastErr: unknown
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const res = await fetch(emitUrl, {
+          method: 'POST', headers,
+          body: JSON.stringify({ signal, ...body }),
+        })
+        return { ok: res.ok, data: await res.json() as Record<string, unknown> }
+      } catch (err) {
+        lastErr = err
+        // Only retry on network-level failures (ECONNREFUSED etc.), not HTTP errors
+        await new Promise(r => setTimeout(r, 150 * (attempt + 1)))
+      }
+    }
+    throw lastErr
   }
 }
 
