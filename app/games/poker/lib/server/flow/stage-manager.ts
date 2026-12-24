@@ -355,38 +355,11 @@ export class StageManager {
    */
   static async advanceToNextStage(game: PokerGameDocument): Promise<boolean> {
     if (game.stage >= GameStage.Showdown) {
-      // Can't advance past Showdown (endGame handles GAME_ENDED transition)
       return false;
     }
 
-    // VALIDATION GATE: Check if current stage can be exited
-    const exitValidation = this.validateStageExit(game);
-    if (!exitValidation.valid) {
-      console.error('[StageManager] Cannot advance - stage exit validation failed:', exitValidation.errors);
-      // Log warnings even if validation passed
-      if (exitValidation.warnings.length > 0) {
-        console.warn('[StageManager] Stage exit warnings (non-blocking):', exitValidation.warnings);
-      }
-      // For now, log error but don't block (Phase 1 - monitoring only)
-      // In Phase 2, we would: throw new Error(`Cannot exit stage ${game.stage}: ${exitValidation.errors.join(', ')}`);
-    }
-
     const nextStage = (game.stage + 1) as GameStage;
-
-    // VALIDATION GATE: Check if next stage can be entered
-    const entryValidation = this.validateStageEntry(game, nextStage);
-    if (!entryValidation.valid) {
-      console.error('[StageManager] Cannot advance - stage entry validation failed:', entryValidation.errors);
-      // Log warnings even if validation passed
-      if (entryValidation.warnings.length > 0) {
-        console.warn('[StageManager] Stage entry warnings (non-blocking):', entryValidation.warnings);
-      }
-      // For now, log error but don't block (Phase 1 - monitoring only)
-      // In Phase 2, we would: throw new Error(`Cannot enter stage ${nextStage}: ${entryValidation.errors.join(', ')}`);
-    }
-
     await this.enterStage(game, nextStage);
-
     return true;
   }
 

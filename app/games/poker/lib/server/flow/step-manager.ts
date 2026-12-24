@@ -349,7 +349,7 @@ async function executePostSmallBlind(gameId: string): Promise<number> {
     playerName: ctx.blindInfo.player.username,
     chipAmount: ctx.blindInfo.amount,
     blindType: 'small',
-    pot: JSON.parse(JSON.stringify(game.pot)),
+    pot: game.pot,
     playerBets: [...game.playerBets],
     currentPlayerIndex: -1,
   });
@@ -387,7 +387,7 @@ async function executePostBigBlind(gameId: string): Promise<number> {
     playerName: ctx.blindInfo.player.username,
     chipAmount: ctx.blindInfo.amount,
     blindType: 'big',
-    pot: JSON.parse(JSON.stringify(game.pot)),
+    pot: game.pot,
     playerBets: [...game.playerBets],
     currentPlayerIndex: -1,
   });

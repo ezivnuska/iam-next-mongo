@@ -188,7 +188,7 @@ async function emitBetNotification(
     chipAmount: chipCount,
     isAI: player.isAI || false,
     timerTriggered,
-    pot: JSON.parse(JSON.stringify(game.pot)),
+    pot: game.pot,
     playerBets: [...game.playerBets],
     currentPlayerIndex: game.currentPlayerIndex,
   });
