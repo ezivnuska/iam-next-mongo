@@ -3,6 +3,7 @@
 import clsx from 'clsx';
 import { UserAvatar } from '@iam/ui';
 import { useGameState } from '@/app/games/poker/lib/providers/poker-provider';
+import { useScreenOrientation } from '@/app/games/lib/hooks/use-screen-orientation';
 import type { Card, Player } from '@/app/games/poker/lib/definitions/poker';
 import Hand from './player-hand';
 
@@ -27,6 +28,8 @@ export default function PlayerRow({
     reverse,
 }: PlayerRowProps) {
     const { winner, locked } = useGameState();
+    const isLandscape = useScreenOrientation() === 'landscape';
+    const handScale = isLandscape ? 'scale-[0.81]' : 'scale-90';
 
     const chipsRow = (
         <div className={clsx('flex items-center gap-1', { 'flex-row-reverse': reverse })}>
@@ -46,10 +49,10 @@ export default function PlayerRow({
     const handRow = (
         <div className='flex flex-1 flex-row items-center justify-center px-1.5 pb-1'>
             {showFaceUp
-                ? <Hand cards={player.hand} hidden={false} />
+                ? <div className={handScale}><Hand cards={player.hand} hidden={false} /></div>
                 : isCurrentUser
                     ? <div className='h-28' />
-                    : <Hand cards={HIDDEN_HAND} hidden={true} />
+                    : <div className={handScale}><Hand cards={HIDDEN_HAND} hidden={true} /></div>
             }
         </div>
     );

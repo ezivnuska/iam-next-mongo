@@ -224,7 +224,7 @@ export default function PokerTableList({
 
             {/* Player list */}
             {(hasHumanPlayers || locked) && players.length > 0 && (
-                <div className='flex flex-row justify-between mt-2 rounded-lg gap-2 p-0.5 border border-dashed border-white'>
+                <div className={`flex flex-row ${isLandscape ? 'justify-evenly' : 'justify-between'} mt-2 rounded-lg gap-2 p-0.5 border border-dashed border-white`}>
                     {renderSlots()}
                 </div>
             )}
