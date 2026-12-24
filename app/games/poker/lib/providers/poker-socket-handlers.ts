@@ -228,7 +228,9 @@ export const createBetPlacedHandler = (
 export const createCardsDealtHandler = (
   updateStageState: (stage: number, communalCards: Card[], deck: Card[], stages?: GameStageProps[]) => void,
   updatePlayers: (players: Player[]) => void,
-  setCurrentPlayerIndex: (index: number) => void
+  setCurrentPlayerIndex: (index: number) => void,
+  userId?: string,
+  getCurrentPlayers?: () => Player[]
 ) => {
   return (payload: PokerCardsDealtPayload) => {
     if (payload.currentPlayerIndex !== undefined) {
@@ -236,7 +238,19 @@ export const createCardsDealtHandler = (
     }
 
     if (payload.players) {
-      updatePlayers(payload.players);
+      let playersUpdate = payload.players;
+      if (userId && getCurrentPlayers) {
+        const incomingMe = payload.players.find(p => p.id === userId);
+        if (incomingMe && !incomingMe.hand?.length) {
+          const existingMe = getCurrentPlayers().find(p => p.id === userId);
+          if (existingMe?.hand?.length) {
+            playersUpdate = payload.players.map(p =>
+              p.id === userId ? { ...p, hand: existingMe.hand } : p
+            );
+          }
+        }
+      }
+      updatePlayers(playersUpdate);
     }
 
     updateStageState(
