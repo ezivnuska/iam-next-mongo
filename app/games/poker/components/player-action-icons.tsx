@@ -122,66 +122,80 @@ function PlayerActionIcons({ onActionTaken }: PlayerActionIconsProps) {
   })();
 
   const btn = 'w-10 h-10 rounded-full flex items-center justify-center transition-all ring-1 disabled:opacity-30 shrink-0';
-  const idle = 'bg-white/5 ring-white/10 text-white/50 hover:text-white/80 hover:bg-white/10';
 
   return (
     <div className='w-full flex flex-row items-center gap-2'>
 
       {/* Icon buttons group */}
-      <div className='shrink-0 flex flex-row items-center gap-1'>
+      <div className='shrink-0 flex flex-row items-center gap-2'>
 
         {/* All In */}
         <button
           onClick={() => setSelectedAction('all_in')}
           disabled={isActionProcessing || isPlayerAllIn || playerChipCount === 0}
           title='All In'
-          className={`${btn} ${isAllInSelected ? 'bg-white/15 ring-yellow-400 text-yellow-400' : idle}`}
+          className={`${btn} ${
+            isAllInSelected
+              ? 'bg-yellow-500/25 ring-yellow-400 text-yellow-300'
+              : 'bg-yellow-500/15 ring-yellow-500/30 text-yellow-300/70 hover:bg-yellow-500/25 hover:text-yellow-300'
+          }`}
         >
-          <ChevronDoubleUpIcon className='w-4 h-4' />
+          <ChevronDoubleUpIcon className='w-5 h-5' />
         </button>
 
-        {/* Decrease bet */}
-        <button
-          onClick={() => handleBetAmountChange(Math.max(minBetAmount, betAmount - 1))}
-          disabled={betAmount <= minBetAmount || isActionProcessing || isPlayerAllIn || isFoldSelected || isAllInSelected}
-          title='Decrease bet'
-          className={`${btn} ${idle}`}
-        >
-          <ChevronDownIcon className='w-4 h-4' />
-        </button>
+        {/* Bet group pill */}
+        <div className='flex items-center bg-blue-500/10 ring-1 ring-blue-500/25 rounded-full px-0.5'>
 
-        {/* Check / Call / Bet selector */}
-        <button
-          onClick={() => {
-            if (isFoldSelected || isAllInSelected) {
-              setSelectedAction(canCheck ? 'check' : hasBetToCall ? 'call' : 'bet');
-            }
-          }}
-          disabled={isActionProcessing}
-          title='Check / Bet'
-          className={`${btn} ${isBetSelected ? 'bg-white/15 ring-blue-400 text-blue-300' : idle}`}
-        >
-          <CheckIcon className='w-4 h-4' />
-        </button>
+          {/* Decrease bet */}
+          <button
+            onClick={() => handleBetAmountChange(Math.max(minBetAmount, betAmount - 1))}
+            disabled={betAmount <= minBetAmount || isActionProcessing || isPlayerAllIn || isFoldSelected || isAllInSelected}
+            title='Decrease bet'
+            className='w-9 h-9 rounded-full flex items-center justify-center transition-all disabled:opacity-30 text-blue-300/60 hover:text-blue-200'
+          >
+            <ChevronDownIcon className='w-5 h-5' />
+          </button>
 
-        {/* Increase bet */}
-        <button
-          onClick={() => handleBetAmountChange(Math.min(playerChipCount, betAmount + 1))}
-          disabled={betAmount >= playerChipCount || isActionProcessing || isPlayerAllIn || isFoldSelected || isAllInSelected}
-          title='Increase bet'
-          className={`${btn} ${idle}`}
-        >
-          <ChevronUpIcon className='w-4 h-4' />
-        </button>
+          {/* Check / Call / Bet selector */}
+          <button
+            onClick={() => {
+              if (isFoldSelected || isAllInSelected) {
+                setSelectedAction(canCheck ? 'check' : hasBetToCall ? 'call' : 'bet');
+              }
+            }}
+            disabled={isActionProcessing}
+            title='Check / Bet'
+            className={`w-9 h-9 rounded-full flex items-center justify-center transition-all disabled:opacity-30 ${
+              isBetSelected ? 'text-blue-300' : 'text-blue-300/40 hover:text-blue-200'
+            }`}
+          >
+            <CheckIcon className='w-5 h-5' />
+          </button>
+
+          {/* Increase bet */}
+          <button
+            onClick={() => handleBetAmountChange(Math.min(playerChipCount, betAmount + 1))}
+            disabled={betAmount >= playerChipCount || isActionProcessing || isPlayerAllIn || isFoldSelected || isAllInSelected}
+            title='Increase bet'
+            className='w-9 h-9 rounded-full flex items-center justify-center transition-all disabled:opacity-30 text-blue-300/60 hover:text-blue-200'
+          >
+            <ChevronUpIcon className='w-5 h-5' />
+          </button>
+
+        </div>
 
         {/* Fold */}
         <button
           onClick={() => setSelectedAction('fold')}
           disabled={isActionProcessing}
           title='Fold'
-          className={`${btn} ${isFoldSelected ? 'bg-white/15 ring-red-400 text-red-400' : idle}`}
+          className={`${btn} ${
+            isFoldSelected
+              ? 'bg-red-500/25 ring-red-400 text-red-400'
+              : 'bg-red-500/15 ring-red-500/30 text-red-300/70 hover:bg-red-500/25 hover:text-red-300'
+          }`}
         >
-          <XMarkIcon className='w-4 h-4' />
+          <XMarkIcon className='w-5 h-5' />
         </button>
 
       </div>
