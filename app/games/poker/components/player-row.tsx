@@ -5,13 +5,18 @@ import { UserAvatar } from '@iam/ui';
 import { useGameState } from '@/app/games/poker/lib/providers/poker-provider';
 import type { Player } from '@/app/games/poker/lib/definitions/poker';
 import Hand from './player-hand';
+import type { Card } from '@/app/games/poker/lib/definitions/poker';
+
+const HIDDEN_HAND: Card[] = [
+    { id: 'ph-0', type: 0, suit: 'spades', color: '', label: '', symbol: '' },
+    { id: 'ph-1', type: 0, suit: 'spades', color: '', label: '', symbol: '' },
+];
 
 interface PlayerRowProps {
     player: Player;
     isCurrentUser: boolean;
     isDealer: boolean;
     className?: string;
-    vertical?: boolean;
 }
 
 export default function PlayerRow({
@@ -19,7 +24,6 @@ export default function PlayerRow({
     isCurrentUser,
     isDealer,
     className,
-    vertical,
 }: PlayerRowProps) {
     const { winner, locked } = useGameState();
 
@@ -36,11 +40,13 @@ export default function PlayerRow({
         </div>
     );
 
-    const handRow = isCurrentUser && (
+    const handRow = (
         <div className='flex flex-1 flex-row items-center justify-center px-1.5 pb-1'>
-            {player.hand.length > 0
-                ? <Hand cards={player.hand} hidden={false} />
-                : <div className='h-28' />
+            {isCurrentUser
+                ? player.hand.length > 0
+                    ? <Hand cards={player.hand} hidden={false} />
+                    : <div className='h-28' />
+                : <Hand cards={HIDDEN_HAND} hidden={true} />
             }
         </div>
     );
@@ -50,7 +56,7 @@ export default function PlayerRow({
             'poker-player-row relative flex flex-col w-full flex-1 overflow-hidden rounded-lg transition-all duration-300',
             className,
         )}>
-            <div className={`flex flex-row pt-2 pb-1 ${vertical ? 'gap-1.5 px-1.5' : 'gap-3 px-3'}`}>
+            <div className='flex flex-row gap-1.5 px-1.5 pt-2 pb-1'>
                 <div className='w-12 h-12'>
                     <UserAvatar username={player.username} isAI={player.isAI} />
                 </div>
