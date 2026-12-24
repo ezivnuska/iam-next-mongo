@@ -140,7 +140,6 @@ export default function PokerTableList({
 
     const hasHumanPlayers = players.some(p => !p.isAI);
 
-
     const lastVisibleSlotIndex = slots.reduce<number>((last, slot) => {
         if (slot.type === 'empty') return last;
         if (slot.player.isAI && !locked && !hasHumanPlayers) return last;
@@ -224,7 +223,7 @@ export default function PokerTableList({
 
             {/* Player list */}
             {(hasHumanPlayers || locked) && players.length > 0 && (
-                <div className={`flex flex-row ${isLandscape ? 'justify-evenly' : 'justify-between'} mt-2 rounded-lg gap-2 p-0.5 border border-dashed border-white`}>
+                <div className={clsx('flex flex-row mt-2 rounded-lg gap-2 p-0.5 border border-dashed border-white', isLandscape ? 'justify-evenly' : 'justify-between')}>
                     {renderSlots()}
                 </div>
             )}
@@ -254,12 +253,12 @@ export default function PokerTableList({
                     /* Portrait: top row + communal cards */
                     <>
                         {/* Top row: pot */}
-                        <div className='flex flex-row w-full items-center justify-center'>
+                        <div className='flex items-center justify-center'>
                             <Pot />
                         </div>
                         {/* Communal cards */}
                         {!winner && (
-                            <div className='flex justify-center w-full'>
+                            <div className='flex justify-center'>
                                 <CommunalCards />
                             </div>
                         )}
