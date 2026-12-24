@@ -3,9 +3,8 @@
 import clsx from 'clsx';
 import { UserAvatar } from '@iam/ui';
 import { useGameState } from '@/app/games/poker/lib/providers/poker-provider';
-import type { Player } from '@/app/games/poker/lib/definitions/poker';
+import type { Card, Player } from '@/app/games/poker/lib/definitions/poker';
 import Hand from './player-hand';
-import type { Card } from '@/app/games/poker/lib/definitions/poker';
 
 const HIDDEN_HAND: Card[] = [
     { id: 'ph-0', type: 0, suit: 'spades', color: '', label: '', symbol: '' },
@@ -30,7 +29,7 @@ export default function PlayerRow({
     const { winner, locked } = useGameState();
 
     const chipsRow = (
-        <div className={`flex items-center gap-1 ${reverse ? 'flex-row-reverse' : ''}`}>
+        <div className={clsx('flex items-center gap-1', { 'flex-row-reverse': reverse })}>
             {player.isAllIn && !winner ? (
                 <span className='text-white px-1 py-0 bg-red-500 rounded text-[10px] font-bold leading-tight'>ALL-IN</span>
             ) : (
@@ -42,15 +41,14 @@ export default function PlayerRow({
         </div>
     );
 
-    const revealHand = !!winner && !player.folded && player.hand.length > 0;
+    const revealHand = !!winner && !player.folded;
+    const showFaceUp = (isCurrentUser || revealHand) && player.hand.length > 0;
     const handRow = (
         <div className='flex flex-1 flex-row items-center justify-center px-1.5 pb-1'>
-            {isCurrentUser
-                ? player.hand.length > 0
-                    ? <Hand cards={player.hand} hidden={false} />
-                    : <div className='h-28' />
-                : revealHand
-                    ? <Hand cards={player.hand} hidden={false} />
+            {showFaceUp
+                ? <Hand cards={player.hand} hidden={false} />
+                : isCurrentUser
+                    ? <div className='h-28' />
                     : <Hand cards={HIDDEN_HAND} hidden={true} />
             }
         </div>
@@ -58,14 +56,14 @@ export default function PlayerRow({
 
     return (
         <div className={clsx(
-            'poker-player-row relative flex flex-col w-full max-w-[144px] overflow-hidden rounded-lg transition-all duration-300',
+            'poker-player-row relative flex flex-col w-[144px] overflow-hidden rounded-lg transition-all duration-300',
             className,
         )}>
-            <div className={`flex ${reverse ? 'flex-row-reverse' : 'flex-row'} gap-1.5 px-1.5 pt-2 pb-1`}>
+            <div className={clsx('flex gap-1.5 px-1.5 pt-2 pb-1', reverse ? 'flex-row-reverse' : 'flex-row')}>
                 <div className='w-12 h-12'>
                     <UserAvatar username={player.username} isAI={player.isAI} />
                 </div>
-                <div className={`flex flex-col min-w-0 flex-1 ${reverse ? 'items-end' : ''}`}>
+                <div className={clsx('flex flex-col min-w-0 flex-1', { 'items-end': reverse })}>
                     <span className='text-base font-medium truncate text-white'>{player.username}</span>
                     {chipsRow}
                 </div>

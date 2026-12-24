@@ -166,7 +166,7 @@ export default function PokerTableList({
             ? undefined
             : getPlayerNotification(slot.player.id)?.message;
         return (
-            <div key={slot.player.id} className='flex-1 min-w-0 flex flex-col items-center justify-center border border-white'>
+            <div key={slot.player.id} className='min-w-0 flex flex-col items-center justify-center border border-white'>
                 <PlayerRow
                     player={slot.player}
                     isCurrentUser={isCurrentUser}
@@ -224,13 +224,13 @@ export default function PokerTableList({
 
             {/* Player list */}
             {(hasHumanPlayers || locked) && players.length > 0 && (
-                <div className='flex flex-row mt-2 rounded-lg gap-2 p-0.5 border border-dashed border-white'>
+                <div className='flex flex-row justify-between mt-2 rounded-lg gap-2 p-0.5 border border-dashed border-white'>
                     {renderSlots()}
                 </div>
             )}
 
             {/* Game area */}
-            <div className='relative flex flex-1 min-h-0 flex-col gap-4 px-4 py-4'>
+            <div className='relative flex flex-1 min-h-0 flex-col gap-4 px-4 py-2'>
                 <WinnerOverlay message={winnerMessage} winnerCards={winnerCards} />
                 <GameCenterDisplay canJoin={canJoin && !winnerMessage} onJoin={onJoin} />
 
