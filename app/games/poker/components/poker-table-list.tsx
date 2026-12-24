@@ -99,9 +99,6 @@ export default function PokerTableList({
       currentNotification?.metadata?.notificationType === 'waiting_for_humans'
     );
 
-    const isWaitingForStart = !winner && !locked &&
-      currentNotification?.metadata?.notificationType === 'waiting_for_start';
-
     // Only show the winner overlay when a live POKER_NOTIFICATION for the winner
     // has actually arrived.  On page refresh the game state may have winner set
     // but no notification fires — without this gate the overlay would render
@@ -116,6 +113,22 @@ export default function PokerTableList({
         setWinnerNotificationSeen(true);
       }
     }, [currentNotification?.id]);
+
+    // Track that a winner was seen so the Play Again button can appear after game reset
+    // even if the waiting_for_start notification hasn't yet reached currentNotification.
+    const [hadWinner, setHadWinner] = useState(false);
+    useEffect(() => {
+      if (winnerNotificationSeen) setHadWinner(true);
+    }, [winnerNotificationSeen]);
+    useEffect(() => {
+      // Clear when a new game begins locking (locked=true, no winner = new round starting)
+      if (locked && !winner) setHadWinner(false);
+    }, [locked, winner]);
+
+    const isWaitingForStart = !winner && !locked && !isCountingDown && (
+      currentNotification?.metadata?.notificationType === 'waiting_for_start' ||
+      hadWinner
+    );
 
     const winnerMessage = winner && winnerNotificationSeen
       ? winner.handRank
