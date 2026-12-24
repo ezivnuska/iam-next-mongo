@@ -57,13 +57,7 @@ export interface ActionsContextValue {
   setTurnTimerAction: (action: 'fold' | 'call' | 'check' | 'bet' | 'raise', betAmount?: number) => Promise<void>;
   clearTimerOptimistically: () => void;
   playSound: (type: PokerSoundType) => void;
-  // State setters for centralized updates
-  setPot: (pot: Bet[] | ((prev: Bet[]) => Bet[])) => void;
-  setPlayerBets: (bets: number[] | ((prev: number[]) => number[])) => void;
-  setCurrentPlayerIndex: (index: number) => void;
-  setPlayers: (players: Player[] | ((prev: Player[]) => Player[])) => void;
-  setCommunalCards: (cards: Card[] | ((prev: Card[]) => Card[])) => void;
-  setLocked: (locked: boolean) => void;
+  updateBettingState: (pot: Bet[], playerBets: number[], currentPlayerIndex: number) => void;
 }
 
 export interface ProcessingContextValue {

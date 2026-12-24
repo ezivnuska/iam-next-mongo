@@ -46,10 +46,6 @@ export type { PokerSocketEffectsDeps } from './use-poker-socket-effects';
 export type { StateSetters } from './poker-state-updaters';
 export {
   createResetGameState,
-  createUpdateGameId,
-  createUpdatePlayers,
-  createUpdateBettingState,
-  createUpdateStageState,
   createUpdateGameStatus,
   createUpdateGameState,
 } from './poker-state-updaters';

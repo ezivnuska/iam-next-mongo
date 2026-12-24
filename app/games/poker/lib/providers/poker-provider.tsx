@@ -22,10 +22,6 @@ import {
 
 import {
   createResetGameState,
-  createUpdateGameId,
-  createUpdatePlayers,
-  createUpdateBettingState,
-  createUpdateStageState,
   createUpdateGameStatus,
   createUpdateGameState,
 } from './poker-state-updaters';
@@ -169,10 +165,8 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     resetCoordinator();
   }, [resetNotifications, resetCoordinator]);
 
-  const updateGameId = useCallback(createUpdateGameId(setGameId), []);
-  const updatePlayers = useCallback((newPlayers: Player[]) => {
-    createUpdatePlayers(setPlayers)(newPlayers);
-  }, []);
+  const updateGameId = useCallback((id: string) => setGameId(id), []);
+  const updatePlayers = useCallback((newPlayers: Player[]) => setPlayers(newPlayers), []);
 
   // Coordinated betting state updater - uses turn coordinator for currentPlayerIndex
   const updateBettingState = useCallback((
@@ -275,6 +269,11 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
       timestamp: Date.now(),
     });
 
+    // Snapshot state before optimistic update so we can roll back on error
+    const potSnapshot = stateRef.current.pot;
+    const playerBetsSnapshot = stateRef.current.playerBets;
+    const playersSnapshot = stateRef.current.players;
+
     // Optimistically update pot, playerBets, and player chips IMMEDIATELY on acting client
     if (chipCount > 0) {
 
@@ -328,9 +327,14 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
       clearTimeout(timeoutId);
       setIsActionProcessing(false);
       setPendingAction(null);
+      if (chipCount > 0) {
+        setPot(potSnapshot);
+        setPlayerBets(playerBetsSnapshot);
+        setPlayers(playersSnapshot);
+      }
       console.error('Error placing bet:', error);
     }
-  }, [placeBetOriginal, isActionProcessing, user, currentBet, players, showPlayerNotification, setPot, setPlayerBets, setPlayers]);
+  }, [placeBetOriginal, isActionProcessing, user, currentBet, players, showPlayerNotification]);
 
   // Wrap fold to set processing state
   const foldOriginal = useCallback(createFoldAction(gameId, socket), [gameId, socket]);
@@ -554,15 +558,8 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     setTurnTimerAction,
     clearTimerOptimistically,
     playSound,
-    // Expose state updaters for optimistic updates
-    setPot,
-    setPlayerBets,
-    setPlayers,
-    setCurrentPlayerIndex,
-    setCommunalCards,
-    setLocked,
-    setWinner,
-  }), [joinGame, placeBet, fold, leaveGame, deleteGameFromLobby, setTurnTimerAction, clearTimerOptimistically, playSound, setPot, setPlayerBets, setPlayers, setCurrentPlayerIndex, setCommunalCards, setLocked, setWinner]);
+    updateBettingState,
+  }), [joinGame, placeBet, fold, leaveGame, deleteGameFromLobby, setTurnTimerAction, clearTimerOptimistically, playSound, updateBettingState]);
 
   const processingValue = useMemo(() => ({
     isActionProcessing,

@@ -20,7 +20,7 @@ import type { PokerNotificationPayload } from '@/app/lib/socket/events';
 import { usePokerActions } from '../providers/poker-provider';
 
 export function usePotSync() {
-  const { setPot, setPlayerBets, setCurrentPlayerIndex } = usePokerActions();
+  const { updateBettingState } = usePokerActions();
 
   /**
    * Synchronize pot state from a notification event payload
@@ -32,13 +32,10 @@ export function usePotSync() {
       return false;
     }
 
-    // Update pot state
-    setPot(payload.pot);
-    setPlayerBets(payload.playerBets);
-    setCurrentPlayerIndex(payload.currentPlayerIndex);
+    updateBettingState(payload.pot, payload.playerBets, payload.currentPlayerIndex);
 
     return true;
-  }, [setPot, setPlayerBets, setCurrentPlayerIndex]);
+  }, [updateBettingState]);
 
   /**
    * Check if a notification type should trigger pot sync

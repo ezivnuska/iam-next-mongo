@@ -41,49 +41,6 @@ export const createResetGameState = (setters: StateSetters) => {
   };
 };
 
-export const createUpdateGameId = (setGameId: (id: string) => void) => {
-  return (id: string) => {
-    setGameId(id);
-  };
-};
-
-export const createUpdatePlayers = (setPlayers: (players: Player[]) => void) => {
-  return (newPlayers: Player[]) => {
-    setPlayers(newPlayers);
-  };
-};
-
-export const createUpdateBettingState = (
-  setPot: (pot: Bet[]) => void,
-  setPlayerBets: (bets: number[]) => void,
-  setCurrentPlayerIndex: (index: number) => void
-) => {
-  return (pot: Bet[], playerBets: number[], currentPlayerIndex: number) => {
-    setPot(pot);
-    setPlayerBets(playerBets);
-    setCurrentPlayerIndex(currentPlayerIndex);
-  };
-};
-
-export const createUpdateStageState = (
-  setStage: (stage: number) => void,
-  setCommunalCards: (cards: Card[]) => void,
-  setDeck: (deck: Card[]) => void,
-  setGameStages: (stages: GameStageProps[]) => void
-) => {
-  return (
-    stage: number,
-    communalCards: Card[],
-    deck: Card[],
-    stages?: GameStageProps[]
-  ) => {
-    setStage(stage);
-    setCommunalCards(communalCards);
-    setDeck(deck);
-    if (stages) setGameStages(stages);
-  };
-};
-
 export const createUpdateGameStatus = (
   setLocked: (locked: boolean) => void,
   setWinner: (winner?: PokerWinner) => void
