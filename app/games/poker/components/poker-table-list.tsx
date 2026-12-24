@@ -209,26 +209,31 @@ export default function PokerTableList({
                     <div className='flex-1 flex items-center justify-center'>
                         {winnerMessage
                             ? <span className='text-white text-sm font-semibold text-center px-4'>{winnerMessage}</span>
-                            : isWaitingForStart && !canJoin
-                                ? <button
-                                    onClick={startGame}
-                                    className='px-6 py-1.5 rounded-full bg-green-500 hover:bg-green-400 active:bg-green-600 text-white text-sm font-semibold transition-colors'
-                                  >
-                                    Start Game
-                                  </button>
-                                : isCountingDown
-                                    ? <CountdownDisplay message={countdownMessage} />
-                                    : <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={handleActionTaken} />
+                            : isCountingDown
+                                ? <CountdownDisplay message={countdownMessage} />
+                                : !isWaitingForStart
+                                    ? <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={handleActionTaken} />
+                                    : null
                         }
                     </div>
-                    {!locked && onLeave && (
-                        <button
-                            onClick={onLeave}
-                            className='shrink-0 text-xs text-white/50 hover:text-white transition-colors px-2 py-1'
-                        >
-                            Leave
-                        </button>
-                    )}
+                    <div className='flex items-center shrink-0 gap-1'>
+                        {isWaitingForStart && !canJoin && (
+                            <button
+                                onClick={startGame}
+                                className='px-3 py-1 rounded-full bg-green-500 hover:bg-green-400 active:bg-green-600 text-white text-xs font-semibold transition-colors'
+                            >
+                                New Game
+                            </button>
+                        )}
+                        {!locked && onLeave && (
+                            <button
+                                onClick={onLeave}
+                                className='text-xs text-white/50 hover:text-white transition-colors px-2 py-1'
+                            >
+                                Leave
+                            </button>
+                        )}
+                    </div>
                 </div>
             )}
 
