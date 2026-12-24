@@ -69,7 +69,7 @@ export interface PokerGameDocument extends Document {
 
 const CardSchema = new Schema<Card>(
   {
-    id: { type: String, required: true },
+    id: { type: String },
     type: { type: Number, required: true },
     suit: {
       type: String,
@@ -253,7 +253,6 @@ const PokerGameSchema = new Schema<PokerGameDocument>(
     bufferCommands: false,
   }
 );
-
 
 PokerGameSchema.index({ 'players.id': 1 })
 

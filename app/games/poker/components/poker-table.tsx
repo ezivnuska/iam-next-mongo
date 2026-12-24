@@ -276,6 +276,7 @@ export default function PokerTable() {
         onJoin={handleJoinClick}
         onLeave={userGameInfo.isUserInGame ? handleLeave : undefined}
         theme={theme}
+        spectators={displayedWatchers}
       />
       </GameBoard>
       {showGuestModal && typeof document !== 'undefined' && createPortal(

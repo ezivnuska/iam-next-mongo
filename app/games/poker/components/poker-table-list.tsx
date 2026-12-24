@@ -11,6 +11,7 @@ import PlayerControlsBar from './player-controls-bar';
 import PlayerRow from './player-row';
 import { StaleGameModal } from './stale-game-modal';
 import GameCenterDisplay from './game-center-display';
+import Lobby from './lobby';
 import CountdownDisplay from './countdown-display';
 import { useNotifications } from '@/app/games/poker/lib/providers/notification-provider';
 import { usePlayerNotifications } from '@/app/games/poker/lib/providers/player-notification-provider';
@@ -48,6 +49,7 @@ interface PokerTableListProps {
     onJoin: () => void;
     onLeave?: () => void;
     theme?: 'default' | 'neumorph';
+    spectators?: Array<{ userId: string; username: string }>;
 }
 
 export default function PokerTableList({
@@ -59,6 +61,7 @@ export default function PokerTableList({
     onJoin,
     onLeave,
     theme,
+    spectators = [],
 }: PokerTableListProps) {
     const { players } = usePlayers();
     const { locked, currentPlayerIndex, dealerButtonPosition, winner, communalCards, actionTimer } = useGameState();
@@ -281,6 +284,12 @@ export default function PokerTableList({
                     </div>
                 )}
             </div>
+
+            {spectators.length > 0 && (
+                <div className='px-4 pb-2'>
+                    <Lobby spectators={spectators} />
+                </div>
+            )}
 
             {showStaleModal && <StaleGameModal onResetTriggered={handleStaleReset} />}
         </div>
