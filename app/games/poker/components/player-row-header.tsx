@@ -23,7 +23,7 @@ export default function PlayerRowHeader({ player, isDealer, reverse }: PlayerRow
                 <span className='text-base font-medium truncate text-white'>{player.username}</span>
                 <div className={clsx('flex items-center gap-1', { 'flex-row-reverse': reverse })}>
                     {player.isAllIn && !winner ? (
-                        <span className='text-white px-1 py-0 bg-red-500 rounded text-[10px] font-bold leading-tight'>ALL-IN</span>
+                        <span className='text-white px-1 bg-red-500 rounded text-[10px] font-bold leading-tight'>ALL-IN</span>
                     ) : (
                         <span className='text-base font-bold text-yellow-400'>{player.chipCount}</span>
                     )}
