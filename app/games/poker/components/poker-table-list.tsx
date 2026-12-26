@@ -19,22 +19,13 @@ import { useCountdownPercentage } from '@/app/games/poker/lib/hooks/use-countdow
 import { useScreenOrientation } from '@/app/games/lib/hooks/use-screen-orientation';
 import PreJoinPlayerRow from './pre-join-player-row';
 
-const ACTION_LABELS: Partial<Record<string, string>> = {
-  player_bet: 'Bet',
-  player_raise: 'Raised',
-  player_call: 'Called',
-  player_check: 'Checked',
-  player_fold: 'Folded',
-  player_all_in: 'All-In',
-};
-
-const ACTION_BADGE: Record<string, string> = {
-  'Bet':     'bg-orange-500/20 text-orange-300',
-  'Raised':  'bg-orange-500/20 text-orange-300',
-  'Called':  'bg-blue-500/20 text-blue-300',
-  'Checked': 'bg-green-500/20 text-green-300',
-  'Folded':  'bg-red-500/20 text-red-400',
-  'All-In':  'bg-red-500/20 text-red-300',
+const ACTION_MAP: Partial<Record<string, { label: string; badge: string }>> = {
+  player_bet:   { label: 'Bet',     badge: 'bg-orange-500/20 text-orange-300' },
+  player_raise: { label: 'Raised',  badge: 'bg-orange-500/20 text-orange-300' },
+  player_call:  { label: 'Called',  badge: 'bg-blue-500/20 text-blue-300' },
+  player_check: { label: 'Checked', badge: 'bg-green-500/20 text-green-300' },
+  player_fold:  { label: 'Folded',  badge: 'bg-red-500/20 text-red-400' },
+  player_all_in: { label: 'All-In', badge: 'bg-red-500/20 text-red-300' },
 };
 
 const MAX_SLOTS = 5;
@@ -78,18 +69,12 @@ export default function PokerTableList({
     const isLandscape = useScreenOrientation() === 'landscape';
     const { showPlayerNotification, getPlayerNotification } = usePlayerNotifications();
 
-    // Bridge: sync action/blind notifications to per-player state
+    // Bridge: sync action notifications to per-player state (stores event key for ACTION_MAP lookup)
     useEffect(() => {
         if (!currentNotification) return;
         const { type, metadata } = currentNotification;
-        if (metadata?.playerId) {
-            let label: string | undefined;
-            if (type === 'action') {
-                label = ACTION_LABELS[metadata.notificationType];
-            }
-            if (label) {
-                showPlayerNotification({ playerId: metadata.playerId, message: label, timestamp: Date.now() });
-            }
+        if (type === 'action' && metadata?.playerId && ACTION_MAP[metadata.notificationType]) {
+            showPlayerNotification({ playerId: metadata.playerId, message: metadata.notificationType, timestamp: Date.now() });
         }
     }, [currentNotification?.id, showPlayerNotification]);
 
@@ -130,11 +115,13 @@ export default function PokerTableList({
         : `${winner.winnerName} wins!`
       : null;
 
-    const countdownMessage = isCountingDown ? currentNotification!.message : null;
-    const countdownDuration = isCountingDown ? currentNotification!.duration : undefined;
-    const countdownStart = isCountingDown ? currentNotification!.timestamp : undefined;
-    const countdownPercent = useCountdownPercentage(countdownDuration, countdownStart);
-    const headerBarPercent = isCountingDown ? countdownPercent : timerPercentage;
+    const countdown = isCountingDown ? {
+        duration: currentNotification!.duration,
+        start: currentNotification!.timestamp,
+        message: currentNotification!.message,
+    } : undefined;
+    const countdownPercent = useCountdownPercentage(countdown?.duration, countdown?.start);
+    const headerBarPercent = countdown ? countdownPercent : timerPercentage;
 
     const slots = useMemo(() => Array.from({ length: MAX_SLOTS }, (_, i) => {
         const player = players[i];
@@ -151,9 +138,9 @@ export default function PokerTableList({
         if (slot.type === 'empty') return null;
         const isCurrentUser = user?.id === slot.player.id;
         const stateClasses = clsx({ 'opacity-50': slot.player.isAway || slot.player.folded });
-        const actionLabel = isCurrentUser || slot.player.isAllIn
+        const actionEntry = isCurrentUser || slot.player.isAllIn
             ? undefined
-            : getPlayerNotification(slot.player.id)?.message;
+            : ACTION_MAP[getPlayerNotification(slot.player.id)?.message ?? ''];
         return (
             <div key={slot.player.id} className='min-w-0 flex flex-col items-center justify-center'>
                 <PlayerRow
@@ -165,9 +152,9 @@ export default function PokerTableList({
                     winningIds={winningIds}
                 />
                 <div className='h-5 flex items-center justify-center'>
-                    {actionLabel && (
-                        <span className={clsx('text-[10px] font-medium px-1.5 py-0.5 rounded', ACTION_BADGE[actionLabel] ?? 'bg-white/10 text-white/50')}>
-                            {actionLabel}
+                    {actionEntry && (
+                        <span className={clsx('text-[10px] font-medium px-1.5 py-0.5 rounded', actionEntry.badge)}>
+                            {actionEntry.label}
                         </span>
                     )}
                 </div>
@@ -223,13 +210,7 @@ export default function PokerTableList({
                 <Lobby spectators={spectators} />
             </div>
 
-            <PokerCenterOverlay
-                canJoin={canJoin}
-                onJoin={onJoin}
-                countdown={isCountingDown && countdownDuration && countdownStart
-                    ? { duration: countdownDuration, start: countdownStart, message: countdownMessage }
-                    : undefined}
-            />
+            <PokerCenterOverlay canJoin={canJoin} onJoin={onJoin} countdown={countdown} />
 
             {showStaleModal && <StaleGameModal onResetTriggered={onStaleReset} />}
         </div>
