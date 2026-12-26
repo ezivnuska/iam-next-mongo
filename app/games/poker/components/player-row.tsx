@@ -49,7 +49,7 @@ export default function PlayerRow({
             setRevealed(false);
             return;
         }
-        const lastCardDelay = (1 * players.length + seatIndex) * DEAL_INTERVAL_MS;
+        const lastCardDelay = (players.length + seatIndex) * DEAL_INTERVAL_MS;
         const timer = setTimeout(() => setRevealed(true), lastCardDelay + DEAL_ANIMATION_MS);
         return () => clearTimeout(timer);
         // eslint-disable-next-line react-hooks/exhaustive-deps
