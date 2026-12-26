@@ -40,7 +40,7 @@ export default function PlayerRow({
             'poker-player-row relative flex flex-col w-[144px] transition-opacity duration-300',
             className,
         )}>
-            <div className={clsx('flex gap-1.5 px-1.5 pt-2 pb-1', reverse ? 'flex-row-reverse' : 'flex-row')}>
+            <div className={clsx('flex gap-3 px-1.5 pt-2 pb-1', reverse ? 'flex-row-reverse' : 'flex-row')}>
                 <div className='w-12 h-12'>
                     <UserAvatar username={player.username} isAI={player.isAI} />
                 </div>
