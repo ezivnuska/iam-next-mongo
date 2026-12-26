@@ -56,7 +56,7 @@ export default function PlayerRow({
                     ? <div className='h-28' />
                     : locked
                         ? <div className={handScale}><Hand cards={HIDDEN_HAND} hidden={true} /></div>
-                        : null
+                        : <div className='h-28' />
             }
         </div>
     );
