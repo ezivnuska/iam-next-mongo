@@ -233,27 +233,13 @@ export default function PokerTableList({
             )}
 
             {/* Game area */}
-            <div className='relative flex flex-1 min-h-0 flex-col gap-4 px-4 py-2'>
-
-                {isLandscape ? (
-                    /* Landscape: two columns */
-                    <div className='flex flex-row flex-1 min-h-0 gap-4'>
-                        {/* Col 1 (fixed): pot */}
-                        <div className='w-24 flex items-center justify-center'>
-                            <Pot />
-                        </div>
-                        {/* Col 2 (expand): communal cards */}
-                        <div className='flex-1 flex items-center justify-center min-h-0'>
-                            <CommunalCards winningIds={winningIds} />
-                        </div>
-                    </div>
-                ) : (
-                    /* Portrait: stacked, vertically centered */
-                    <div className='flex flex-1 flex-col items-center justify-center gap-4'>
-                        <Pot />
-                        <CommunalCards winningIds={winningIds} />
-                    </div>
-                )}
+            <div className={`relative flex flex-1 min-h-0 px-4 py-2 ${isLandscape ? 'flex-row gap-4' : 'flex-col gap-4'}`}>
+                <div className={isLandscape ? 'w-24 flex items-center justify-center' : 'flex justify-center'}>
+                    <Pot />
+                </div>
+                <div className={isLandscape ? 'flex-1 flex items-center justify-center min-h-0' : 'flex flex-1 items-center justify-center min-h-0'}>
+                    <CommunalCards winningIds={winningIds} />
+                </div>
             </div>
 
             <div className='px-4 pb-2'>
