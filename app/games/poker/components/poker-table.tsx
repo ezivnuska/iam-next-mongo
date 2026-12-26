@@ -21,13 +21,15 @@ import { UserRole } from '@/app/lib/definitions/user';
 import { GameStage } from '@/app/games/poker/lib/definitions/poker';
 import PokerTableList from './poker-table-list';
 
+const GUEST_EXPIRATION_DAYS = 30;
+
 export default function PokerTable() {
   useSetTitle('Poker');
   useSetScreenLayout('game');
   const { players } = usePlayers();
   const { stage, locked, currentPlayerIndex, winner, isLoading, canPlayerAct } = useGameState();
   const { gameId } = useViewers();
-  const { leaveGame, joinGame } = usePokerActions();
+  const { joinGame } = usePokerActions();
   const { user, status, setUser } = useUser();
   const { socket, isConnected } = useSocket();
   const { currentNotification } = useNotifications();
@@ -48,9 +50,8 @@ export default function PokerTable() {
     const stored = loadGuestCredentials();
     try {
       if (stored) {
-        const EXPIRATION_DAYS = 30;
         const isExpired = stored.createdAt
-          ? (Date.now() - new Date(stored.createdAt).getTime()) > (EXPIRATION_DAYS * 24 * 60 * 60 * 1000)
+          ? (Date.now() - new Date(stored.createdAt).getTime()) > (GUEST_EXPIRATION_DAYS * 24 * 60 * 60 * 1000)
           : false;
 
         if (isExpired) {
@@ -94,18 +95,8 @@ export default function PokerTable() {
 
   const [actionTriggered, setActionTriggered] = useState(false);
 
-  const userGameInfo = useMemo(() => {
-    const currentUserPlayerIndex = players.findIndex(p => p.id === user?.id);
-    const isUserInGame = currentUserPlayerIndex !== -1;
-    const currentPlayer = players[currentPlayerIndex];
-    return {
-      isUserInGame,
-      currentUserPlayerIndex,
-      isUserTurn: currentUserPlayerIndex === currentPlayerIndex && !currentPlayer?.isAI,
-    };
-  }, [players, user?.id, currentPlayerIndex]);
+  const isUserInGame = useMemo(() => players.some(p => p.id === user?.id), [players, user?.id]);
 
-  const [watcherCount, setWatcherCount] = useState(0);
   const [watcherList, setWatcherList] = useState<Array<{ userId: string; username: string }>>([]);
 
   const [theme, setTheme] = useState<'default' | 'neumorph'>('default');
@@ -121,15 +112,10 @@ export default function PokerTable() {
     });
   }, []);
 
-  // Server handles fold-then-remove atomically for mid-game leaves
-  const handleLeave = useCallback(() => {
-    leaveGame();
-  }, [leaveGame]);
-
   // Join game (lifted from EmptySlotRow — guest modal lives here now)
   const [showGuestModal, setShowGuestModal] = useState(false);
   const hasOpenSlot = players.length < 5;
-  const canJoin = !userGameInfo.isUserInGame && !!gameId && hasOpenSlot && isConnected && !locked;
+  const canJoin = !isUserInGame && !!gameId && hasOpenSlot && isConnected && !locked;
 
   const handleJoinClick = useCallback(() => {
     if (!gameId) return;
@@ -169,8 +155,7 @@ export default function PokerTable() {
   // Track live watcher count broadcast by the server
   useEffect(() => {
     if (!socket || !gameId) return;
-    const handleCount = ({ count, watchers = [] }: { gameId: string; count: number; watchers?: Array<{ userId: string; username: string }> }) => {
-      setWatcherCount(count);
+    const handleCount = ({ watchers = [] }: { gameId: string; count: number; watchers?: Array<{ userId: string; username: string }> }) => {
       setWatcherList(watchers);
     };
     socket.on(SOCKET_EVENTS.POKER_WATCHER_COUNT, handleCount);
@@ -227,17 +212,17 @@ export default function PokerTable() {
         </button>
         <WatcherCount
           count={displayedWatchers.length}
-          isWatching={!userGameInfo.isUserInGame}
+          isWatching={!isUserInGame}
           watchers={displayedWatchers}
         />
       </div>
     ),
-    [displayedWatchers, userGameInfo.isUserInGame, handleThemeToggle, theme]
+    [displayedWatchers, isUserInGame, handleThemeToggle, theme]
   );
   useSetHeaderExtra(headerExtraNode);
 
   const showPlayerControls = locked && canPlayerAct && !actionTriggered && !winner && stage < GameStage.Showdown;
-  const handleActionTaken = () => setActionTriggered(true);
+  const handleActionTaken = useCallback(() => setActionTriggered(true), []);
 
   useEffect(() => {
     const prev = document.body.style.overscrollBehavior
