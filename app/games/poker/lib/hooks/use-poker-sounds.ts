@@ -99,7 +99,7 @@ export function usePokerSounds() {
     const soundMap: Record<PokerSoundType, string> = {
       'card-deal':   `${base}/sounds/poker/card-deal.mp3`,
       'single-card': `${base}/sounds/poker/single-card.mp3`,
-      'card-reveal': `${base}/sounds/poker/card-reveal.mp3`,
+      'card-reveal': `${base}/sounds/poker/single-card.mp3`,
       'check':       `${base}/sounds/poker/check.mp3`,
       'call':        `${base}/sounds/poker/call.mp3`,
       'raise':       `${base}/sounds/poker/raise.mp3`,
