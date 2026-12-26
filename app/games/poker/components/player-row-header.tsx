@@ -15,7 +15,7 @@ export default function PlayerRowHeader({ player, isDealer, reverse }: PlayerRow
     const { winner, locked } = useGameState();
 
     return (
-        <div className={clsx('flex gap-3 px-1.5 pt-2 pb-1', { 'flex-row-reverse': reverse })}>
+        <div className={clsx('flex gap-3 px-1.5 pt-2 pb-1 transition-opacity duration-300', { 'flex-row-reverse': reverse, 'opacity-60': !locked })}>
             <div className='w-12 h-12'>
                 <UserAvatar username={player.username} isAI={player.isAI} />
             </div>

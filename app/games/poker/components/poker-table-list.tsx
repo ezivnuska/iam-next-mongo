@@ -131,11 +131,6 @@ export default function PokerTableList({
         return { type: 'player' as const, slotIndex: i, player };
     }), [players]);
 
-    const lastVisibleSlotIndex = useMemo(
-        () => slots.reduce<number>((last, slot) => slot.type === 'empty' ? last : slot.slotIndex, -1),
-        [slots]
-    );
-
     const slotElements = useMemo(() => slots.map(slot => {
         if (slot.type === 'empty') return null;
         const isCurrentUser = user?.id === slot.player.id;
@@ -144,13 +139,13 @@ export default function PokerTableList({
             ? undefined
             : ACTION_MAP[getPlayerNotification(slot.player.id)?.message ?? ''];
         return (
-            <div key={slot.player.id} className='min-w-0 flex flex-col items-center justify-center'>
+            <div key={slot.player.id} className={clsx('min-w-0 flex flex-col items-center justify-center', { 'ml-auto': slot.player.isAI })}>
                 <PlayerRow
                     player={slot.player}
                     isCurrentUser={isCurrentUser}
                     isDealer={slot.slotIndex === dealerButtonPosition}
                     className={stateClasses}
-                    reverse={slot.slotIndex === lastVisibleSlotIndex}
+                    reverse={slot.player.isAI}
                     winningIds={winningIds}
                     cardsDealt={cardsDealt}
                     seatIndex={slot.slotIndex}
@@ -164,7 +159,7 @@ export default function PokerTableList({
                 </div>
             </div>
         );
-    }), [slots, user?.id, dealerButtonPosition, lastVisibleSlotIndex, winningIds, cardsDealt, getPlayerNotification]);
+    }), [slots, user?.id, dealerButtonPosition, winningIds, cardsDealt, getPlayerNotification]);
 
     const showGameHeader = !canJoin && !isWaitingForStart && !winnerMessage;
 
