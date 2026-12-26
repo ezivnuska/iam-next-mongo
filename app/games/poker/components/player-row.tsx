@@ -13,7 +13,7 @@ const HIDDEN_HAND: Card[] = [
     { id: 'ph-1', type: 0, suit: 'spades', color: '', label: '', symbol: '' },
 ];
 
-const DEAL_INTERVAL_MS = 200;
+export const DEAL_INTERVAL_MS = 200;
 const DEAL_ANIMATION_MS = 250; // must match --animate-card-deal duration in global.css
 
 interface PlayerRowProps {

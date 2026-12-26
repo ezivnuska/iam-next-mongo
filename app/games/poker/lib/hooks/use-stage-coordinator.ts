@@ -39,8 +39,7 @@ type PlaySoundFn = (soundType: 'card-deal' | 'single-card') => void;
 function playStageSound(playSound: PlaySoundFn | undefined, stage: number, communalCards: Card[]) {
   if (!playSound) return;
   const count = communalCards?.length || 0;
-  if (stage === 0 && count === 0) playSound('card-deal');
-  else if (stage === 1 && count === 3) playSound('card-deal');
+  if (stage === 1 && count === 3) playSound('card-deal');
   else if ((stage === 2 || stage === 3) && count > 0) playSound('single-card');
 }
 

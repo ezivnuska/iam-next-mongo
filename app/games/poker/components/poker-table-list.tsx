@@ -16,6 +16,7 @@ import { usePokerEventHandler } from '@/app/games/poker/lib/hooks/use-poker-even
 import { useActionTimerPercentage } from '@/app/games/poker/lib/hooks/use-action-timer-percentage';
 import { useScreenOrientation } from '@/app/games/lib/hooks/use-screen-orientation';
 import PreJoinPlayerRow from './pre-join-player-row';
+import { DEAL_INTERVAL_MS } from './player-row';
 
 const ACTION_MAP: Partial<Record<string, { label: string; badge: string }>> = {
   player_bet:   { label: 'Bet',     badge: 'bg-orange-500/20 text-orange-300' },
@@ -123,6 +124,17 @@ export default function PokerTableList({
         () => (players.find(p => p.id === user?.id)?.hand.length ?? 0) > 0,
         [players, user?.id]
     );
+
+    // Play one sound per card in seat-order, matching the deal animation timing.
+    // 2 rounds × players.length cards, interleaved: seat 0 card 0, seat 1 card 0, seat 0 card 1, ...
+    useEffect(() => {
+        if (!cardsDealt) return;
+        const numPlayers = players.length;
+        const timers = Array.from({ length: 2 * numPlayers }, (_, i) =>
+            setTimeout(() => playSound('single-card'), i * DEAL_INTERVAL_MS)
+        );
+        return () => timers.forEach(clearTimeout);
+    }, [cardsDealt, players.length, playSound]);
 
     const slots = useMemo(() => Array.from({ length: MAX_SLOTS }, (_, i) => {
         const player = players[i];
