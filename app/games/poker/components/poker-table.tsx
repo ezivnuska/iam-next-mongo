@@ -139,7 +139,6 @@ export default function PokerTable() {
     setShowGuestModal(false);
   }, [gameId, setUser, joinGame]);
 
-
   // Emit poker:watching on mount so the server counts this connection as a viewer
   useEffect(() => {
     if (!socket || !gameId || !isConnected) return;
@@ -226,27 +225,27 @@ export default function PokerTable() {
   const handleActionTaken = useCallback(() => setActionTriggered(true), []);
 
   useEffect(() => {
-    const prev = document.body.style.overscrollBehavior
-    const prevHtml = document.documentElement.style.overscrollBehavior
-    document.body.style.overscrollBehavior = 'none'
-    document.documentElement.style.overscrollBehavior = 'none'
-    let startX = 0, startY = 0
-    const onTouchStart = (e: TouchEvent) => { startX = e.touches[0].clientX; startY = e.touches[0].clientY }
+    const prev = document.body.style.overscrollBehavior;
+    const prevHtml = document.documentElement.style.overscrollBehavior;
+    document.body.style.overscrollBehavior = 'none';
+    document.documentElement.style.overscrollBehavior = 'none';
+    let startX = 0, startY = 0;
+    const onTouchStart = (e: TouchEvent) => { startX = e.touches[0].clientX; startY = e.touches[0].clientY; };
     const onTouchMove = (e: TouchEvent) => {
-      const dx = e.touches[0].clientX - startX
-      const dy = e.touches[0].clientY - startY
+      const dx = e.touches[0].clientX - startX;
+      const dy = e.touches[0].clientY - startY;
       if (Math.abs(dx) > Math.abs(dy) && (startX < 30 || startX > window.innerWidth - 30))
-        e.preventDefault()
-    }
-    document.addEventListener('touchstart', onTouchStart, { passive: true })
-    document.addEventListener('touchmove', onTouchMove, { passive: false })
+        e.preventDefault();
+    };
+    document.addEventListener('touchstart', onTouchStart, { passive: true });
+    document.addEventListener('touchmove', onTouchMove, { passive: false });
     return () => {
-      document.body.style.overscrollBehavior = prev
-      document.documentElement.style.overscrollBehavior = prevHtml
-      document.removeEventListener('touchstart', onTouchStart)
-      document.removeEventListener('touchmove', onTouchMove)
-    }
-  }, [])
+      document.body.style.overscrollBehavior = prev;
+      document.documentElement.style.overscrollBehavior = prevHtml;
+      document.removeEventListener('touchstart', onTouchStart);
+      document.removeEventListener('touchmove', onTouchMove);
+    };
+  }, []);
 
   if (isLoading || !guestRestorationComplete) return null;
 
