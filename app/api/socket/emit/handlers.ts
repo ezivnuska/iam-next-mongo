@@ -87,6 +87,7 @@ export async function handleJoinGame(body: SignalBody): Promise<NextResponse> {
         if (msg.includes('locked')) return NextResponse.json({ error: 'Game is locked - no new players allowed' }, { status: 409 })
         if (msg.includes('full'))   return NextResponse.json({ error: 'Game is full' }, { status: 409 })
         if (msg.includes('not found')) return NextResponse.json({ error: 'Game not found' }, { status: 404 })
+        if (msg.includes('already taken')) return NextResponse.json({ error: msg }, { status: 409 })
         return NextResponse.json({ error: msg }, { status: 500 })
     }
 
@@ -308,6 +309,18 @@ export async function handlePlayerDisconnected(body: SignalBody): Promise<NextRe
     const validation = await validateUserId(userId)
     if (!validation.valid) return NextResponse.json({ error: validation.error }, { status: 403 })
 
+    if (isGuestId(userId)) {
+        // Guests have no persistent session — remove them from the game on disconnect
+        const { PokerGame } = await import('@/app/games/poker/lib/models/poker-game')
+        const game = await PokerGame.findOne({ code: 'MAIN', 'players.id': userId })
+        if (game) {
+            const { handlePlayerLeave } = await import('@/app/games/poker/lib/server/actions/poker-game-controller')
+            await handlePlayerLeave(game._id.toString(), userId)
+        }
+        return NextResponse.json({ success: true })
+    }
+
+    // Authenticated users: mark as away so they can reconnect and resume their hand
     const { PokerGame } = await import('@/app/games/poker/lib/models/poker-game')
     const updated = await PokerGame.findOneAndUpdate(
         { code: 'MAIN', 'players.id': userId, 'players.isAway': false },

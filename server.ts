@@ -222,7 +222,13 @@ app.prepare().then(() => {
 
     registerPokerHandlers(socket, postSignal)
 
-    socket.on('disconnect', () => { tracker.disconnect(socket) })
+    socket.on('disconnect', () => {
+      const userId = tracker.disconnect(socket)
+      // Remove guest players immediately on disconnect — they have no persistent session
+      if (userId?.startsWith('guest-')) {
+        postSignal('poker:player_disconnected', { userId }).catch(() => {})
+      }
+    })
   })
 
   httpServer

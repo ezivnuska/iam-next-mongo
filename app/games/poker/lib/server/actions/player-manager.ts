@@ -76,6 +76,14 @@ export async function addPlayer(
     const alreadyIn = game.players.some((p: Player) => p.id === user.id);
     if (alreadyIn) return game.toObject();
 
+    // Reject guest players with a username already in use in this game
+    if (isGuest) {
+      const usernameTaken = game.players.some(
+        (p: Player) => !p.isAI && p.username.toLowerCase() === user.username.toLowerCase()
+      );
+      if (usernameTaken) throw new Error(`Username "${user.username}" is already taken`);
+    }
+
     // Add player before AI so the AI always renders last
     const aiIndex = game.players.findIndex((p: Player) => p.isAI);
     const newPlayer = { id: user.id, username: user.username, hand: [], chipCount: playerChipCount, isGuest };
