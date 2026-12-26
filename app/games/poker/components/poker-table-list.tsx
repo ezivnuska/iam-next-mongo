@@ -192,7 +192,7 @@ export default function PokerTableList({
             {/* Player list */}
             {(players.length > 0 || (!locked && canJoin)) && (
                 <div className={clsx('flex mt-2 gap-2', isLandscape ? 'justify-evenly' : 'justify-between')}>
-                    {!locked && canJoin && <PreJoinPlayerRow />}
+                    {!locked && canJoin && !isWaitingForStart && <PreJoinPlayerRow />}
                     {slotElements}
                 </div>
             )}
