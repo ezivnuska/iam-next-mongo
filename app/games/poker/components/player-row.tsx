@@ -2,7 +2,7 @@
 
 import clsx from 'clsx';
 import { useMemo, useState, useEffect } from 'react';
-import { useGameState, usePlayers } from '@/app/games/poker/lib/providers/poker-provider';
+import { useGameState, usePlayers, usePokerActions } from '@/app/games/poker/lib/providers/poker-provider';
 import { useScreenOrientation } from '@/app/games/lib/hooks/use-screen-orientation';
 import type { Card, Player } from '@/app/games/poker/lib/definitions/poker';
 import Hand from './player-hand';
@@ -39,6 +39,7 @@ export default function PlayerRow({
 }: PlayerRowProps) {
     const { winner, locked } = useGameState();
     const { players } = usePlayers();
+    const { playSound } = usePokerActions();
     const handScale = useScreenOrientation() === 'landscape' ? 'scale-[0.81]' : 'scale-90';
 
     const [revealed, setRevealed] = useState(false);
@@ -50,7 +51,10 @@ export default function PlayerRow({
             return;
         }
         const lastCardDelay = (players.length + seatIndex) * DEAL_INTERVAL_MS;
-        const timer = setTimeout(() => setRevealed(true), lastCardDelay + DEAL_ANIMATION_MS);
+        const timer = setTimeout(() => {
+            setRevealed(true);
+            playSound('card-reveal');
+        }, lastCardDelay + DEAL_ANIMATION_MS);
         return () => clearTimeout(timer);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [cardsDealt]);
