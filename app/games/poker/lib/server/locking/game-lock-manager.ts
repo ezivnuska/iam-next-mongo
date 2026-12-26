@@ -142,14 +142,6 @@ async function initializeGameAtLock(gameId: string): Promise<void> {
         });
 
 
-        // *** NEW STEP-BASED FLOW ***
-        // Start the step orchestrator which will handle the entire game flow:
-        // 1. Stage notification (Pre-Flop)
-        // 2. Post small blind
-        // 3. Post big blind
-        // 4. Deal hole cards
-        // 5. Betting cycle
-        // ... and all subsequent stages
         const { startStepFlow } = await import('../flow/step-orchestrator');
         await startStepFlow(gameId);
       } catch (error) {

@@ -72,8 +72,6 @@ export async function handleReadyForNextTurn(gameId: string, lockedGame?: PokerG
     // This gives clients time to process and display the notification before stage advances
     await new Promise(resolve => setTimeout(resolve, 500));
 
-    // *** NEW STEP-BASED FLOW ***
-    // Signal the step orchestrator that betting cycle is complete
     const { onBettingCycleComplete } = await import('../flow/step-orchestrator');
     await onBettingCycleComplete(gameId);
     return; // Step orchestrator handles all advancement logic now

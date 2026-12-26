@@ -433,8 +433,7 @@ async function executeDealHoleCards(gameId: string): Promise<number> {
   await PokerSocketEmitter.emitCardsDealt({
     stage: game.stage,
     communalCards: game.communalCards,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    players: game.players.map((p: any) => ({ ...p.toObject(), hand: p.hand })),
+    players: (game.players as Array<Player & { toObject(): Player }>).map(p => ({ ...p.toObject(), hand: p.hand })),
     deckCount: game.deck.length,
     currentPlayerIndex: game.currentPlayerIndex,
   });

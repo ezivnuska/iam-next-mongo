@@ -122,13 +122,6 @@ export async function lockGameInternal(gameId: string) {
       });
 
 
-      // *** USE STEP-BASED FLOW (consistent with first game) ***
-      // Start the step orchestrator which will handle the entire game flow:
-      // 1. Post small blind
-      // 2. Post big blind
-      // 3. Deal hole cards
-      // 4. Betting cycle
-      // ... and all subsequent stages
       const { startStepFlow } = await import('../flow/step-orchestrator');
       await startStepFlow(gameId);
 

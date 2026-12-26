@@ -68,9 +68,6 @@ export async function addAIPlayerToGame(gameId: string, name?: string): Promise<
 
 }
 
-// checkAndExecuteAITurn removed - no longer needed with unified timer system
-// Use executeAIActionIfReady instead (timer already started by caller)
-
 /**
  * Execute AI action if it's the AI player's turn (timer already started)
  * This is called after a timer has been started for an AI player

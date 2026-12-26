@@ -220,7 +220,6 @@ export class TurnManager {
     }
 
     // Count how many players still need to act or match bets
-    const activePlayers = getActivePlayers(game.players);
     const maxBet = Math.max(0, ...game.playerBets);
 
     let turnsRemaining = 0;
