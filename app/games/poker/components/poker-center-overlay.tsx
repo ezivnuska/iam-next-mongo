@@ -1,6 +1,7 @@
 'use client';
 
 import Pot from './pot';
+import PokerCircle from './poker-circle';
 import RadialCountdown from './radial-countdown';
 
 interface Countdown {
@@ -27,12 +28,9 @@ export default function PokerCenterOverlay({ canJoin, onJoin, countdown, timerPe
           {winnerMessage}
         </span>
       ) : canJoin ? (
-        <button
-          onClick={onJoin}
-          className='pointer-events-auto w-16 h-16 rounded-full border-4 border-green-500 bg-green-600/20 hover:bg-green-500/30 active:bg-green-700/30 text-white text-sm font-semibold transition-colors'
-        >
-          Play
-        </button>
+        <PokerCircle variant='green' onClick={onJoin}>
+          <span className='text-white text-sm font-semibold'>Play</span>
+        </PokerCircle>
       ) : (
         <Pot timerPercent={timerPercent} />
       )}
