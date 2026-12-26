@@ -15,7 +15,6 @@ import { useNotifications } from '@/app/games/poker/lib/providers/notification-p
 import { usePlayerNotifications } from '@/app/games/poker/lib/providers/player-notification-provider';
 import { usePokerEventHandler } from '@/app/games/poker/lib/hooks/use-poker-event-handler';
 import { useActionTimerPercentage } from '@/app/games/poker/lib/hooks/use-action-timer-percentage';
-import { useCountdownPercentage } from '@/app/games/poker/lib/hooks/use-countdown-percentage';
 import { useScreenOrientation } from '@/app/games/lib/hooks/use-screen-orientation';
 import PreJoinPlayerRow from './pre-join-player-row';
 
@@ -120,8 +119,6 @@ export default function PokerTableList({
         start: currentNotification!.timestamp,
         message: currentNotification!.message,
     } : undefined;
-    const countdownPercent = useCountdownPercentage(countdown?.duration, countdown?.start);
-    const headerBarPercent = countdown ? countdownPercent : timerPercentage;
 
     const cardsDealt = useMemo(
         () => (players.find(p => p.id === user?.id)?.hand.length ?? 0) > 0,
@@ -168,34 +165,26 @@ export default function PokerTableList({
         );
     }), [slots, user?.id, dealerButtonPosition, lastVisibleSlotIndex, winningIds, cardsDealt, getPlayerNotification]);
 
-    const showGameHeader = !canJoin && !isWaitingForStart;
+    const showGameHeader = !canJoin && !isWaitingForStart && !winnerMessage;
 
     return (
         <div
             data-poker-theme={theme === 'neumorph' ? 'neumorph' : undefined}
             className='relative flex flex-col flex-1 min-h-0 pt-12'
         >
-            {/* Fixed header: countdown (pre-game) or player controls (active game) */}
-            <div className={clsx('fixed z-20 flex items-center h-12', isLandscape
-                ? 'top-0 left-[var(--aside-width)] right-[var(--aside-width)] max-w-[var(--max-width-content)]'
-                : 'top-[var(--chrome-height)] left-0 right-0'
-            )}>
-                {headerBarPercent > 0 && (
-                    <div
-                        className='absolute top-0 left-0 h-0.5 bg-yellow-400 transition-all duration-100'
-                        style={{ width: `${headerBarPercent}%` }}
-                    />
-                )}
-                {showGameHeader && (
-                    <div className='flex-1 flex items-center justify-center'>
-                        <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={onActionTaken} />
-                    </div>
-                )}
-            </div>
+            {/* Fixed header: player controls (active game) */}
+            {showGameHeader && (
+                <div className={clsx('fixed z-20 flex items-center justify-center h-12', isLandscape
+                    ? 'top-0 left-[var(--aside-width)] right-[var(--aside-width)] max-w-[var(--max-width-content)]'
+                    : 'top-[var(--chrome-height)] left-0 right-0'
+                )}>
+                    <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={onActionTaken} />
+                </div>
+            )}
 
             {/* Player list */}
             {(players.length > 0 || (!locked && canJoin)) && (
-                <div className={clsx('flex flex-row mt-2 gap-2', isLandscape ? 'justify-evenly' : 'justify-between')}>
+                <div className={clsx('flex mt-2 gap-2', isLandscape ? 'justify-evenly' : 'justify-between')}>
                     {!locked && canJoin && <PreJoinPlayerRow />}
                     {slotElements}
                 </div>
