@@ -28,7 +28,7 @@ export default function PokerTable() {
   const { players } = usePlayers();
   const { stage, locked, currentPlayerIndex, winner, isLoading, canPlayerAct } = useGameState();
   const { gameId } = useViewers();
-  const { joinGame } = usePokerActions();
+  const { joinGame, leaveGame } = usePokerActions();
   const { user, status, setUser } = useUser();
   const { socket, isConnected } = useSocket();
   const { currentNotification } = useNotifications();
@@ -95,6 +95,20 @@ export default function PokerTable() {
   const [actionTriggered, setActionTriggered] = useState(false);
 
   const isUserInGame = useMemo(() => players.some(p => p.id === user?.id), [players, user?.id]);
+
+  // When a guest player is seated and their localStorage credentials disappear (e.g. DevTools
+  // "Clear site data"), leave the game the next time the tab becomes visible so the seat is freed.
+  useEffect(() => {
+    if (!user?.isGuest || !isUserInGame) return;
+    const guestId = user.id;
+    const handleVisibility = () => {
+      if (document.visibilityState !== 'visible') return;
+      const stored = loadGuestCredentials();
+      if (!stored || stored.id !== guestId) leaveGame();
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => document.removeEventListener('visibilitychange', handleVisibility);
+  }, [user?.isGuest, user?.id, isUserInGame, leaveGame]);
 
   const [watcherList, setWatcherList] = useState<Array<{ userId: string; username: string }>>([]);
 

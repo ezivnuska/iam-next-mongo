@@ -156,6 +156,10 @@ app.prepare().then(() => {
   const postSignal = makeSignalBridge(`http://localhost:${port}/api/socket/emit`)
   const tracker = createOnlineTracker(io)
 
+  // Grace-period timers for guest disconnect: cancel if the guest re-registers within the window.
+  // This avoids false removals from React StrictMode double-invoke in dev mode.
+  const pendingGuestDisconnects = new Map<string, ReturnType<typeof setTimeout>>()
+
   io.on('connection', (socket: AppSocket) => {
     socket.on('register', async (data: unknown) => {
       if (!data || typeof data !== 'object') return
@@ -176,6 +180,16 @@ app.prepare().then(() => {
       }
 
       tracker.register(socket, userId, username)
+
+      // If this guest was about to be removed, they reconnected in time — cancel removal.
+      if (userId.startsWith('guest-')) {
+        const pending = pendingGuestDisconnects.get(userId)
+        if (pending !== undefined) {
+          clearTimeout(pending)
+          pendingGuestDisconnects.delete(userId)
+        }
+      }
+
       postSignal('poker:player_reconnected', { userId, username }).catch(() => {})
     })
 
@@ -224,9 +238,14 @@ app.prepare().then(() => {
 
     socket.on('disconnect', () => {
       const userId = tracker.disconnect(socket)
-      // Remove guest players immediately on disconnect — they have no persistent session
       if (userId?.startsWith('guest-')) {
-        postSignal('poker:player_disconnected', { userId }).catch(() => {})
+        // Delay removal to tolerate brief reconnects (React StrictMode, page refresh).
+        // If the guest re-registers before the timer fires, it is canceled above.
+        const timer = setTimeout(() => {
+          pendingGuestDisconnects.delete(userId)
+          postSignal('poker:player_disconnected', { userId }).catch(() => {})
+        }, 10_000)
+        pendingGuestDisconnects.set(userId, timer)
       }
     })
   })
