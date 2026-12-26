@@ -128,10 +128,7 @@ export default function PokerTable() {
   // Join game (lifted from EmptySlotRow — guest modal lives here now)
   const [showGuestModal, setShowGuestModal] = useState(false);
   const hasOpenSlot = players.length < 5;
-  // Also show Play for in-game players during waiting_for_start — clicking join triggers
-  // queuePlayerJoinedNotification → game_starting countdown on the server.
-  const isWaitingForStart = !winner && !locked && currentNotification?.metadata?.notificationType === 'waiting_for_start';
-  const canJoin = (!isUserInGame || isWaitingForStart) && !!gameId && hasOpenSlot && isConnected && !locked;
+  const canJoin = !isUserInGame && !!gameId && hasOpenSlot && isConnected && !locked;
 
   const handleJoinClick = useCallback(() => {
     if (!gameId) return;

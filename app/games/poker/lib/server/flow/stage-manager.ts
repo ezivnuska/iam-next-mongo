@@ -589,18 +589,10 @@ export class StageManager {
       // This ensures clients clear communal cards, hands, pot, etc. BEFORE game_starting notification
       await PokerSocketEmitter.emitStateUpdate(savedGame);
 
-      if (humanCount === 1) {
-        // Single human player — show a Start button on the client rather than auto-starting
-        await PokerSocketEmitter.emitNotification({
-          notificationType: 'waiting_for_start',
-          category: 'info',
-        });
-      } else {
-        // Queue game starting notification through notification system
-        // This ensures proper cancellation and sequencing if players join/leave during countdown
-        const { queueGameStartingNotification } = await import('../notifications/notification-queue-manager');
-        await queueGameStartingNotification(gameId);
-      }
+      // Auto-start for any number of human players — the "Leave after game" and "Sit out"
+      // buttons provide exit paths without requiring a manual Play click between rounds.
+      const { queueGameStartingNotification } = await import('../notifications/notification-queue-manager');
+      await queueGameStartingNotification(gameId);
     }
     } finally {
       resetInProgress.delete(gameId);
