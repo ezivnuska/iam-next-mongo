@@ -36,7 +36,7 @@ export class TurnManager {
 
     // Determine required action based on current bet state
     const playerBet = game.playerBets[game.currentPlayerIndex] || 0;
-    const maxBet = Math.max(...game.playerBets);
+    const maxBet = Math.max(0, ...game.playerBets);
 
     let actionRequired: 'bet' | 'check' | 'call' | 'raise' | 'fold';
     if (maxBet === 0) {
@@ -221,7 +221,7 @@ export class TurnManager {
 
     // Count how many players still need to act or match bets
     const activePlayers = getActivePlayers(game.players);
-    const maxBet = Math.max(...game.playerBets);
+    const maxBet = Math.max(0, ...game.playerBets);
 
     let turnsRemaining = 0;
     for (const player of playersWhoCanAct) {

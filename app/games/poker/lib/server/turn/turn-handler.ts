@@ -127,7 +127,7 @@ export async function handleReadyForNextTurn(gameId: string, lockedGame?: PokerG
     // This gives them a chance to reconnect before timer expires
     if (!currentPlayer.isAI && currentPlayer.isAway) {
       const playerBet = game.playerBets[game.currentPlayerIndex] || 0;
-      const maxBet = Math.max(...game.playerBets);
+      const maxBet = Math.max(0, ...game.playerBets);
       const currentBet = maxBet - playerBet;
 
       const { setTurnTimerAction } = await import('../actions/poker-game-controller');
@@ -144,7 +144,7 @@ export async function handleReadyForNextTurn(gameId: string, lockedGame?: PokerG
           executeAIActionIfReady(gameId).catch(retryError => {
             console.error('[TurnHandler] AI action failed:', retryError);
           });
-        }, 1500);
+        }, POKER_TIMERS.CLIENT_PROCESSING_BUFFER_MS);
       });
     }
   }

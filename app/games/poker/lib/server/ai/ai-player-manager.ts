@@ -132,7 +132,7 @@ async function executeAIAction(gameId: string): Promise<void> {
     // Calculate current game state from fresh snapshot
     const potSize = getPotTotal(freshGame.pot);
     const playerBet = freshGame.playerBets[freshGame.currentPlayerIndex] || 0;
-    const maxBet = Math.max(...freshGame.playerBets);
+    const maxBet = Math.max(0, ...freshGame.playerBets);
     const currentBet = maxBet - playerBet;
 
     // Get AI decision using fully fresh state
