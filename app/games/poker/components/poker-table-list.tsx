@@ -6,7 +6,7 @@ import { usePlayers, useGameState, useViewers } from '@/app/games/poker/lib/prov
 import { useUser } from '@/app/lib/providers/user-provider';
 import { evaluateHand } from '@/app/games/poker/lib/utils/poker';
 import CommunalCards from './communal-cards';
-import Pot from './pot';
+import PokerCenterOverlay from './poker-center-overlay';
 import PlayerControlsBar from './player-controls-bar';
 import PlayerRow from './player-row';
 import { StaleGameModal } from './stale-game-modal';
@@ -212,7 +212,7 @@ export default function PokerTableList({
             {/* Player list */}
             {(players.length > 0 || (!locked && canJoin)) && (
                 <div className={clsx('flex flex-row mt-2 gap-2', isLandscape ? 'justify-evenly' : 'justify-between')}>
-                    {!locked && canJoin && <PreJoinPlayerRow onJoin={onJoin} />}
+                    {!locked && canJoin && <PreJoinPlayerRow />}
                     {slotElements}
                 </div>
             )}
@@ -226,10 +226,7 @@ export default function PokerTableList({
                 <Lobby spectators={spectators} />
             </div>
 
-            {/* Pot: centered overlay over the full component */}
-            <div className='absolute inset-0 flex items-center justify-center z-10 pointer-events-none'>
-                <Pot />
-            </div>
+            <PokerCenterOverlay canJoin={canJoin} onJoin={onJoin} />
 
             {showStaleModal && <StaleGameModal onResetTriggered={onStaleReset} />}
         </div>
