@@ -51,7 +51,7 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
   const { socket, isConnected } = useSocket();
   const { user, setUser } = useUser();
   const { playSound, initSounds } = usePokerSounds();
-  const { isActionNotificationActive } = useNotifications();
+  const { isActionNotificationActive, currentNotification } = useNotifications();
 
   // --- Game state (synced from server) ---
   const [gameId, setGameId] = useState<string | null>(null);
@@ -106,11 +106,13 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     if (!user) return false;
     const currentPlayer = players[currentPlayerIndex];
     const isCurrentPlayer = currentPlayer?.id === user.id;
+    // Read via stable callback but depend on currentNotification so memo recomputes when notification clears
     const notificationsActive = isActionNotificationActive();
     // Always require cards to prevent showing action buttons before deal (guards stale stage state too)
     const hasCards = !!(currentPlayer?.hand && currentPlayer.hand.length > 0);
     return isCurrentPlayer && !notificationsActive && hasCards;
-  }, [user, players, currentPlayerIndex, isActionNotificationActive]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, players, currentPlayerIndex, currentNotification]);
 
   // Refs to access current state in socket handlers without re-subscribing
   const stateRef = useRef({
