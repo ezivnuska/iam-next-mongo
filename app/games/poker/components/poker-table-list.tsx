@@ -18,6 +18,7 @@ import { usePokerEventHandler } from '@/app/games/poker/lib/hooks/use-poker-even
 import { useActionTimerPercentage } from '@/app/games/poker/lib/hooks/use-action-timer-percentage';
 import { useCountdownPercentage } from '@/app/games/poker/lib/hooks/use-countdown-percentage';
 import { useScreenOrientation } from '@/app/games/lib/hooks/use-screen-orientation';
+import PreJoinPlayerRow from './pre-join-player-row';
 
 const ACTION_LABELS: Partial<Record<string, string>> = {
   player_bet: 'Bet',
@@ -224,8 +225,9 @@ export default function PokerTableList({
             </div>
 
             {/* Player list */}
-            {players.length > 0 && (
+            {(players.length > 0 || (!locked && canJoin)) && (
                 <div className={clsx('flex flex-row mt-2 gap-2', isLandscape ? 'justify-evenly' : 'justify-between')}>
+                    {!locked && canJoin && <PreJoinPlayerRow onJoin={onJoin} />}
                     {renderSlots()}
                 </div>
             )}
@@ -255,7 +257,7 @@ export default function PokerTableList({
             </div>
 
             <div className='px-4 pb-2'>
-                <Lobby spectators={spectators} canJoin={canJoin && !winnerMessage} onJoin={onJoin} />
+                <Lobby spectators={spectators} />
             </div>
 
             {showStaleModal && <StaleGameModal onResetTriggered={handleStaleReset} />}
