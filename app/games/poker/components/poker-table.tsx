@@ -269,9 +269,9 @@ export default function PokerTable() {
       <GameBoard>
       <PokerTableList
         showPlayerControls={showPlayerControls}
-        handleActionTaken={handleActionTaken}
+        onActionTaken={handleActionTaken}
         showStaleModal={showStaleModal}
-        handleStaleReset={handleStaleReset}
+        onStaleReset={handleStaleReset}
         canJoin={canJoin}
         onJoin={handleJoinClick}
         theme={theme}

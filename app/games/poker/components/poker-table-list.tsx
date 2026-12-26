@@ -42,9 +42,9 @@ const MAX_SLOTS = 5;
 
 interface PokerTableListProps {
     showPlayerControls: boolean;
-    handleActionTaken: () => void;
+    onActionTaken: () => void;
     showStaleModal: boolean;
-    handleStaleReset: () => void;
+    onStaleReset: () => void;
     canJoin: boolean;
     onJoin: () => void;
     theme?: 'default' | 'neumorph';
@@ -53,16 +53,16 @@ interface PokerTableListProps {
 
 export default function PokerTableList({
     showPlayerControls,
-    handleActionTaken,
+    onActionTaken,
     showStaleModal,
-    handleStaleReset,
+    onStaleReset,
     canJoin,
     onJoin,
     theme,
     spectators = [],
 }: PokerTableListProps) {
     const { players } = usePlayers();
-    const { locked, currentPlayerIndex, dealerButtonPosition, winner, communalCards, actionTimer } = useGameState();
+    const { locked, dealerButtonPosition, winner, communalCards, actionTimer } = useGameState();
     const { currentNotification } = useNotifications();
 
     const winningIds = useMemo(() => {
@@ -94,10 +94,8 @@ export default function PokerTableList({
         }
     }, [currentNotification?.id, showPlayerNotification]);
 
-    const isCountingDown = !winner && !locked && (
-      currentNotification?.metadata?.notificationType === 'game_starting' ||
-      currentNotification?.metadata?.notificationType === 'waiting_for_humans'
-    );
+    const isCountingDown = !winner && !locked &&
+      currentNotification?.metadata?.notificationType === 'game_starting';
 
     // Only show the winner overlay when a live POKER_NOTIFICATION for the winner
     // has actually arrived.  On page refresh the game state may have winner set
@@ -118,12 +116,9 @@ export default function PokerTableList({
     // even if the waiting_for_start notification hasn't yet reached currentNotification.
     const [hadWinner, setHadWinner] = useState(false);
     useEffect(() => {
-      if (winnerNotificationSeen) setHadWinner(true);
-    }, [winnerNotificationSeen]);
-    useEffect(() => {
-      // Clear when a new game begins locking (locked=true, no winner = new round starting)
       if (locked && !winner) setHadWinner(false);
-    }, [locked, winner]);
+      else if (winnerNotificationSeen) setHadWinner(true);
+    }, [winnerNotificationSeen, locked, winner]);
 
     const isWaitingForStart = !winner && !locked && !isCountingDown && (
       currentNotification?.metadata?.notificationType === 'waiting_for_start' ||
@@ -142,31 +137,21 @@ export default function PokerTableList({
     const countdownPercent = useCountdownPercentage(countdownDuration, countdownStart);
     const headerBarPercent = isCountingDown ? countdownPercent : timerPercentage;
 
-    const blindPostingPlayerId = currentNotification?.metadata?.notificationType === 'blind_posted'
-      ? currentNotification.metadata.playerId
-      : undefined;
-
-    const slots = Array.from({ length: MAX_SLOTS }, (_, i) => {
+    const slots = useMemo(() => Array.from({ length: MAX_SLOTS }, (_, i) => {
         const player = players[i];
         if (!player) return { type: 'empty' as const, slotIndex: i };
         return { type: 'player' as const, slotIndex: i, player };
-    });
+    }), [players]);
 
-    const lastVisibleSlotIndex = slots.reduce<number>((last, slot) => {
-        if (slot.type === 'empty') return last;
-        return slot.slotIndex;
-    }, -1);
+    const lastVisibleSlotIndex = useMemo(
+        () => slots.reduce<number>((last, slot) => slot.type === 'empty' ? last : slot.slotIndex, -1),
+        [slots]
+    );
 
-    const renderSlots = () => slots.map(slot => {
+    const slotElements = useMemo(() => slots.map(slot => {
         if (slot.type === 'empty') return null;
         const isCurrentUser = user?.id === slot.player.id;
-        const isCurrentPlayer = slot.slotIndex === currentPlayerIndex;
-        const isWinner = slot.player.id === winner?.winnerId;
-        const isActive = isCurrentPlayer && !slot.player.folded;
-        const isBlindPosting = blindPostingPlayerId === slot.player.id;
-        const stateClasses = clsx({
-            'opacity-50': slot.player.isAway || slot.player.folded,
-        });
+        const stateClasses = clsx({ 'opacity-50': slot.player.isAway || slot.player.folded });
         const actionLabel = isCurrentUser || slot.player.isAllIn
             ? undefined
             : getPlayerNotification(slot.player.id)?.message;
@@ -189,7 +174,7 @@ export default function PokerTableList({
                 </div>
             </div>
         );
-    });
+    }), [slots, user?.id, dealerButtonPosition, lastVisibleSlotIndex, winningIds, getPlayerNotification]);
 
     const showGameHeader = !!winnerMessage || isCountingDown || (!canJoin && !isWaitingForStart);
 
@@ -217,7 +202,7 @@ export default function PokerTableList({
                             : isCountingDown
                                 ? <CountdownDisplay message={countdownMessage} />
                                 : !isWaitingForStart
-                                    ? <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={handleActionTaken} />
+                                    ? <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={onActionTaken} />
                                     : null
                         }
                     </div>
@@ -228,7 +213,7 @@ export default function PokerTableList({
             {(players.length > 0 || (!locked && canJoin)) && (
                 <div className={clsx('flex flex-row mt-2 gap-2', isLandscape ? 'justify-evenly' : 'justify-between')}>
                     {!locked && canJoin && <PreJoinPlayerRow onJoin={onJoin} />}
-                    {renderSlots()}
+                    {slotElements}
                 </div>
             )}
 
@@ -246,7 +231,7 @@ export default function PokerTableList({
                 <Pot />
             </div>
 
-            {showStaleModal && <StaleGameModal onResetTriggered={handleStaleReset} />}
+            {showStaleModal && <StaleGameModal onResetTriggered={onStaleReset} />}
         </div>
     );
 }
