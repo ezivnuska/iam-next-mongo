@@ -137,11 +137,6 @@ export function usePokerEventHandler(gameId: string | null) {
         }
       }
 
-      // Play winner sound
-      if (isWinnerNotification) {
-        playSound('winner');
-      }
-
       // All notifications now go to central display with 2-second auto-clear for player actions
 
       const onComplete = isWinnerNotification ? () => {

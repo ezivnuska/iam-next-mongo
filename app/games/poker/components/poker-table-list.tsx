@@ -2,7 +2,7 @@
 
 import clsx from 'clsx';
 import { useMemo, useEffect, useState } from 'react';
-import { usePlayers, useGameState, useViewers } from '@/app/games/poker/lib/providers/poker-provider';
+import { usePlayers, useGameState, useViewers, usePokerActions } from '@/app/games/poker/lib/providers/poker-provider';
 import { useUser } from '@/app/lib/providers/user-provider';
 import { evaluateHand } from '@/app/games/poker/lib/utils/poker';
 import CommunalCards from './communal-cards';
@@ -61,6 +61,7 @@ export default function PokerTableList({
     const { gameId } = useViewers();
     usePokerEventHandler(gameId);
     const { user } = useUser();
+    const { playSound } = usePokerActions();
     const timerPercentage = useActionTimerPercentage(actionTimer, user?.id);
     const isLandscape = useScreenOrientation() === 'landscape';
     const { showPlayerNotification, getPlayerNotification } = usePlayerNotifications();
@@ -89,8 +90,9 @@ export default function PokerTableList({
       const type = currentNotification?.metadata?.notificationType;
       if (type === 'winner_determined' || type === 'game_tied') {
         setWinnerNotificationSeen(true);
+        playSound('winner');
       }
-    }, [currentNotification?.id]);
+    }, [currentNotification?.id, playSound]);
 
     // Track that a winner was seen so the Play Again button can appear after game reset
     // even if the waiting_for_start notification hasn't yet reached currentNotification.
