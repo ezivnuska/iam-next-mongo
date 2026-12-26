@@ -151,17 +151,13 @@ export default function PokerTableList({
         return { type: 'player' as const, slotIndex: i, player };
     });
 
-    const hasHumanPlayers = players.some(p => !p.isAI);
-
     const lastVisibleSlotIndex = slots.reduce<number>((last, slot) => {
         if (slot.type === 'empty') return last;
-        if (slot.player.isAI && !locked && !hasHumanPlayers) return last;
         return slot.slotIndex;
     }, -1);
 
     const renderSlots = () => slots.map(slot => {
         if (slot.type === 'empty') return null;
-        if (slot.player.isAI && !locked && !hasHumanPlayers) return null;
         const isCurrentUser = user?.id === slot.player.id;
         const isCurrentPlayer = slot.slotIndex === currentPlayerIndex;
         const isWinner = slot.player.id === winner?.winnerId;
@@ -199,21 +195,21 @@ export default function PokerTableList({
     return (
         <div
             data-poker-theme={theme === 'neumorph' ? 'neumorph' : undefined}
-            className={clsx('relative flex flex-col flex-1 min-h-0', { 'pt-12': showGameHeader })}
+            className='relative flex flex-col flex-1 min-h-0 pt-12'
         >
             {/* Fixed header: countdown (pre-game) or player controls (active game) */}
-            {showGameHeader && (
-                <div className={`fixed z-20 flex items-center h-12 ${
-                    isLandscape
-                        ? 'top-0 left-[var(--aside-width)] right-[var(--aside-width)] max-w-[var(--max-width-content)]'
-                        : 'top-[var(--chrome-height)] left-0 right-0'
-                }`}>
-                    {headerBarPercent > 0 && (
-                        <div
-                            className='absolute top-0 left-0 h-0.5 bg-yellow-400 transition-all duration-100'
-                            style={{ width: `${headerBarPercent}%` }}
-                        />
-                    )}
+            <div className={`fixed z-20 flex items-center h-12 ${
+                isLandscape
+                    ? 'top-0 left-[var(--aside-width)] right-[var(--aside-width)] max-w-[var(--max-width-content)]'
+                    : 'top-[var(--chrome-height)] left-0 right-0'
+            }`}>
+                {headerBarPercent > 0 && (
+                    <div
+                        className='absolute top-0 left-0 h-0.5 bg-yellow-400 transition-all duration-100'
+                        style={{ width: `${headerBarPercent}%` }}
+                    />
+                )}
+                {showGameHeader && (
                     <div className='flex-1 flex items-center justify-center'>
                         {winnerMessage
                             ? <span className='text-white text-sm font-semibold text-center px-4'>{winnerMessage}</span>
@@ -224,11 +220,11 @@ export default function PokerTableList({
                                     : null
                         }
                     </div>
-                </div>
-            )}
+                )}
+            </div>
 
             {/* Player list */}
-            {(hasHumanPlayers || locked) && players.length > 0 && (
+            {players.length > 0 && (
                 <div className={clsx('flex flex-row mt-2 gap-2', isLandscape ? 'justify-evenly' : 'justify-between')}>
                     {renderSlots()}
                 </div>
