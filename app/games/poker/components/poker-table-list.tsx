@@ -153,6 +153,7 @@ export default function PokerTableList({
                     reverse={slot.slotIndex === lastVisibleSlotIndex}
                     winningIds={winningIds}
                     cardsDealt={cardsDealt}
+                    seatIndex={slot.slotIndex}
                 />
                 <div className='h-5 flex items-center justify-center'>
                     {actionEntry && (
