@@ -11,7 +11,6 @@ import PlayerControlsBar from './player-controls-bar';
 import PlayerRow from './player-row';
 import { StaleGameModal } from './stale-game-modal';
 import Lobby from './lobby';
-import CountdownDisplay from './countdown-display';
 import { useNotifications } from '@/app/games/poker/lib/providers/notification-provider';
 import { usePlayerNotifications } from '@/app/games/poker/lib/providers/player-notification-provider';
 import { usePokerEventHandler } from '@/app/games/poker/lib/hooks/use-poker-event-handler';
@@ -176,7 +175,7 @@ export default function PokerTableList({
         );
     }), [slots, user?.id, dealerButtonPosition, lastVisibleSlotIndex, winningIds, getPlayerNotification]);
 
-    const showGameHeader = !!winnerMessage || isCountingDown || (!canJoin && !isWaitingForStart);
+    const showGameHeader = !!winnerMessage || (!canJoin && !isWaitingForStart);
 
     return (
         <div
@@ -199,11 +198,9 @@ export default function PokerTableList({
                     <div className='flex-1 flex items-center justify-center'>
                         {winnerMessage
                             ? <span className='text-white text-sm font-semibold text-center px-4'>{winnerMessage}</span>
-                            : isCountingDown
-                                ? <CountdownDisplay message={countdownMessage} />
-                                : !isWaitingForStart
-                                    ? <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={onActionTaken} />
-                                    : null
+                            : !isWaitingForStart
+                                ? <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={onActionTaken} />
+                                : null
                         }
                     </div>
                 )}
@@ -226,7 +223,14 @@ export default function PokerTableList({
                 <Lobby spectators={spectators} />
             </div>
 
-            <PokerCenterOverlay canJoin={canJoin} onJoin={onJoin} />
+            <PokerCenterOverlay
+                canJoin={canJoin}
+                onJoin={onJoin}
+                isCountingDown={isCountingDown}
+                countdownDuration={countdownDuration ?? undefined}
+                countdownStart={countdownStart ?? undefined}
+                countdownMessage={countdownMessage}
+            />
 
             {showStaleModal && <StaleGameModal onResetTriggered={onStaleReset} />}
         </div>
