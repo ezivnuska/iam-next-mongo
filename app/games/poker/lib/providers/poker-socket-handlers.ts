@@ -205,13 +205,27 @@ export const createBetPlacedHandler = (
   setActionHistory: (history: unknown[]) => void,
   setIsActionProcessing: (processing: boolean) => void,
   setPendingAction: (action: { type: 'bet' | 'fold' | 'call' | 'raise'; playerId: string } | null) => void,
-  updatePlayers: (players: Player[]) => void
+  updatePlayers: (players: Player[]) => void,
+  userId?: string,
+  getCurrentPlayers?: () => Player[]
 ) => {
   return (payload: PokerBetPlacedPayload) => {
     updateBettingState(payload.pot, payload.playerBets, payload.currentPlayerIndex);
 
     if (payload.players) {
-      updatePlayers(payload.players);
+      let playersUpdate = payload.players;
+      if (userId && getCurrentPlayers) {
+        const incomingMe = payload.players.find(p => p.id === userId);
+        if (incomingMe && !incomingMe.hand?.length) {
+          const existingMe = getCurrentPlayers().find(p => p.id === userId);
+          if (existingMe?.hand?.length) {
+            playersUpdate = payload.players.map(p =>
+              p.id === userId ? { ...p, hand: existingMe.hand } : p
+            );
+          }
+        }
+      }
+      updatePlayers(playersUpdate);
     }
 
     if (payload.actionHistory && payload.actionHistory.length > 0) {

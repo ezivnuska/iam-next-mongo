@@ -93,7 +93,7 @@ export function usePokerSocketEffects(deps: PokerSocketEffectsDeps) {
     const handlePlayerPresenceUpdated = createPlayerPresenceUpdatedHandler(updaters.updatePlayers, () => stateRef.current.players);
     const handleGameLocked = createGameLockedHandler(updaters.updatePlayers, updaters.updateGameStatus, setActionHistory);
     const handleGameUnlocked = createGameUnlockedHandler(updaters.updateGameStatus, updaters.updateStageState, setDealerButtonPosition);
-    const handleBetPlaced = createBetPlacedHandler(updaters.updateBettingState, setActionHistory, setIsActionProcessing, setPendingAction, updaters.updatePlayers);
+    const handleBetPlaced = createBetPlacedHandler(updaters.updateBettingState, setActionHistory, setIsActionProcessing, setPendingAction, updaters.updatePlayers, user?.id, () => stateRef.current.players);
 
     const handleCardsDealt = createCardsDealtHandler(updaters.updateStageState, updaters.updatePlayers, setCurrentPlayerIndex, user?.id, () => stateRef.current.players);
     const handleRoundComplete = createRoundCompleteHandler(setWinner, updaters.updatePlayers);
