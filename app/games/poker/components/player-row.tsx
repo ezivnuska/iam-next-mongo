@@ -41,7 +41,7 @@ export default function PlayerRow({
             className,
         )}>
             <PlayerRowHeader player={player} isDealer={isDealer} reverse={reverse} />
-            <div className='flex flex-1 flex-row items-center justify-center px-1.5 pb-1'>
+            <div className='flex flex-1 items-center justify-center px-1.5 pb-1'>
                 {showFaceUp ? (
                     <div className={handScale}><Hand cards={player.hand} hidden={false} winningIds={winningIds} /></div>
                 ) : !isCurrentUser && locked ? (
