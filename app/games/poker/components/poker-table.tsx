@@ -260,7 +260,6 @@ export default function PokerTable() {
           canJoin={canJoin}
           onJoin={handleJoinClick}
           theme={theme}
-          spectators={displayedWatchers}
         />
       </GameBoard>
       {showGuestModal && createPortal(

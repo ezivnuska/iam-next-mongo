@@ -10,7 +10,6 @@ import PokerCenterOverlay from './poker-center-overlay';
 import PlayerControlsBar from './player-controls-bar';
 import PlayerRow from './player-row';
 import { StaleGameModal } from './stale-game-modal';
-import Lobby from './lobby';
 import { useNotifications } from '@/app/games/poker/lib/providers/notification-provider';
 import { usePlayerNotifications } from '@/app/games/poker/lib/providers/player-notification-provider';
 import { usePokerEventHandler } from '@/app/games/poker/lib/hooks/use-poker-event-handler';
@@ -37,7 +36,6 @@ interface PokerTableListProps {
     canJoin: boolean;
     onJoin: () => void;
     theme?: 'default' | 'neumorph';
-    spectators?: Array<{ userId: string; username: string }>;
 }
 
 export default function PokerTableList({
@@ -48,7 +46,6 @@ export default function PokerTableList({
     canJoin,
     onJoin,
     theme,
-    spectators = [],
 }: PokerTableListProps) {
     const { players } = usePlayers();
     const { locked, dealerButtonPosition, winner, communalCards, actionTimer } = useGameState();
@@ -191,9 +188,6 @@ export default function PokerTableList({
                 <CommunalCards winningIds={winningIds} />
             </div>
 
-            <div className='px-4 pb-2'>
-                <Lobby spectators={spectators} />
-            </div>
 
             <PokerCenterOverlay canJoin={canJoin} onJoin={onJoin} countdown={countdown} timerPercent={timerPercentage} winnerMessage={winnerMessage} />
 
