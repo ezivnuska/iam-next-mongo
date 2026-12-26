@@ -121,10 +121,12 @@ export default function PokerTable() {
     const isAuthenticated = status === 'authenticated' || status === 'signing-out';
     if (isAuthenticated) {
       joinGame(gameId);
+    } else if (user) {
+      joinGame(gameId, user.username);
     } else {
       setShowGuestModal(true);
     }
-  }, [gameId, status, joinGame]);
+  }, [gameId, status, user, joinGame]);
 
   const handleGuestSubmit = useCallback(async (username: string) => {
     if (!gameId) return;
