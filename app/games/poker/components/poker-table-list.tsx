@@ -123,6 +123,11 @@ export default function PokerTableList({
     const countdownPercent = useCountdownPercentage(countdown?.duration, countdown?.start);
     const headerBarPercent = countdown ? countdownPercent : timerPercentage;
 
+    const cardsDealt = useMemo(
+        () => (players.find(p => p.id === user?.id)?.hand.length ?? 0) > 0,
+        [players, user?.id]
+    );
+
     const slots = useMemo(() => Array.from({ length: MAX_SLOTS }, (_, i) => {
         const player = players[i];
         if (!player) return { type: 'empty' as const, slotIndex: i };
@@ -150,6 +155,7 @@ export default function PokerTableList({
                     className={stateClasses}
                     reverse={slot.slotIndex === lastVisibleSlotIndex}
                     winningIds={winningIds}
+                    cardsDealt={cardsDealt}
                 />
                 <div className='h-5 flex items-center justify-center'>
                     {actionEntry && (
