@@ -1,5 +1,3 @@
-'use client';
-
 import type { Card as CardType } from '@/app/games/poker/lib/definitions/poker';
 import clsx from 'clsx';
 

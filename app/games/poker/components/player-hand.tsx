@@ -1,5 +1,3 @@
-'use client';
-
 import clsx from 'clsx';
 import Card from './card';
 import type { Card as CardType } from '@/app/games/poker/lib/definitions/poker';
@@ -30,7 +28,7 @@ export default function Hand({ cards, hidden = true, winningIds, dealDelays }: H
                             top: `${index * STAGGER_Y}px`,
                             left: `${index * staggerX}px`,
                             zIndex: index + 1,
-                            ...(dealDelays ? { animationDelay: `${dealDelays[index] ?? 0}ms` } : {}),
+                            animationDelay: dealDelays ? `${dealDelays[index] ?? 0}ms` : undefined,
                         }}
                     >
                         <Card card={card} size='md' hidden={hidden} />
