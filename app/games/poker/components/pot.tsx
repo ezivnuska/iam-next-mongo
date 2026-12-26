@@ -6,7 +6,17 @@ import { memo, useMemo } from 'react';
 import { usePot, usePlayers, useGameState } from '@/app/games/poker/lib/providers/poker-provider';
 import { calculateSidePots } from '@/app/games/poker/lib/utils/side-pot-calculator';
 
-function Pot() {
+const POT_SIZE = 64;
+const POT_STROKE = 4;
+const POT_RADIUS = (POT_SIZE - POT_STROKE) / 2;
+const POT_CIRCUMFERENCE = 2 * Math.PI * POT_RADIUS;
+const POT_CENTER = POT_SIZE / 2;
+
+interface PotProps {
+  timerPercent?: number;
+}
+
+function Pot({ timerPercent = 0 }: PotProps) {
   const { potTotal } = usePot();
   const { players } = usePlayers();
   const { playerBets, locked } = useGameState();
@@ -27,7 +37,7 @@ function Pot() {
             <>
                 {/* If there are side pots, display them separately */}
                 {(sidePots && sidePots.length > 1) ? (
-                    <div id="pot" className="nm-pot-border flex flex-col rounded-xl px-3 py-2 gap-2 border border-green-400">
+                    <div id="pot" className="flex flex-col rounded-xl px-3 py-2 gap-2 border-4 border-yellow-500 bg-yellow-500/10">
                         <div className="text-xs text-gray-300 font-semibold">POTS</div>
                         {sidePots.map((pot, index) => (
                         <div key={index} className="flex flex-col gap-0.5">
@@ -42,9 +52,23 @@ function Pot() {
                         </div>
                     </div>
                 ) : (
-                    // Default single pot display
-                    <div id="pot" className="flex justify-center w-full px-3 py-1">
-                        <p className="text-lg font-bold text-white">${potTotal}</p>
+                    <div id="pot" className="relative flex items-center justify-center" style={{ width: POT_SIZE, height: POT_SIZE }}>
+                        <svg width={POT_SIZE} height={POT_SIZE} className="absolute -rotate-90">
+                            <circle cx={POT_CENTER} cy={POT_CENTER} r={POT_RADIUS} fill="none" stroke="currentColor" strokeWidth={POT_STROKE} className="text-yellow-500/20" />
+                            {timerPercent > 0 && (
+                                <circle
+                                    cx={POT_CENTER} cy={POT_CENTER} r={POT_RADIUS}
+                                    fill="none" stroke="currentColor" strokeWidth={POT_STROKE}
+                                    strokeLinecap="round"
+                                    strokeDasharray={POT_CIRCUMFERENCE}
+                                    strokeDashoffset={POT_CIRCUMFERENCE * (1 - timerPercent / 100)}
+                                    className="text-yellow-400 transition-[stroke-dashoffset] duration-100"
+                                />
+                            )}
+                        </svg>
+                        <div className="w-14 h-14 rounded-full bg-yellow-500/10 flex items-center justify-center">
+                            <p className="text-lg font-bold text-white">${potTotal}</p>
+                        </div>
                     </div>
                 )}
             </>       

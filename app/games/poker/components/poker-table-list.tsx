@@ -210,7 +210,7 @@ export default function PokerTableList({
                 <Lobby spectators={spectators} />
             </div>
 
-            <PokerCenterOverlay canJoin={canJoin} onJoin={onJoin} countdown={countdown} />
+            <PokerCenterOverlay canJoin={canJoin} onJoin={onJoin} countdown={countdown} timerPercent={timerPercentage} />
 
             {showStaleModal && <StaleGameModal onResetTriggered={onStaleReset} />}
         </div>

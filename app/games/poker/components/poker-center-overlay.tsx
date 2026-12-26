@@ -13,9 +13,10 @@ interface PokerCenterOverlayProps {
   canJoin: boolean;
   onJoin: () => void;
   countdown?: Countdown;
+  timerPercent?: number;
 }
 
-export default function PokerCenterOverlay({ canJoin, onJoin, countdown }: PokerCenterOverlayProps) {
+export default function PokerCenterOverlay({ canJoin, onJoin, countdown, timerPercent }: PokerCenterOverlayProps) {
   return (
     <div className='absolute inset-0 flex items-center justify-center z-10 pointer-events-none'>
       {countdown ? (
@@ -23,12 +24,12 @@ export default function PokerCenterOverlay({ canJoin, onJoin, countdown }: Poker
       ) : canJoin ? (
         <button
           onClick={onJoin}
-          className='pointer-events-auto px-4 py-1.5 rounded-full bg-green-600 hover:bg-green-500 active:bg-green-700 text-white text-sm font-semibold transition-colors'
+          className='pointer-events-auto w-16 h-16 rounded-full border-4 border-green-500 bg-green-600/20 hover:bg-green-500/30 active:bg-green-700/30 text-white text-sm font-semibold transition-colors'
         >
           Play
         </button>
       ) : (
-        <Pot />
+        <Pot timerPercent={timerPercent} />
       )}
     </div>
   );
