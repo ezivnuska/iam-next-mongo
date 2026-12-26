@@ -14,7 +14,7 @@ export default function PreJoinPlayerRow() {
     <div className='poker-player-row flex flex-col w-[144px]'>
       <div className='opacity-60 flex gap-3 p-2 rounded-lg shadow-[0_0_8px_3px_rgb(107_114_128_/_0.5)]'>
         <div className='w-12 h-12'>
-          <UserAvatar username={user.username} isAI={false} />
+          <UserAvatar username={user.username} />
         </div>
         <div className='flex flex-col min-w-0 flex-1'>
           <span className='text-base font-medium truncate text-white'>{user.username}</span>
