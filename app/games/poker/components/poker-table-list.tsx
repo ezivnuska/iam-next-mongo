@@ -62,7 +62,8 @@ export default function PokerTableList({
     const { gameId } = useViewers();
     usePokerEventHandler(gameId);
     const { user } = useUser();
-    const { playSound } = usePokerActions();
+    const { playSound, leaveGame } = usePokerActions();
+    const isUserInGame = useMemo(() => players.some(p => p.id === user?.id && !p.isAI), [players, user?.id]);
     const timerPercentage = useActionTimerPercentage(actionTimer, user?.id);
     const isLandscape = useScreenOrientation() === 'landscape';
     const { showPlayerNotification, getPlayerNotification } = usePlayerNotifications();
@@ -203,7 +204,14 @@ export default function PokerTableList({
             </div>
 
 
-            <PokerCenterOverlay canJoin={canJoin} onJoin={onJoin} countdown={countdown} timerPercent={timerPercentage} winnerMessage={winnerMessage} />
+            <PokerCenterOverlay
+              canJoin={canJoin}
+              onJoin={onJoin}
+              onLeave={isWaitingForStart && isUserInGame ? leaveGame : undefined}
+              countdown={countdown}
+              timerPercent={timerPercentage}
+              winnerMessage={winnerMessage}
+            />
 
             {showStaleModal && <StaleGameModal onResetTriggered={onStaleReset} />}
         </div>
