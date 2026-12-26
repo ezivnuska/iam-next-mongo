@@ -5,6 +5,9 @@ import { memo } from 'react';
 import { useGameState, usePlayers } from '@/app/games/poker/lib/providers/poker-provider';
 import Card from './card';
 
+const CARD_WIDTH = 72;
+const CARD_OVERLAP = CARD_WIDTH / 2;
+
 interface CommunalCardsProps {
   winningIds?: Set<string>;
 }
@@ -12,11 +15,10 @@ interface CommunalCardsProps {
 function CommunalCards({ winningIds }: CommunalCardsProps) {
   const { communalCards, locked } = useGameState();
   const { players } = usePlayers();
-  const cardWidth = 72;
 
   const hasHumanPlayers = players.some(p => !p.isAI);
   const shouldShowCards = communalCards.length > 0 && (locked || hasHumanPlayers);
-  const containerWidth = shouldShowCards ? cardWidth + (communalCards.length - 1) * (cardWidth / 2) : 0;
+  const containerWidth = shouldShowCards ? CARD_WIDTH + (communalCards.length - 1) * CARD_OVERLAP : 0;
 
   return (
     <div className='relative h-[108px]' style={{ width: `${containerWidth}px` }}>
@@ -29,7 +31,7 @@ function CommunalCards({ winningIds }: CommunalCardsProps) {
                     className={clsx('absolute transition rounded-lg', {
                         'shadow-[0_0_10px_rgba(250,204,21,0.9)] ring-1 ring-yellow-400': winningIds && isWinning,
                     })}
-                    style={{ left: `${index * (cardWidth / 2)}px`, zIndex: index }}
+                    style={{ left: `${index * CARD_OVERLAP}px`, zIndex: index }}
                 >
                     <Card card={card} size='md' hidden={false} />
                     {winningIds && !isWinning && (
