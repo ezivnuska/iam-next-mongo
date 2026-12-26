@@ -233,17 +233,17 @@ export default function PokerTableList({
             )}
 
             {/* Game area */}
-            <div className={`relative flex flex-1 min-h-0 px-4 py-2 ${isLandscape ? 'flex-row gap-4' : 'flex-col gap-4'}`}>
-                <div className={isLandscape ? 'w-24 flex items-center justify-center' : 'flex justify-center'}>
-                    <Pot />
-                </div>
-                <div className={isLandscape ? 'flex-1 flex items-center justify-center min-h-0' : 'flex flex-1 items-center justify-center min-h-0'}>
-                    <CommunalCards winningIds={winningIds} />
-                </div>
+            <div className='flex flex-1 min-h-0 items-center justify-center px-4 py-2'>
+                <CommunalCards winningIds={winningIds} />
             </div>
 
             <div className='px-4 pb-2'>
                 <Lobby spectators={spectators} />
+            </div>
+
+            {/* Pot: centered overlay over the full component */}
+            <div className='absolute inset-0 flex items-center justify-center z-10 pointer-events-none'>
+                <Pot />
             </div>
 
             {showStaleModal && <StaleGameModal onResetTriggered={handleStaleReset} />}
