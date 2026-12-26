@@ -1,7 +1,6 @@
-// app/poker/components/poker-table.tsx
-
 'use client';
 
+import clsx from 'clsx';
 import { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { PageContent } from '@iam/ui';
@@ -208,7 +207,7 @@ export default function PokerTable() {
           className='w-8 h-8 flex items-center justify-center rounded-md transition-opacity opacity-50 hover:opacity-100'
           title={theme === 'neumorph' ? 'Default theme' : 'Neumorphic theme'}
         >
-          <SwatchIcon className={`w-5 h-5 ${theme === 'neumorph' ? 'text-blue-400' : ''}`} />
+          <SwatchIcon className={clsx('w-5 h-5', { 'text-blue-400': theme === 'neumorph' })} />
         </button>
         <WatcherCount
           count={displayedWatchers.length}
@@ -252,18 +251,18 @@ export default function PokerTable() {
   return (
     <PageContent scrollable={false}>
       <GameBoard>
-      <PokerTableList
-        showPlayerControls={showPlayerControls}
-        onActionTaken={handleActionTaken}
-        showStaleModal={showStaleModal}
-        onStaleReset={handleStaleReset}
-        canJoin={canJoin}
-        onJoin={handleJoinClick}
-        theme={theme}
-        spectators={displayedWatchers}
-      />
+        <PokerTableList
+          showPlayerControls={showPlayerControls}
+          onActionTaken={handleActionTaken}
+          showStaleModal={showStaleModal}
+          onStaleReset={handleStaleReset}
+          canJoin={canJoin}
+          onJoin={handleJoinClick}
+          theme={theme}
+          spectators={displayedWatchers}
+        />
       </GameBoard>
-      {showGuestModal && typeof document !== 'undefined' && createPortal(
+      {showGuestModal && createPortal(
         <GuestUsernameModal
           isOpen={showGuestModal}
           onClose={() => setShowGuestModal(false)}
