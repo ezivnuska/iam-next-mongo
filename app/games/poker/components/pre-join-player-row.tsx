@@ -15,8 +15,8 @@ export default function PreJoinPlayerRow({ onJoin }: PreJoinPlayerRowProps) {
   if (!user) return null;
 
   return (
-    <div className='poker-player-row relative flex flex-col w-[144px]'>
-      <div className='opacity-60 flex gap-1.5 px-1.5 pt-2 pb-1 flex-row'>
+    <div className='poker-player-row flex flex-col w-[144px]'>
+      <div className='opacity-60 flex gap-1.5 px-1.5 pt-2 pb-1'>
         <div className='w-12 h-12'>
           <UserAvatar username={user.username} isAI={false} />
         </div>
