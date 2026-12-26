@@ -168,7 +168,7 @@ export default function PokerTableList({
         );
     }), [slots, user?.id, dealerButtonPosition, lastVisibleSlotIndex, winningIds, cardsDealt, getPlayerNotification]);
 
-    const showGameHeader = !!winnerMessage || (!canJoin && !isWaitingForStart);
+    const showGameHeader = !canJoin && !isWaitingForStart;
 
     return (
         <div
@@ -188,12 +188,7 @@ export default function PokerTableList({
                 )}
                 {showGameHeader && (
                     <div className='flex-1 flex items-center justify-center'>
-                        {winnerMessage
-                            ? <span className='text-white text-sm font-semibold text-center px-4'>{winnerMessage}</span>
-                            : !isWaitingForStart
-                                ? <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={onActionTaken} />
-                                : null
-                        }
+                        <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={onActionTaken} />
                     </div>
                 )}
             </div>
@@ -215,7 +210,7 @@ export default function PokerTableList({
                 <Lobby spectators={spectators} />
             </div>
 
-            <PokerCenterOverlay canJoin={canJoin} onJoin={onJoin} countdown={countdown} timerPercent={timerPercentage} />
+            <PokerCenterOverlay canJoin={canJoin} onJoin={onJoin} countdown={countdown} timerPercent={timerPercentage} winnerMessage={winnerMessage} />
 
             {showStaleModal && <StaleGameModal onResetTriggered={onStaleReset} />}
         </div>
