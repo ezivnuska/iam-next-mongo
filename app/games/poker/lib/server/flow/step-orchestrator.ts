@@ -108,7 +108,12 @@ async function tryAdvanceStep(gameId: string): Promise<void> {
     const earlyCompletion = await checkEarlyCompletion(gameId, game);
     if (earlyCompletion) {
       await skipToWinner(gameId);
-      await executeCurrentStep(gameId);
+      // State mutated — if execution fails, retry after a short delay so the game
+      // doesn't get stuck with an un-executed step.
+      await executeCurrentStep(gameId).catch(err => {
+        console.error('[StepOrchestrator] executeCurrentStep failed after skipToWinner, retrying:', err);
+        setTimeout(() => executeCurrentStep(gameId).catch(e => console.error('[StepOrchestrator] retry failed:', e)), 1000);
+      });
       return;
     }
 
@@ -116,8 +121,11 @@ async function tryAdvanceStep(gameId: string): Promise<void> {
     const { advanced } = await advanceToNextStep(gameId);
     if (!advanced) return;
 
-    // Execute the next step
-    await executeCurrentStep(gameId);
+    // Execute the next step — state already advanced, so retry on failure
+    await executeCurrentStep(gameId).catch(err => {
+      console.error('[StepOrchestrator] executeCurrentStep failed after advance, retrying:', err);
+      setTimeout(() => executeCurrentStep(gameId).catch(e => console.error('[StepOrchestrator] retry failed:', e)), 1000);
+    });
   } finally {
     if (advanceInProgress.get(gameId) === fromStepId) {
       advanceInProgress.delete(gameId);

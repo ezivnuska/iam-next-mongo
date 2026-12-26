@@ -55,7 +55,12 @@ export async function savePlayerBalances(players: Player[]) {
     )
   );
 
-  await Promise.all(balanceUpdates);
+  const results = await Promise.allSettled(balanceUpdates);
+  for (let i = 0; i < results.length; i++) {
+    if (results[i].status === 'rejected') {
+      console.error(`[savePlayerBalances] Failed to save balance for ${authenticatedPlayers[i].username}:`, (results[i] as PromiseRejectedResult).reason);
+    }
+  }
 }
 
 /**
