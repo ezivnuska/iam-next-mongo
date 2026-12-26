@@ -166,7 +166,7 @@ export default function PokerTableList({
                 </div>
             </div>
         );
-    }), [slots, user?.id, dealerButtonPosition, lastVisibleSlotIndex, winningIds, getPlayerNotification]);
+    }), [slots, user?.id, dealerButtonPosition, lastVisibleSlotIndex, winningIds, cardsDealt, getPlayerNotification]);
 
     const showGameHeader = !!winnerMessage || (!canJoin && !isWaitingForStart);
 
@@ -176,11 +176,10 @@ export default function PokerTableList({
             className='relative flex flex-col flex-1 min-h-0 pt-12'
         >
             {/* Fixed header: countdown (pre-game) or player controls (active game) */}
-            <div className={`fixed z-20 flex items-center h-12 ${
-                isLandscape
-                    ? 'top-0 left-[var(--aside-width)] right-[var(--aside-width)] max-w-[var(--max-width-content)]'
-                    : 'top-[var(--chrome-height)] left-0 right-0'
-            }`}>
+            <div className={clsx('fixed z-20 flex items-center h-12', isLandscape
+                ? 'top-0 left-[var(--aside-width)] right-[var(--aside-width)] max-w-[var(--max-width-content)]'
+                : 'top-[var(--chrome-height)] left-0 right-0'
+            )}>
                 {headerBarPercent > 0 && (
                     <div
                         className='absolute top-0 left-0 h-0.5 bg-yellow-400 transition-all duration-100'
