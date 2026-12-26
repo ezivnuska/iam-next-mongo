@@ -5,42 +5,42 @@ import { useCountdownPercentage } from '@/app/games/poker/lib/hooks/use-countdow
 interface RadialCountdownProps {
   duration: number;
   start: number;
-  size?: number;
   message?: string | null;
 }
 
+const SIZE = 80;
+const CENTER = SIZE / 2;
 const STROKE = 3;
+const RADIUS = (SIZE - STROKE) / 2;
+const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
-export default function RadialCountdown({ duration, start, size = 80, message }: RadialCountdownProps) {
+export default function RadialCountdown({ duration, start, message }: RadialCountdownProps) {
   const percent = useCountdownPercentage(duration, start);
-  const center = size / 2;
-  const radius = (size - STROKE) / 2;
-  const circumference = 2 * Math.PI * radius;
-  const offset = circumference * (1 - percent / 100);
+  const offset = CIRCUMFERENCE * (1 - percent / 100);
   const secondsLeft = Math.ceil((percent / 100) * (duration / 1000));
 
   return (
     <div className='flex flex-col items-center gap-2'>
-      <div className='relative flex items-center justify-center' style={{ width: size, height: size }}>
-        <svg width={size} height={size} className='absolute -rotate-90'>
+      <div className='relative flex items-center justify-center' style={{ width: SIZE, height: SIZE }}>
+        <svg width={SIZE} height={SIZE} className='absolute -rotate-90'>
           <circle
-            cx={center}
-            cy={center}
-            r={radius}
+            cx={CENTER}
+            cy={CENTER}
+            r={RADIUS}
             fill='none'
             stroke='currentColor'
             strokeWidth={STROKE}
             className='text-white/10'
           />
           <circle
-            cx={center}
-            cy={center}
-            r={radius}
+            cx={CENTER}
+            cy={CENTER}
+            r={RADIUS}
             fill='none'
             stroke='currentColor'
             strokeWidth={STROKE}
             strokeLinecap='round'
-            strokeDasharray={circumference}
+            strokeDasharray={CIRCUMFERENCE}
             strokeDashoffset={offset}
             className='text-yellow-400 transition-[stroke-dashoffset] duration-100'
           />
