@@ -226,10 +226,9 @@ export default function PokerTableList({
             <PokerCenterOverlay
                 canJoin={canJoin}
                 onJoin={onJoin}
-                isCountingDown={isCountingDown}
-                countdownDuration={countdownDuration ?? undefined}
-                countdownStart={countdownStart ?? undefined}
-                countdownMessage={countdownMessage}
+                countdown={isCountingDown && countdownDuration && countdownStart
+                    ? { duration: countdownDuration, start: countdownStart, message: countdownMessage }
+                    : undefined}
             />
 
             {showStaleModal && <StaleGameModal onResetTriggered={onStaleReset} />}

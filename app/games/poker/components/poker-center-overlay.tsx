@@ -3,27 +3,23 @@
 import Pot from './pot';
 import RadialCountdown from './radial-countdown';
 
+interface Countdown {
+  duration: number;
+  start: number;
+  message?: string | null;
+}
+
 interface PokerCenterOverlayProps {
   canJoin: boolean;
   onJoin: () => void;
-  isCountingDown: boolean;
-  countdownDuration?: number;
-  countdownStart?: number;
-  countdownMessage?: string | null;
+  countdown?: Countdown;
 }
 
-export default function PokerCenterOverlay({
-  canJoin,
-  onJoin,
-  isCountingDown,
-  countdownDuration,
-  countdownStart,
-  countdownMessage,
-}: PokerCenterOverlayProps) {
+export default function PokerCenterOverlay({ canJoin, onJoin, countdown }: PokerCenterOverlayProps) {
   return (
     <div className='absolute inset-0 flex items-center justify-center z-10 pointer-events-none'>
-      {isCountingDown && countdownDuration && countdownStart ? (
-        <RadialCountdown duration={countdownDuration} start={countdownStart} message={countdownMessage} />
+      {countdown ? (
+        <RadialCountdown duration={countdown.duration} start={countdown.start} message={countdown.message} />
       ) : canJoin ? (
         <button
           onClick={onJoin}
