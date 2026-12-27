@@ -48,7 +48,7 @@ export default function PokerTableList({
     theme,
 }: PokerTableListProps) {
     const { players } = usePlayers();
-    const { locked, dealerButtonPosition, winner, communalCards, actionTimer } = useGameState();
+    const { locked, dealerButtonPosition, winner, communalCards, actionTimer, leaveAfterRound } = useGameState();
     const { currentNotification } = useNotifications();
 
     const winningIds = useMemo(() => {
@@ -130,11 +130,20 @@ export default function PokerTableList({
       hadWinner
     );
 
-    const winnerMessage = winner && winnerNotificationSeen
-      ? winner.handRank
-        ? `${winner.winnerName} wins with ${winner.handRank}!`
-        : `${winner.winnerName} wins!`
-      : null;
+    // Keep winner message alive through the game_starting countdown — server clears `winner`
+    // before the countdown finishes, so we pin the text until hadWinner resets (new round locked).
+    const [winnerMessage, setWinnerMessage] = useState<string | null>(null);
+    useEffect(() => {
+      if (leaveAfterRound) { setWinnerMessage(null); return; }
+      if (winner && winnerNotificationSeen) {
+        setWinnerMessage(winner.handRank
+          ? `${winner.winnerName} wins with ${winner.handRank}!`
+          : `${winner.winnerName} wins!`
+        );
+      } else if (!winner && !hadWinner) {
+        setWinnerMessage(null);
+      }
+    }, [winner, winnerNotificationSeen, hadWinner, leaveAfterRound]);
 
     const cardsDealt = useMemo(
         () => (players.find(p => p.id === user?.id)?.hand.length ?? 0) > 0,

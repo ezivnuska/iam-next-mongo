@@ -537,7 +537,8 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     selectedAction,
     setSelectedAction,
     canPlayerAct,
-  }), [stage, gameStages, locked, currentPlayerIndex, dealerButtonPosition, currentBet, playerBets, communalCards, deck, winner, actionTimer, actionHistory, isLoading, selectedAction, canPlayerAct]);
+    leaveAfterRound,
+  }), [stage, gameStages, locked, currentPlayerIndex, dealerButtonPosition, currentBet, playerBets, communalCards, deck, winner, actionTimer, actionHistory, isLoading, selectedAction, canPlayerAct, leaveAfterRound]);
 
   const potValue = useMemo(() => {
     // Calculate total pot value
