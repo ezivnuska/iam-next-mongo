@@ -35,11 +35,11 @@ function PlayerControlsBar({ enabled, onActionTaken, onLeave }: PlayerControlsBa
     const { isConnected } = useSocket();
 
     const isUserInGame = players.some(p => p.id === user?.id);
-    const canJoin = !isUserInGame && !!gameId && players.length < 5 && isConnected && !locked;
+    const canJoin = !!user && !isUserInGame && !!gameId && players.length < 5 && isConnected && !locked;
 
     const handleJoin = () => {
-        if (!gameId) return;
-        if (user?.isGuest) joinGame(gameId, user.username);
+        if (!user || !gameId) return;
+        if (user.isGuest) joinGame(gameId, user.username);
         else joinGame(gameId);
     };
 
