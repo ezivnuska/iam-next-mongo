@@ -12,7 +12,7 @@ interface HandProps {
 }
 
 export default function Hand({ cards, hidden = true, winningIds, dealDelays }: HandProps) {
-    const staggerX = hidden ? 8 : 30;
+    const staggerX = 30;
 
     return (
         <div className='flex relative mx-2' style={{ width: CARD_MD.width + staggerX, height: CARD_MD.height + STAGGER_Y }}>
