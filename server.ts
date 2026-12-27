@@ -5,17 +5,17 @@
 import { loadEnv } from '@iam/server-utils'
 loadEnv({ staging: true })
 
-// Auth.js makes internal server-to-server fetches using NEXTAUTH_URL / AUTH_URL.
-// On a server behind an SSL-terminating proxy those URLs are https://, but the
-// Node.js process itself only speaks HTTP.  Pointing the internal URL at localhost
-// avoids the ERR_SSL_WRONG_VERSION_NUMBER error on every SSR page that calls auth().
+// Auth.js v5 makes internal server-to-server session fetches using AUTH_URL /
+// NEXTAUTH_URL.  On a server behind an SSL-terminating proxy those env vars are
+// https://, but the Node.js process only speaks HTTP, causing ERR_SSL_WRONG_VERSION_NUMBER.
+// Override both to localhost so all internal auth fetches bypass the proxy.
+// trustHost: true in authOptions means the public URL is derived from
+// x-forwarded-* headers instead, so cookies and CSRF are unaffected.
+// (NEXTAUTH_URL_INTERNAL / AUTH_URL_INTERNAL are NextAuth v4 only — not read by v5.)
 const internalPort = process.env.PORT || '3000'
-if (!process.env.NEXTAUTH_URL_INTERNAL) {
-  process.env.NEXTAUTH_URL_INTERNAL = `http://localhost:${internalPort}`
-}
-if (!process.env.AUTH_URL_INTERNAL) {
-  process.env.AUTH_URL_INTERNAL = `http://localhost:${internalPort}`
-}
+const internalAuthUrl = `http://localhost:${internalPort}`
+process.env.AUTH_URL = internalAuthUrl
+process.env.NEXTAUTH_URL = internalAuthUrl
 
 import { createServer } from 'http'
 import { parse } from 'url'
