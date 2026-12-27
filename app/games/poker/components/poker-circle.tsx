@@ -25,7 +25,7 @@ function PokerCircle({ variant = 'yellow', timerPercent = 0, onClick, children }
 
   return (
     <div className='relative flex items-center justify-center' style={{ width: CIRCLE_SIZE, height: CIRCLE_SIZE }}>
-      <svg width={CIRCLE_SIZE} height={CIRCLE_SIZE} className='absolute -rotate-90'>
+      <svg width={CIRCLE_SIZE} height={CIRCLE_SIZE} className='absolute -rotate-90 pointer-events-none'>
         <circle cx={CENTER} cy={CENTER} r={RADIUS} fill='none' stroke='currentColor' strokeWidth={STROKE} className={ringBg} />
         {timerPercent > 0 && (
           <circle

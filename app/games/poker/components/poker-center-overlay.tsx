@@ -37,7 +37,7 @@ export default function PokerCenterOverlay({
     <div className='absolute inset-0 flex items-center justify-center z-10 pointer-events-none'>
 
       {/* Controls bar — always centered, always present */}
-      <div className='w-full pointer-events-auto'>
+      <div className={canJoin ? 'w-full pointer-events-none' : 'w-full pointer-events-auto'}>
         <PlayerControlsBar enabled={enabled} onActionTaken={onActionTaken} onLeave={onLeave} />
       </div>
 
