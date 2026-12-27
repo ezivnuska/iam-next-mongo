@@ -363,10 +363,12 @@ export async function setTurnTimerAction(
   action: 'fold' | 'call' | 'check' | 'bet' | 'raise',
   betAmount?: number
 ) {
-  // First verify the player exists
+  // Verify the game and player still exist — if either has gone away (round reset,
+  // player left) this call is a stale race; return silently instead of throwing.
   const game = await PokerGame.findById(gameId);
-  if (!game) throw new Error('Game not found');
-  validatePlayerExists(game.players, playerId);
+  if (!game) return null;
+  const playerInGame = game.players.some((p: { id: string }) => p.id === playerId);
+  if (!playerInGame) return null;
 
   // Prepare update object
   const updateObj: Record<string, unknown> = {
