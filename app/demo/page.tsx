@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { IconMenu } from '@iam/ui';
+import { IconMenu, PillMenu } from '@iam/ui';
 import {
     ChevronDoubleUpIcon,
     CheckIcon,
@@ -17,18 +17,31 @@ const items = [
 ];
 
 export default function DemoPage() {
-    const [activeId, setActiveId] = useState<string | undefined>(undefined);
+    const [iconActive, setIconActive] = useState<string | undefined>(undefined);
+    const [pillActive, setPillActive] = useState<string | undefined>(undefined);
 
     return (
-        <div className='min-h-screen bg-gray-900 flex flex-col items-center justify-center gap-8 p-8'>
-            <h1 className='text-white text-2xl font-semibold'>IconMenu Demo</h1>
-            <IconMenu
-                items={items.map(item => ({ ...item, onClick: setActiveId }))}
-                activeId={activeId}
-            />
-            <p className='text-gray-400 text-sm'>
-                {activeId ? `Active: ${activeId}` : 'Click a button to activate it'}
-            </p>
+        <div className='min-h-screen bg-gray-900 flex flex-col items-center justify-center gap-12 p-8'>
+            <div className='flex flex-col items-center gap-4'>
+                <p className='text-gray-500 text-xs uppercase tracking-widest'>IconMenu</p>
+                <IconMenu
+                    items={items.map(item => ({ ...item, onClick: setIconActive }))}
+                    activeId={iconActive}
+                />
+                <p className='text-gray-400 text-sm'>
+                    {iconActive ? `Active: ${iconActive}` : 'Click a button'}
+                </p>
+            </div>
+            <div className='flex flex-col items-center gap-4'>
+                <p className='text-gray-500 text-xs uppercase tracking-widest'>PillMenu</p>
+                <PillMenu
+                    items={items.map(item => ({ ...item, onClick: setPillActive }))}
+                    activeId={pillActive}
+                />
+                <p className='text-gray-400 text-sm'>
+                    {pillActive ? `Active: ${pillActive}` : 'Click a button'}
+                </p>
+            </div>
         </div>
     );
 }
