@@ -3,7 +3,6 @@
 import PlayerControlsBar from './player-controls-bar';
 
 interface PokerCenterOverlayProps {
-  onLeave?: () => void;
   winnerMessage?: string | null;
   showPlayerControls: boolean;
   isWaitingForStart: boolean;
@@ -11,7 +10,6 @@ interface PokerCenterOverlayProps {
 }
 
 export default function PokerCenterOverlay({
-  onLeave,
   winnerMessage,
   showPlayerControls,
   isWaitingForStart,
@@ -24,7 +22,7 @@ export default function PokerCenterOverlay({
 
       {/* Controls bar — always centered, always present */}
       <div className='w-full pointer-events-auto'>
-        <PlayerControlsBar enabled={enabled} onActionTaken={onActionTaken} onLeave={onLeave} />
+        <PlayerControlsBar enabled={enabled} onActionTaken={onActionTaken} />
       </div>
 
       {/* Floating states — rendered absolutely on top */}

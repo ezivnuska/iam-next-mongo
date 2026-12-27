@@ -465,9 +465,8 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
   useEffect(() => { if (!isUserInGame) setLeaveAfterRound(false); }, [isUserInGame]);
 
   const scheduleLeaveAfterRound = useCallback(() => {
-    setPresence(true);
     setLeaveAfterRound(true);
-  }, [setPresence]);
+  }, []);
 
   // Fetch existing games and restore current game on mount
   useEffect(() => {
@@ -542,7 +541,8 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     selectedAction,
     setSelectedAction,
     canPlayerAct,
-  }), [stage, gameStages, locked, currentPlayerIndex, dealerButtonPosition, currentBet, playerBets, communalCards, deck, winner, actionTimer, actionHistory, isLoading, selectedAction, canPlayerAct]);
+    leaveAfterRound,
+  }), [stage, gameStages, locked, currentPlayerIndex, dealerButtonPosition, currentBet, playerBets, communalCards, deck, winner, actionTimer, actionHistory, isLoading, selectedAction, canPlayerAct, leaveAfterRound]);
 
   const potValue = useMemo(() => {
     // Calculate total pot value

@@ -24,12 +24,11 @@ type PokerAction = 'all_in' | 'check' | 'call' | 'bet' | 'fold';
 interface PlayerControlsBarProps {
     enabled: boolean;
     onActionTaken: () => void;
-    onLeave?: () => void;
 }
 
-function PlayerControlsBar({ enabled, onActionTaken, onLeave }: PlayerControlsBarProps) {
+function PlayerControlsBar({ enabled, onActionTaken }: PlayerControlsBarProps) {
     const { players } = usePlayers();
-    const { currentBet, actionTimer, currentPlayerIndex, stage, locked } = useGameState();
+    const { currentBet, actionTimer, currentPlayerIndex, stage, locked, leaveAfterRound } = useGameState();
     const { placeBet, fold, setTurnTimerAction, clearTimerOptimistically, playSound, joinGame } = usePokerActions();
     const { user } = useUser();
     const { isActionProcessing } = useProcessing();
@@ -73,10 +72,12 @@ function PlayerControlsBar({ enabled, onActionTaken, onLeave }: PlayerControlsBa
     const [timerActive, setTimerActive] = useState(false);
 
     useEffect(() => {
-        if (!timerActive) {
+        if (leaveAfterRound) {
+            setSelectedAction('fold');
+        } else if (!timerActive) {
             setSelectedAction(canCheck ? 'check' : 'call');
         }
-    }, [canCheck, hasBetToCall, timerActive, stage]);
+    }, [canCheck, hasBetToCall, timerActive, stage, leaveAfterRound]);
 
     useEffect(() => {
         setTimerActive(!!(actionTimer && actionTimer.targetPlayerId === user?.id));
@@ -100,14 +101,6 @@ function PlayerControlsBar({ enabled, onActionTaken, onLeave }: PlayerControlsBa
         hasBetToCall,
         setTurnTimerAction,
     });
-
-    const handleFoldAndLeave = () => {
-        onActionTaken();
-        clearTimerOptimistically();
-        playSound('fold');
-        fold();
-        setTimeout(() => onLeave?.(), 100);
-    };
 
     const handleGo = () => {
         onActionTaken();
@@ -221,15 +214,6 @@ function PlayerControlsBar({ enabled, onActionTaken, onLeave }: PlayerControlsBa
                     <Pot />
                 )}
             </div>
-
-            {selectedAction === 'fold' && onLeave && enabled && (
-                <button
-                    onClick={handleFoldAndLeave}
-                    className='text-xs text-white/40 hover:text-white/70 transition-colors'
-                >
-                    Leave table
-                </button>
-            )}
 
         <GuestUsernameModal
             isOpen={showGuestModal}

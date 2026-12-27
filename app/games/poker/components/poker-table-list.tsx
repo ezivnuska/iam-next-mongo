@@ -208,7 +208,6 @@ export default function PokerTableList({
 
 
             <PokerCenterOverlay
-              onLeave={isUserInGame ? leaveGame : undefined}
               winnerMessage={winnerMessage}
               showPlayerControls={showPlayerControls}
               isWaitingForStart={isWaitingForStart}

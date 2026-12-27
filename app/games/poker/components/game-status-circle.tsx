@@ -24,10 +24,7 @@ function GameStatusCircle() {
 
   return (
     <TimerRing timerPercent={activePercent}>
-      {isCountdown
-        ? <span className='text-2xl font-bold text-white tabular-nums'>{Math.ceil((countdownPercent / 100) * (currentNotification!.duration / 1000))}</span>
-        : potTotal > 0 && <p className='text-2xl font-bold text-white'>${potTotal}</p>
-      }
+      {!isCountdown && potTotal > 0 && <p className='text-2xl font-bold text-white'>${potTotal}</p>}
     </TimerRing>
   );
 }
