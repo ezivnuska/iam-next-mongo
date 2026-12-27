@@ -166,8 +166,8 @@ export function awardPotToWinners(game: PokerGameDoc, winnerInfo: WinnerInfo): v
       // for this specific pot (they contributed to it), not the unrelated overall
       // winner who may never have been eligible for it.
       console.warn(`[AwardPot] No unfolded eligible players for pot ${potIndex} (${pot.amount} chips) — awarding to pot contributor`);
-      const potContributor = game.players.find((p: Player) => pot.eligiblePlayers.includes(p.id));
-      const fallback = potContributor ?? game.players.find((p: Player) => p.id === winnerInfo.winnerId);
+      const potContributor = game.players.find((p: Player) => pot.eligiblePlayers.includes(p.id) && !p.folded);
+      const fallback = potContributor ?? game.players.find((p: Player) => p.id === winnerInfo.winnerId && !p.folded);
       if (fallback) fallback.chipCount += pot.amount;
       continue;
     }
