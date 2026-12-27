@@ -204,7 +204,7 @@ export default function PokerTableList({
             )}
 
             {/* Game area */}
-            <div className='flex flex-1 min-h-0 items-center justify-center px-4 py-2'>
+            <div className='flex flex-1 min-h-0 items-end justify-center px-4 pb-4'>
                 <CommunalCards winningIds={winningIds} />
             </div>
 
