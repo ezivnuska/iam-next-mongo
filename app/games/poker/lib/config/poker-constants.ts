@@ -16,16 +16,16 @@ export const POKER_GAME_CONFIG = {
   CHIP_VALUE: 1,
 
   /** Duration in milliseconds for player joined notification */
-  PLAYER_JOINED_NOTIFICATION_DURATION_MS: 2000,  // 2 seconds
+  PLAYER_JOINED_NOTIFICATION_DURATION_MS: 4000,  // 4 seconds
 
   /** Delay in milliseconds before game starts after players join (game starting notification) */
-  AUTO_LOCK_DELAY_MS: 3000,  // 3 seconds
+  AUTO_LOCK_DELAY_MS: 6000,  // 6 seconds
 
   /** Delay in seconds before game auto-locks (for timer display) */
-  AUTO_LOCK_DELAY_SECONDS: 3,  // 3 seconds
+  AUTO_LOCK_DELAY_SECONDS: 6,  // 6 seconds
 
   /** Duration in milliseconds for winner notification before resetting */
-  WINNER_NOTIFICATION_DURATION_MS: 5000,  // 5 seconds
+  WINNER_NOTIFICATION_DURATION_MS: 10000,  // 10 seconds
 
   /** Minimum bet amount in chips */
   MIN_BET_AMOUNT: 1,
@@ -40,7 +40,7 @@ export const POKER_GAME_CONFIG = {
 
 export const POKER_TIMERS = {
   /** Duration in seconds for player action timer */
-  ACTION_DURATION_SECONDS: 10,
+  ACTION_DURATION_SECONDS: 20,
 
   /** Small delay in milliseconds to ensure write propagation after lock acquisition */
   LOCK_ACQUISITION_DELAY_MS: 10,
@@ -49,19 +49,19 @@ export const POKER_TIMERS = {
   GAME_LOCK_TIMEOUT_MS: 10000,
 
   /** Delay in milliseconds before advancing to next stage (for paced transitions) */
-  STAGE_TRANSITION_DELAY_MS: 2000,
+  STAGE_TRANSITION_DELAY_MS: 4000,
 
   /** Buffer delay in milliseconds to ensure client has time to process previous stage */
-  CLIENT_PROCESSING_BUFFER_MS: 1500,
+  CLIENT_PROCESSING_BUFFER_MS: 3000,
 
   /** Duration in milliseconds for general game notifications (stage changes, etc.) */
-  NOTIFICATION_DURATION_MS: 2000,
+  NOTIFICATION_DURATION_MS: 4000,
 
   /** Duration in milliseconds for player action notifications (bet, fold, call, etc.) */
-  PLAYER_ACTION_NOTIFICATION_DURATION_MS: 1000,
+  PLAYER_ACTION_NOTIFICATION_DURATION_MS: 2000,
 
   /** Delay in milliseconds after showing notification (notification duration + buffer) */
-  POST_NOTIFICATION_DELAY_MS: 2000,
+  POST_NOTIFICATION_DELAY_MS: 4000,
 
   /** Interval in milliseconds for timer percentage updates */
   TIMER_UPDATE_INTERVAL_MS: 100,
