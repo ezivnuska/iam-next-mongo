@@ -26,9 +26,10 @@ interface PlayerControlsBarProps {
     enabled: boolean;
     onActionTaken: () => void;
     message?: string;
+    potEnabled?: boolean;
 }
 
-function PlayerControlsBar({ enabled, onActionTaken, message }: PlayerControlsBarProps) {
+function PlayerControlsBar({ enabled, onActionTaken, message, potEnabled = true }: PlayerControlsBarProps) {
     const { players } = usePlayers();
     const { currentBet, actionTimer, currentPlayerIndex, stage, locked } = useGameState();
     const { placeBet, fold, setTurnTimerAction, clearTimerOptimistically, playSound, joinGame } = usePokerActions();
@@ -206,13 +207,18 @@ function PlayerControlsBar({ enabled, onActionTaken, message }: PlayerControlsBa
                     })}
                 </div>
 
-                {canJoin ? (
-                    <TimerRing onClick={handleJoin}>
-                        <span className='text-white text-sm font-semibold'>Play</span>
-                    </TimerRing>
-                ) : (
-                    <Pot />
-                )}
+                <div
+                    style={{ transform: potEnabled ? 'scale(1)' : 'scale(0)' }}
+                    className='transition-all duration-300 shrink-0'
+                >
+                    {canJoin ? (
+                        <TimerRing onClick={handleJoin}>
+                            <span className='text-white text-sm font-semibold'>Play</span>
+                        </TimerRing>
+                    ) : (
+                        <Pot />
+                    )}
+                </div>
                 <MessagePill message={message} />
             </div>
 
