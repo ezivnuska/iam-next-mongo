@@ -49,7 +49,6 @@ async function checkForOrphanedGames(): Promise<void> {
 
             const isStale = game.locked && game.lockedAt && game.lockedAt < staleCutoff;
             const hasStuckTimer = game.locked && game.actionTimer?.startTime && game.actionTimer.startTime < stuckTimerCutoff && !game.actionTimer.isPaused;
-            const hasStaleWinner = !game.locked && (game.winner as { winnerId?: string } | undefined)?.winnerId;
             const gameUpdatedAt = (game as unknown as { updatedAt?: Date }).updatedAt;
             const isStrandedLobby = !game.locked && players.length > 0 && gameUpdatedAt && gameUpdatedAt < strandedLobbyCutoff;
 
@@ -57,6 +56,10 @@ async function checkForOrphanedGames(): Promise<void> {
             const allDisconnected = humans.length > 0 && humans.every(p =>
                 !isPlayerConnected(p.id ?? '', p.username)
             );
+
+            // Only stale if winner is stuck AND no humans are connected — during a normal
+            // post-round countdown winner is intentionally kept in DB while humans watch.
+            const hasStaleWinner = !game.locked && (game.winner as { winnerId?: string } | undefined)?.winnerId && (noHumans || allDisconnected);
 
             const isOrphaned =
                 hasStaleWinner ||
