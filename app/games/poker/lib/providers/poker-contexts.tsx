@@ -31,7 +31,6 @@ export interface GameStateContextValue {
   selectedAction: 'bet' | 'call' | 'raise' | 'fold' | 'check' | 'allin' | null;
   setSelectedAction: (action: 'bet' | 'call' | 'raise' | 'fold' | 'check' | 'allin' | null) => void;
   canPlayerAct: boolean; // True only when it's player's turn AND all notifications have completed
-  leaveAfterRound: boolean;
 }
 
 export interface PotContextValue {

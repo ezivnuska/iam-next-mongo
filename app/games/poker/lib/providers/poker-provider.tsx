@@ -447,22 +447,16 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     setActionTimer(undefined);
   }, []);
 
-  // Leave after round: marks player as away (server auto-folds their turns)
-  // and calls leaveGame once the current round ends
+  // Leave after round: calls leaveGame as soon as the winner is announced,
+  // before the server resets for the next round
   const [leaveAfterRound, setLeaveAfterRound] = useState(false);
-  const leaveAfterRoundWinnerRef = useRef(false);
 
   useEffect(() => {
-    if (winner) {
-      leaveAfterRoundWinnerRef.current = true;
-    } else if (leaveAfterRoundWinnerRef.current && !locked && isUserInGame) {
-      leaveAfterRoundWinnerRef.current = false;
-      if (leaveAfterRound) {
-        setLeaveAfterRound(false);
-        leaveGame();
-      }
+    if (winner && leaveAfterRound && isUserInGame) {
+      setLeaveAfterRound(false);
+      leaveGame();
     }
-  }, [winner, locked, isUserInGame, leaveAfterRound, leaveGame]);
+  }, [winner, leaveAfterRound, isUserInGame, leaveGame]);
 
   useEffect(() => { if (!isUserInGame) setLeaveAfterRound(false); }, [isUserInGame]);
 
@@ -543,8 +537,7 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     selectedAction,
     setSelectedAction,
     canPlayerAct,
-    leaveAfterRound,
-  }), [stage, gameStages, locked, currentPlayerIndex, dealerButtonPosition, currentBet, playerBets, communalCards, deck, winner, actionTimer, actionHistory, isLoading, selectedAction, canPlayerAct, leaveAfterRound]);
+  }), [stage, gameStages, locked, currentPlayerIndex, dealerButtonPosition, currentBet, playerBets, communalCards, deck, winner, actionTimer, actionHistory, isLoading, selectedAction, canPlayerAct]);
 
   const potValue = useMemo(() => {
     // Calculate total pot value

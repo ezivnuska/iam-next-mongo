@@ -28,7 +28,7 @@ interface PlayerControlsBarProps {
 
 function PlayerControlsBar({ enabled, onActionTaken }: PlayerControlsBarProps) {
     const { players } = usePlayers();
-    const { currentBet, actionTimer, currentPlayerIndex, stage, locked, leaveAfterRound } = useGameState();
+    const { currentBet, actionTimer, currentPlayerIndex, stage, locked } = useGameState();
     const { placeBet, fold, setTurnTimerAction, clearTimerOptimistically, playSound, joinGame } = usePokerActions();
     const { user } = useUser();
     const { isActionProcessing } = useProcessing();
@@ -72,12 +72,10 @@ function PlayerControlsBar({ enabled, onActionTaken }: PlayerControlsBarProps) {
     const [timerActive, setTimerActive] = useState(false);
 
     useEffect(() => {
-        if (leaveAfterRound) {
-            setSelectedAction('fold');
-        } else if (!timerActive) {
+        if (!timerActive) {
             setSelectedAction(canCheck ? 'check' : 'call');
         }
-    }, [canCheck, hasBetToCall, timerActive, stage, leaveAfterRound]);
+    }, [canCheck, hasBetToCall, timerActive, stage]);
 
     useEffect(() => {
         setTimerActive(!!(actionTimer && actionTimer.targetPlayerId === user?.id));
