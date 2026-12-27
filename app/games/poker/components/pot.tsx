@@ -1,7 +1,7 @@
 'use client';
 
 import { memo, useMemo } from 'react';
-import { usePot, usePlayers, useGameState } from '@/app/games/poker/lib/providers/poker-provider';
+import { usePlayers, useGameState, usePot } from '@/app/games/poker/lib/providers/poker-provider';
 import { calculateSidePots } from '@/app/games/poker/lib/utils/side-pot-calculator';
 import GameStatusCircle from './game-status-circle';
 
@@ -31,7 +31,7 @@ function Pot() {
     );
   }
 
-  return <GameStatusCircle potTotal={potTotal} />;
+  return <GameStatusCircle />;
 }
 
 export default memo(Pot);

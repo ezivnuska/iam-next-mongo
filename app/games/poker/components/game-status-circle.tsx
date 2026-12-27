@@ -1,17 +1,14 @@
 'use client';
 
 import { memo } from 'react';
-import { useNotifications, useGameState } from '@/app/games/poker/lib/providers/poker-provider';
+import { useNotifications, useGameState, usePot } from '@/app/games/poker/lib/providers/poker-provider';
 import { useCountdownPercentage } from '@/app/games/poker/lib/hooks/use-countdown-percentage';
 import { useActionTimerPercentage } from '@/app/games/poker/lib/hooks/use-action-timer-percentage';
 import { useUser } from '@/app/lib/providers/user-provider';
 import TimerRing from './timer-ring';
 
-interface GameStatusCircleProps {
-  potTotal: number;
-}
-
-function GameStatusCircle({ potTotal }: GameStatusCircleProps) {
+function GameStatusCircle() {
+  const { potTotal } = usePot();
   const { currentNotification } = useNotifications();
   const { locked, actionTimer } = useGameState();
   const { user } = useUser();
