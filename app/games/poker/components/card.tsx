@@ -8,8 +8,8 @@ const CARD_SM = { width: 36, height: 54 } as const;
 const CARD_DIMS: Record<CardSize, { width: number; height: number }> = { sm: CARD_SM, md: CARD_MD };
 
 const CARD_TEXT_CLASSES: Record<CardSize, { label: string; symbol: string }> = {
-    sm: { label: 'text-lg text-black',         symbol: 'text-2xl' },
-    md: { label: 'text-3xl text-black',         symbol: 'text-4xl' },
+    sm: { label: 'text-sm text-black leading-none',  symbol: 'text-2xl leading-none' },
+    md: { label: 'text-2xl text-black leading-none', symbol: 'text-4xl leading-none' },
 };
 
 interface CardProps {
@@ -26,7 +26,7 @@ export default function Card({ card, size = 'md', hidden = false }: CardProps) {
             className='poker-card flex items-start justify-start px-1 py-1 bg-white rounded-lg border'
         >
             {!hidden && (
-                <p className='flex flex-col items-start'>
+                <p className='flex flex-col items-center'>
                     <span className={CARD_TEXT_CLASSES[size].label}>{card.label}</span>
                     <span className={CARD_TEXT_CLASSES[size].symbol} style={{ color: card.color }}>{card.symbol}</span>
                 </p>
