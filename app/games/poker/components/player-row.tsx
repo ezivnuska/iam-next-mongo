@@ -75,24 +75,24 @@ export default function PlayerRow({
 
     return (
         <div className={clsx(
-            'poker-player-row relative flex flex-col w-full min-w-0 overflow-hidden outline outline-2 outline-red-500',
+            'poker-player-row relative flex flex-col w-full min-w-0 overflow-hidden',
             className,
         )}>
             {/* Row 1: username + chip count; chip count on left for AI/5th slot */}
-            <div className={clsx('flex items-center gap-1 px-2 pb-1 min-w-0 outline outline-1 outline-blue-400', reverse && 'flex-row-reverse')}>
-                <span className='text-sm font-semibold text-white truncate min-w-0 outline outline-1 outline-pink-400'>{player.username}</span>
+            <div className={clsx('flex items-center justify-between pb-1 min-w-0 w-full', reverse && 'flex-row-reverse')}>
+                <span className='text-sm font-semibold text-white truncate min-w-0'>{player.username}</span>
                 {player.isAllIn && !winner ? (
-                    <span className='shrink-0 text-white px-1 bg-red-500 rounded text-[10px] font-bold leading-tight'>ALL-IN</span>
+                    <span className='flex-1 text-center text-white px-1 bg-red-500 rounded text-[10px] font-bold leading-tight'>ALL-IN</span>
                 ) : (
-                    <span className='shrink-0 text-sm font-bold text-yellow-400'>{player.chipCount}</span>
+                    <span className='flex-1 text-center text-sm font-bold text-yellow-400'>{player.chipCount}</span>
                 )}
             </div>
-            {/* Row 2: hand */}
+            {/* Row 2: hand + absolutely positioned dealer badge */}
             <div className={clsx(
-                'flex items-center transition-opacity duration-300 outline outline-1 outline-purple-400',
+                'relative flex items-center transition-opacity duration-300',
                 locked ? 'opacity-100' : 'opacity-60',
             )}>
-                <div className='flex flex-1 items-center justify-center outline outline-1 outline-cyan-400'>
+                <div className='flex flex-1 items-center justify-center'>
                     {showHand ? (
                         <div className={handScale}>
                             <Hand
@@ -106,18 +106,15 @@ export default function PlayerRow({
                         <div className='h-28' />
                     )}
                 </div>
+                {isDealer && locked && (
+                    <span className={clsx(
+                        'absolute bottom-0 w-7 h-7 rounded-full bg-orange-500 text-black text-sm font-bold flex items-center justify-center leading-none',
+                        reverse && player.isAI && players.length >= 3 ? 'left-1/2 -translate-x-1/2'
+                        : reverse ? 'left-0'
+                        : 'right-0',
+                    )}>D</span>
+                )}
             </div>
-            {/* Row 3: dealer badge */}
-            {isDealer && locked && (
-                <div className={clsx(
-                    'flex px-2 pt-1 outline outline-1 outline-orange-400',
-                    reverse && player.isAI && players.length >= 3 ? 'justify-center'
-                    : reverse ? 'justify-start'
-                    : 'justify-end',
-                )}>
-                    <span className='w-5 h-5 rounded-full bg-white text-black text-[10px] font-black flex items-center justify-center leading-none'>D</span>
-                </div>
-            )}
         </div>
     );
 }
