@@ -40,6 +40,11 @@ export function useActionTimerPercentage(
     }
 
     // Calculate initial percentage
+    if (!actionTimer.duration || actionTimer.duration <= 0) {
+      setTimePercentage(0);
+      return;
+    }
+
     const startTime = new Date(actionTimer.startTime).getTime();
     const calculatePercentage = () => {
       const elapsed = (Date.now() - startTime) / 1000;

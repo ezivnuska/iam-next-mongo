@@ -89,8 +89,12 @@ export default function PokerTableList({
     useEffect(() => {
         if (!currentNotification) return;
         const { type, metadata } = currentNotification;
-        if (type === 'action' && metadata?.playerId && ACTION_MAP[metadata.notificationType]) {
-            showPlayerNotification({ playerId: metadata.playerId, message: metadata.notificationType, timestamp: Date.now() });
+        if (type === 'action' && metadata?.playerId) {
+            if (ACTION_MAP[metadata.notificationType]) {
+                showPlayerNotification({ playerId: metadata.playerId, message: metadata.notificationType, timestamp: Date.now() });
+            } else if (process.env.NODE_ENV !== 'production') {
+                console.warn('[Poker] Unknown action notification type:', metadata.notificationType);
+            }
         }
     }, [currentNotification?.id, showPlayerNotification]);
 

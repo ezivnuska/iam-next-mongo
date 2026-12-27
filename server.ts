@@ -251,8 +251,9 @@ app.prepare().then(() => {
     socket.on('disconnect', () => {
       const userId = tracker.disconnect(socket)
       if (userId?.startsWith('guest-')) {
-        // Delay removal to tolerate brief reconnects (React StrictMode, page refresh).
-        // If the guest re-registers before the timer fires, it is canceled above.
+        // Don't reset an already-pending grace period — keep the original deadline so
+        // a flapping client can't extend the window indefinitely.
+        if (pendingGuestDisconnects.has(userId)) return
         const timer = setTimeout(() => {
           pendingGuestDisconnects.delete(userId)
           postSignal('poker:player_disconnected', { userId }).catch(() => {})

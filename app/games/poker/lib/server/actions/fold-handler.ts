@@ -55,14 +55,7 @@ function processFoldAndDetermineWinner(
 
   // Award pot chips to winner using shared utility
   awardPotToWinners(game, winnerInfo);
-
-  // Reset all-in status for all players when winner is determined
-  game.players = game.players.map((p: Player) => ({
-    ...p,
-    isAllIn: false,
-    allInAmount: undefined,
-  }));
-  game.markModified('players'); // Mark modified after awarding pot and resetting all-in
+  game.markModified('players');
 
   // Clear pot
   game.pot = [];
