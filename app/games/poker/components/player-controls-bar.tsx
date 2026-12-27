@@ -40,26 +40,21 @@ function PlayerControlsBar({ enabled, onActionTaken }: PlayerControlsBarProps) {
 
     const [selectedAction, setSelectedAction] = useState<PokerAction>(canCheck ? 'check' : 'call');
     const [timerActive, setTimerActive] = useState(false);
-    const [betMultiplier, setBetMultiplier] = useState(1);
     const timerPercent = useActionTimerPercentage(actionTimer, user?.id);
 
     useEffect(() => {
         if (!timerActive) {
             setSelectedAction(canCheck ? 'check' : 'call');
-            setBetMultiplier(1);
         }
     }, [canCheck, hasBetToCall, timerActive, stage]);
-
-    // Reset multiplier whenever the betting context shifts (new stage, bet placed, etc.)
-    useEffect(() => { setBetMultiplier(1); }, [hasBetToCall, stage]);
 
     useEffect(() => {
         setTimerActive(!!(actionTimer && actionTimer.targetPlayerId === user?.id));
     }, [actionTimer, user?.id]);
 
     const betRaiseAmount = hasBetToCall
-        ? Math.min((currentBet ?? 0) * (betMultiplier + 1), playerChipCount)
-        : Math.min(POKER_GAME_CONFIG.BIG_BLIND * betMultiplier, playerChipCount);
+        ? Math.min((currentBet ?? 0) * 2, playerChipCount)
+        : Math.min(POKER_GAME_CONFIG.BIG_BLIND, playerChipCount);
 
     const betAmount =
         selectedAction === 'all_in' ? playerChipCount
@@ -140,78 +135,46 @@ function PlayerControlsBar({ enabled, onActionTaken }: PlayerControlsBarProps) {
         },
     ] as const;
 
-    const activeAction = actions.find(a => a.id === selectedAction) ?? actions[1];
-    const ActiveIcon = activeAction.icon;
-
-    const pillColor =
-        selectedAction === 'fold' ? 'bg-red-500/25 ring-red-400 text-red-300'
-        : selectedAction === 'all_in' ? 'bg-yellow-500/25 ring-yellow-400 text-yellow-300'
-        : selectedAction === 'bet' ? 'bg-orange-500/25 ring-orange-400 text-orange-300'
-        : 'bg-blue-500/25 ring-blue-400 text-blue-300';
-
     return (
-        <div className='h-12 flex items-center justify-center w-full px-2 py-1'>
+        <div className='flex items-center justify-center w-full px-2 py-1'>
 
-            {/* Icon buttons */}
-            <div className='flex items-center shrink-0'>
-                {actions.map(({ id, icon: Icon, disabled, colorActive, colorInactive }) => (
-                    <button
-                        key={id}
-                        onClick={() => {
-                            if (id === 'bet' && selectedAction === 'bet') {
-                                setBetMultiplier(m => {
-                                    const nextM = m + 1;
-                                    const nextAmount = hasBetToCall
-                                        ? (currentBet ?? 0) * (nextM + 1)
-                                        : POKER_GAME_CONFIG.BIG_BLIND * nextM;
-                                    return nextAmount >= playerChipCount ? 1 : nextM;
-                                });
-                            } else {
-                                if (id !== 'bet') setBetMultiplier(1);
-                                setSelectedAction(id);
-                            }
-                        }}
-                        disabled={disabled}
-                        style={{
-                            transform: disabled
-                                ? 'scale(0) rotate(-360deg)'
-                                : 'scale(1) rotate(0deg)',
-                        }}
-                        className={clsx(
-                            'rounded-full flex items-center justify-center transition-all duration-300 shrink-0',
-                            disabled
-                                ? 'w-0 h-0 opacity-0'
-                                : clsx(
-                                    'ring-1 mx-1.5',
-                                    selectedAction === id
-                                        ? clsx('w-12 h-12', colorActive)
-                                        : clsx('w-9 h-9', colorInactive),
-                                ),
-                        )}
-                    >
-                        <Icon className='size-5' />
-                    </button>
-                ))}
+            {/* Expandable action pills — icon-only until selected, label on select, submit on second click */}
+            <div className='flex items-center'>
+                {actions.map(({ id, icon: Icon, label, disabled, colorActive, colorInactive }) => {
+                    const isSelected = selectedAction === id;
+                    return (
+                        <button
+                            key={id}
+                            onClick={() => isSelected ? handleGo() : setSelectedAction(id)}
+                            disabled={disabled}
+                            style={{
+                                transform: disabled
+                                    ? 'scale(0) rotate(-360deg)'
+                                    : 'scale(1) rotate(0deg)',
+                            }}
+                            className={clsx(
+                                'rounded-full flex items-center justify-center transition-all duration-300 shrink-0',
+                                disabled
+                                    ? 'w-0 h-0 opacity-0 mx-0'
+                                    : clsx(
+                                        'ring-1 mx-1.5',
+                                        isSelected
+                                            ? clsx('h-10 pl-2.5 pr-3', colorActive)
+                                            : clsx('w-9 h-9', colorInactive),
+                                    ),
+                            )}
+                        >
+                            <Icon className='size-5 shrink-0' />
+                            <span className={clsx(
+                                'overflow-hidden whitespace-nowrap text-sm font-medium transition-all duration-300',
+                                isSelected ? 'max-w-xs ml-2 opacity-100' : 'max-w-0 opacity-0',
+                            )}>
+                                {label}
+                            </span>
+                        </button>
+                    );
+                })}
             </div>
-
-            {/* Pill — always expanded, click to submit */}
-            <button
-                onClick={handleGo}
-                disabled={!enabled || isActionProcessing}
-                style={{
-                    transform: (!enabled || isActionProcessing) ? 'scale(0)' : 'scale(1)',
-                }}
-                className={clsx(
-                    'rounded-full flex items-center transition-all duration-300 shrink-0',
-                    (!enabled || isActionProcessing)
-                        ? 'w-0 h-0 opacity-0'
-                        : clsx('h-10 pl-2.5 pr-4 ring-1 mx-2', pillColor),
-                )}
-            >
-                <span className='overflow-hidden whitespace-nowrap text-sm font-medium transition-all duration-300 max-w-xs opacity-100'>
-                    {activeAction.label}
-                </span>
-            </button>
 
             <Pot timerPercent={timerPercent} />
 
