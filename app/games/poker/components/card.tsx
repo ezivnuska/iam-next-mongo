@@ -23,10 +23,10 @@ export default function Card({ card, size = 'md', hidden = false }: CardProps) {
     return (
         <div
             style={{ width, height }}
-            className='poker-card flex items-center justify-center px-1 bg-white rounded-lg border'
+            className='poker-card flex items-start justify-start px-1 py-1 bg-white rounded-lg border'
         >
             {!hidden && (
-                <p className='flex flex-col items-center justify-center'>
+                <p className='flex flex-col items-start'>
                     <span className={CARD_TEXT_CLASSES[size].label}>{card.label}</span>
                     <span className={CARD_TEXT_CLASSES[size].symbol} style={{ color: card.color }}>{card.symbol}</span>
                 </p>

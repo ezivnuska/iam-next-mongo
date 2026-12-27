@@ -380,16 +380,14 @@ export class StageManager {
     const { POKER_GAME_CONFIG } = await import('../../config/poker-constants');
 
     // ADVANCE DEALER BUTTON FIRST (before reset) - standard poker rules
-    game.dealerButtonPosition = ((game.dealerButtonPosition || 0) + 1) % game.players.length;
-    game.markModified('dealerButtonPosition');
+    // Use findByIdAndUpdate to avoid VersionError from concurrent saves between fetch and here
+    const newDealerPos = ((game.dealerButtonPosition || 0) + 1) % game.players.length;
+    await PokerGame.findByIdAndUpdate(gameId, {
+      $set: { dealerButtonPosition: newDealerPos, locked: false },
+    });
 
-    // Unlock the game (combine with dealer button update to avoid version conflict)
-    game.locked = false;
-
-    // Save both updates together and emit granular update so clients see the button move BEFORE reset
-    await game.save();
     await PokerSocketEmitter.emitDealerButtonMoved({
-      dealerButtonPosition: game.dealerButtonPosition,
+      dealerButtonPosition: newDealerPos,
     });
 
     // Process any queued players now that the game is unlocked
