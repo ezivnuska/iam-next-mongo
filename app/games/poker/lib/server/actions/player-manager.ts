@@ -353,8 +353,7 @@ export async function handlePlayerLeave(
         await autoManageAIPlayer(gameId);
         const freshGame = await PokerGame.findById(gameId);
         if (freshGame) {
-          const { serializeGame } = await import('@/app/games/lib/utils/game-serialization');
-          await PokerSocketEmitter.emitStateUpdate(serializeGame(freshGame));
+          await PokerSocketEmitter.emitStateUpdate(freshGame);
         }
       }
     }
