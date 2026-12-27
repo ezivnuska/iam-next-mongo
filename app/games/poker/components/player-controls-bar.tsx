@@ -21,9 +21,10 @@ type PokerAction = 'all_in' | 'check' | 'call' | 'bet' | 'fold';
 interface PlayerControlsBarProps {
     enabled: boolean;
     onActionTaken: () => void;
+    onLeave?: () => void;
 }
 
-function PlayerControlsBar({ enabled, onActionTaken }: PlayerControlsBarProps) {
+function PlayerControlsBar({ enabled, onActionTaken, onLeave }: PlayerControlsBarProps) {
     const { players } = usePlayers();
     const { currentBet, actionTimer, currentPlayerIndex, stage } = useGameState();
     const { placeBet, fold, setTurnTimerAction, clearTimerOptimistically, playSound } = usePokerActions();
@@ -70,6 +71,14 @@ function PlayerControlsBar({ enabled, onActionTaken }: PlayerControlsBarProps) {
         hasBetToCall,
         setTurnTimerAction,
     });
+
+    const handleFoldAndLeave = () => {
+        onActionTaken();
+        clearTimerOptimistically();
+        playSound('fold');
+        fold();
+        setTimeout(() => onLeave?.(), 100);
+    };
 
     const handleGo = () => {
         onActionTaken();
@@ -136,45 +145,56 @@ function PlayerControlsBar({ enabled, onActionTaken }: PlayerControlsBarProps) {
     ] as const;
 
     return (
-        <div className='flex items-center justify-center w-full px-2 py-1'>
+        <div className='flex flex-col items-center justify-center w-full px-2 py-1 gap-1'>
 
-            {/* Expandable action pills — icon-only until selected, label on select, submit on second click */}
-            <div className='flex items-center'>
-                {actions.map(({ id, icon: Icon, label, disabled, colorActive, colorInactive }) => {
-                    const isSelected = selectedAction === id;
-                    return (
-                        <button
-                            key={id}
-                            onClick={() => isSelected ? handleGo() : setSelectedAction(id)}
-                            disabled={disabled}
-                            style={{
-                                transform: disabled ? 'scale(0)' : 'scale(1)',
-                            }}
-                            className={clsx(
-                                'rounded-full flex items-center justify-center transition-all duration-300 shrink-0',
-                                disabled
-                                    ? 'w-0 h-0 opacity-0 mx-0'
-                                    : clsx(
-                                        'ring-1 mx-1.5',
-                                        isSelected
-                                            ? clsx('h-10 pl-2.5 pr-3', colorActive)
-                                            : clsx('w-9 h-9', colorInactive),
-                                    ),
-                            )}
-                        >
-                            <Icon className='size-5 shrink-0' />
-                            <span className={clsx(
-                                'overflow-hidden whitespace-nowrap text-sm font-medium transition-all duration-300',
-                                isSelected ? 'max-w-xs ml-2 opacity-100' : 'max-w-0 opacity-0',
-                            )}>
-                                {label}
-                            </span>
-                        </button>
-                    );
-                })}
+            <div className='flex items-center justify-center'>
+                {/* Expandable action pills */}
+                <div className='flex items-center'>
+                    {actions.map(({ id, icon: Icon, label, disabled, colorActive, colorInactive }) => {
+                        const isSelected = selectedAction === id;
+                        return (
+                            <button
+                                key={id}
+                                onClick={() => isSelected ? handleGo() : setSelectedAction(id)}
+                                disabled={disabled}
+                                style={{
+                                    transform: disabled ? 'scale(0)' : 'scale(1)',
+                                }}
+                                className={clsx(
+                                    'rounded-full flex items-center justify-center transition-all duration-300 shrink-0',
+                                    disabled
+                                        ? 'w-0 h-0 opacity-0 mx-0'
+                                        : clsx(
+                                            'ring-1 mx-1.5',
+                                            isSelected
+                                                ? clsx('h-10 pl-2.5 pr-3', colorActive)
+                                                : clsx('w-9 h-9', colorInactive),
+                                        ),
+                                )}
+                            >
+                                <Icon className='size-5 shrink-0' />
+                                <span className={clsx(
+                                    'overflow-hidden whitespace-nowrap text-sm font-medium transition-all duration-300',
+                                    isSelected ? 'max-w-xs ml-2 opacity-100' : 'max-w-0 opacity-0',
+                                )}>
+                                    {label}
+                                </span>
+                            </button>
+                        );
+                    })}
+                </div>
+
+                <Pot timerPercent={timerPercent} />
             </div>
 
-            <Pot timerPercent={timerPercent} />
+            {selectedAction === 'fold' && onLeave && enabled && (
+                <button
+                    onClick={handleFoldAndLeave}
+                    className='text-xs text-white/40 hover:text-white/70 transition-colors'
+                >
+                    Leave table
+                </button>
+            )}
 
         </div>
     );

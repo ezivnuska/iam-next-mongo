@@ -39,7 +39,7 @@ function Pot({ timerPercent = 0 }: PotProps) {
 
   return (
     <PokerCircle variant='yellow' timerPercent={timerPercent}>
-      <p className='text-lg font-bold text-white'>${potTotal}</p>
+      <p className='text-2xl font-bold text-white'>${potTotal}</p>
     </PokerCircle>
   );
 }

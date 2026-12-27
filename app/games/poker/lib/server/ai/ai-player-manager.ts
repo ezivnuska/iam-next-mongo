@@ -118,6 +118,7 @@ async function executeAIAction(gameId: string): Promise<void> {
     // Re-fetch game to ensure we have latest state after delay
     const freshGame = await PokerGame.findById(gameId);
     if (!freshGame || !freshGame.locked) return;
+    if (freshGame.stage >= 4) return; // game ended during thinking delay
 
     // Use fresh player state so the decision reflects the current stage,
     // community cards, and chip counts — not the pre-delay snapshot.

@@ -3,7 +3,7 @@
 import { memo, type ReactNode } from 'react';
 
 export const CIRCLE_SIZE = 96;
-const STROKE = 4;
+const STROKE = 7;
 const RADIUS = (CIRCLE_SIZE - STROKE) / 2;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 const CENTER = CIRCLE_SIZE / 2;
