@@ -135,15 +135,23 @@ export default function PokerTableList({
     const [winnerMessage, setWinnerMessage] = useState<string | null>(null);
     useEffect(() => {
       if (leaveAfterRound) { setWinnerMessage(null); return; }
+      if (locked && !winner) {
+        const t = setTimeout(() => setWinnerMessage(null), 300);
+        return () => clearTimeout(t);
+      }
       if (winner && winnerNotificationSeen) {
         setWinnerMessage(winner.handRank
           ? `${winner.winnerName} wins with ${winner.handRank}!`
           : `${winner.winnerName} wins!`
         );
-      } else if (!winner && !hadWinner) {
-        setWinnerMessage(null);
       }
-    }, [winner, winnerNotificationSeen, hadWinner, leaveAfterRound]);
+    }, [winner, winnerNotificationSeen, leaveAfterRound, locked]);
+
+    useEffect(() => {
+      if (!winnerMessage) return;
+      const t = setTimeout(() => setWinnerMessage(null), 3000);
+      return () => clearTimeout(t);
+    }, [winnerMessage]);
 
     const cardsDealt = useMemo(
         () => (players.find(p => p.id === user?.id)?.hand.length ?? 0) > 0,
