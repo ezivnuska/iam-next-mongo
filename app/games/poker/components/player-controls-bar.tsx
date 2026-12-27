@@ -15,7 +15,7 @@ import { useSocket } from '@/app/lib/providers/socket-provider';
 import { useTimerActionSync } from '@/app/games/poker/lib/hooks/use-timer-action-sync';
 import { POKER_GAME_CONFIG } from '@/app/games/poker/lib/config/poker-constants';
 import Pot from './pot';
-import PokerCircle from './poker-circle';
+import TimerRing from './timer-ring';
 import GuestUsernameModal from './guest-username-modal';
 import { createGuestUser, saveGuestCredentials } from '@/app/games/poker/lib/utils/guest-utils';
 
@@ -214,9 +214,9 @@ function PlayerControlsBar({ enabled, onActionTaken, onLeave }: PlayerControlsBa
                 </div>
 
                 {canJoin ? (
-                    <PokerCircle variant='green' onClick={handleJoin}>
+                    <TimerRing onClick={handleJoin}>
                         <span className='text-white text-sm font-semibold'>Play</span>
-                    </PokerCircle>
+                    </TimerRing>
                 ) : (
                     <Pot />
                 )}

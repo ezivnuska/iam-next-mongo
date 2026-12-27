@@ -5,7 +5,7 @@ import { useNotifications, useGameState } from '@/app/games/poker/lib/providers/
 import { useCountdownPercentage } from '@/app/games/poker/lib/hooks/use-countdown-percentage';
 import { useActionTimerPercentage } from '@/app/games/poker/lib/hooks/use-action-timer-percentage';
 import { useUser } from '@/app/lib/providers/user-provider';
-import PokerCircle from './poker-circle';
+import TimerRing from './timer-ring';
 
 interface GameStatusCircleProps {
   potTotal: number;
@@ -29,16 +29,16 @@ function GameStatusCircle({ potTotal }: GameStatusCircleProps) {
 
   if (secondsLeft !== undefined) {
     return (
-      <PokerCircle variant='yellow' timerPercent={countdownPercent}>
+      <TimerRing timerPercent={countdownPercent}>
         <span className='text-2xl font-bold text-white tabular-nums'>{secondsLeft}</span>
-      </PokerCircle>
+      </TimerRing>
     );
   }
 
   return (
-    <PokerCircle variant='yellow' timerPercent={timerPercent}>
+    <TimerRing timerPercent={timerPercent}>
       {potTotal > 0 && <p className='text-2xl font-bold text-white'>${potTotal}</p>}
-    </PokerCircle>
+    </TimerRing>
   );
 }
 
