@@ -22,7 +22,7 @@ export default function PokerCenterOverlay({
 
       {/* Controls bar — always centered, always present */}
       <div className='w-full pointer-events-auto'>
-        <PlayerControlsBar enabled={enabled} onActionTaken={onActionTaken} />
+        <PlayerControlsBar enabled={enabled} onActionTaken={onActionTaken} message={winnerMessage ?? undefined} />
       </div>
 
       {/* Floating states — rendered absolutely on top */}

@@ -16,6 +16,7 @@ import { useTimerActionSync } from '@/app/games/poker/lib/hooks/use-timer-action
 import { POKER_GAME_CONFIG } from '@/app/games/poker/lib/config/poker-constants';
 import Pot from './pot';
 import TimerRing from './timer-ring';
+import MessagePill from './message-pill';
 import GuestUsernameModal from './guest-username-modal';
 import { createGuestUser, saveGuestCredentials } from '@/app/games/poker/lib/utils/guest-utils';
 
@@ -24,9 +25,10 @@ type PokerAction = 'all_in' | 'check' | 'call' | 'bet' | 'fold';
 interface PlayerControlsBarProps {
     enabled: boolean;
     onActionTaken: () => void;
+    message?: string;
 }
 
-function PlayerControlsBar({ enabled, onActionTaken }: PlayerControlsBarProps) {
+function PlayerControlsBar({ enabled, onActionTaken, message }: PlayerControlsBarProps) {
     const { players } = usePlayers();
     const { currentBet, actionTimer, currentPlayerIndex, stage, locked } = useGameState();
     const { placeBet, fold, setTurnTimerAction, clearTimerOptimistically, playSound, joinGame } = usePokerActions();
@@ -211,6 +213,7 @@ function PlayerControlsBar({ enabled, onActionTaken }: PlayerControlsBarProps) {
                 ) : (
                     <Pot />
                 )}
+                <MessagePill message={message} />
             </div>
 
         <GuestUsernameModal
