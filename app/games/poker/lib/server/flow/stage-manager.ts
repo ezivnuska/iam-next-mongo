@@ -425,7 +425,7 @@ export class StageManager {
         ...p,
         hand: [],
         folded: false,
-        isAllIn: undefined,
+        isAllIn: false,       // explicit false so the field is present in JSON (not omitted like undefined)
         allInAmount: undefined,
         // IMPORTANT: Keep existing chipCount - balances persist across games
       }));

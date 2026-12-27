@@ -59,7 +59,7 @@ function processFoldAndDetermineWinner(
   // Reset all-in status for all players when winner is determined
   game.players = game.players.map((p: Player) => ({
     ...p,
-    isAllIn: undefined,
+    isAllIn: false,
     allInAmount: undefined,
   }));
   game.markModified('players'); // Mark modified after awarding pot and resetting all-in
