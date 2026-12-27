@@ -3,14 +3,13 @@ import clsx from 'clsx';
 
 type CardSize = 'sm' | 'md';
 
-const CARD_SIZE_CLASSES: Record<CardSize, string> = {
-    sm: 'w-[36px] h-[54px] items-center justify-center',
-    md: 'w-[72px] h-[108px] py-2 justify-start items-start',
-};
+export const CARD_MD = { width: 60, height: 90 } as const;
+const CARD_SM = { width: 36, height: 54 } as const;
+const CARD_DIMS: Record<CardSize, { width: number; height: number }> = { sm: CARD_SM, md: CARD_MD };
 
-const CARD_TEXT_CLASSES: Record<CardSize, string> = {
-    sm: 'text-lg items-center justify-evenly',
-    md: 'text-xl items-center justify-center',
+const CARD_TEXT_CLASSES: Record<CardSize, { label: string; symbol: string }> = {
+    sm: { label: 'text-lg text-black',         symbol: 'text-2xl' },
+    md: { label: 'text-3xl text-black',         symbol: 'text-4xl' },
 };
 
 interface CardProps {
@@ -20,17 +19,16 @@ interface CardProps {
 }
 
 export default function Card({ card, size = 'md', hidden = false }: CardProps) {
+    const { width, height } = CARD_DIMS[size];
     return (
         <div
-            className={clsx(
-                'poker-card flex px-1 bg-white rounded-lg border',
-                CARD_SIZE_CLASSES[size],
-            )}
+            style={{ width, height }}
+            className='poker-card flex items-center justify-center px-1 bg-white rounded-lg border'
         >
             {!hidden && (
-                <p className={clsx('flex flex-col', CARD_TEXT_CLASSES[size])}>
-                    <span className='text-black'>{card.label}</span>
-                    <span className='-mt-2 text-2xl' style={{ color: card.color }}>{card.symbol}</span>
+                <p className='flex flex-col items-center justify-center'>
+                    <span className={CARD_TEXT_CLASSES[size].label}>{card.label}</span>
+                    <span className={CARD_TEXT_CLASSES[size].symbol} style={{ color: card.color }}>{card.symbol}</span>
                 </p>
             )}
         </div>

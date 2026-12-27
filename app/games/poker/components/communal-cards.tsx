@@ -3,9 +3,9 @@
 import clsx from 'clsx';
 import { memo } from 'react';
 import { useGameState, usePlayers } from '@/app/games/poker/lib/providers/poker-provider';
-import Card from './card';
+import Card, { CARD_MD } from './card';
 
-const CARD_WIDTH = 72;
+const CARD_WIDTH = CARD_MD.width;
 const CARD_OVERLAP = CARD_WIDTH / 2;
 
 interface CommunalCardsProps {
@@ -21,7 +21,7 @@ function CommunalCards({ winningIds }: CommunalCardsProps) {
   const containerWidth = shouldShowCards ? CARD_WIDTH + (communalCards.length - 1) * CARD_OVERLAP : 0;
 
   return (
-    <div className='relative h-[108px]' style={{ width: `${containerWidth}px` }}>
+    <div className='relative' style={{ width: containerWidth, height: CARD_MD.height }}>
         {shouldShowCards && communalCards.map((card, index) => {
             const cardKey = `${card.type}-${card.suit}`;
             const isWinning = winningIds?.has(cardKey);

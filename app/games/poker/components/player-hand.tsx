@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import Card from './card';
+import Card, { CARD_MD } from './card';
 import type { Card as CardType } from '@/app/games/poker/lib/definitions/poker';
 
 const STAGGER_Y = 4;
@@ -15,7 +15,7 @@ export default function Hand({ cards, hidden = true, winningIds, dealDelays }: H
     const staggerX = hidden ? 8 : 30;
 
     return (
-        <div className='flex relative w-[102px] h-28 mx-2'>
+        <div className='flex relative mx-2' style={{ width: CARD_MD.width + staggerX, height: CARD_MD.height + STAGGER_Y }}>
             {cards.map((card, index) => {
                 const isWinning = winningIds?.has(`${card.type}-${card.suit}`);
                 return (
