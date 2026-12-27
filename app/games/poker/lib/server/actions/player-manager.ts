@@ -298,9 +298,19 @@ export async function handlePlayerLeave(
       });
     }
 
-    // If game was reset (< 2 players remain), send full state update to sync hands, cards, etc.
+    // Send full state update when < 2 players remain to sync hands, cards, etc.
     if (gameState.players.length < 2) {
       await PokerSocketEmitter.emitStateUpdate(gameState);
+      // Mid-round: trigger early completion so the remaining player wins the pot.
+      if (gameState.locked && gameState.players.length === 1) {
+        const { checkEarlyCompletion } = await import('../flow/step-manager');
+        const { onBettingCycleComplete } = await import('../flow/step-orchestrator');
+        const shouldEnd = await checkEarlyCompletion(gameId);
+        if (shouldEnd) {
+          await clearActionTimer(gameId);
+          await onBettingCycleComplete(gameId);
+        }
+      }
     } else if (!gameState.locked) {
       // Unlocked: reset the game starting timer (don't do this mid-hand)
       const { resetGameStartingOnPlayerLeave } = await import('../notifications/notification-queue-manager');
@@ -334,13 +344,18 @@ export async function handlePlayerLeave(
       }
     }
 
-    // Between rounds: if only one human player remains after this departure,
-    // there is no opponent — auto-remove them so the lobby is empty.
-    // Skip during winner declaration (winner set) — safety timer handles post-round cleanup.
+    // Between rounds: ensure the AI is present for any remaining human.
+    // Mid-round AI management is deferred to the round reset via resetSingletonGame.
     if (!gameState.locked && !gameState.winner) {
       const remainingHumans = (gameState.players as Player[]).filter((p: Player) => !p.isAI);
       if (remainingHumans.length === 1) {
-        await handlePlayerLeave(gameId, remainingHumans[0].id);
+        const { autoManageAIPlayer } = await import('../ai/ai-player-manager');
+        await autoManageAIPlayer(gameId);
+        const freshGame = await PokerGame.findById(gameId);
+        if (freshGame) {
+          const { serializeGame } = await import('@/app/games/lib/utils/game-serialization');
+          await PokerSocketEmitter.emitStateUpdate(serializeGame(freshGame));
+        }
       }
     }
 
@@ -615,11 +630,11 @@ export async function removePlayer(
     // STEP 4: Adjust dealer button position if needed
     adjustDealerButtonPosition(game, leavingPlayerIndex, wasDealer);
 
-    // STEP 5: Reset game state if only one player remains.
-    // Skip during winner declaration — the safety timer in endGame will handle
-    // cleanup after the winner notification expires, avoiding a premature reset
-    // that would show the StaleGameModal to the remaining player.
-    if (game.players.length === 1 && !game.winner) {
+    // STEP 5: Reset game state if only one player remains and game is between rounds.
+    // When locked (mid-round), skip the immediate reset — handlePlayerLeave triggers
+    // early completion so the remaining player wins the pot via the normal winner flow.
+    // Skip during winner declaration — the safety timer handles post-round cleanup.
+    if (game.players.length === 1 && !game.winner && !game.locked) {
       await resetGameForSinglePlayer(game, gameId);
     }
 

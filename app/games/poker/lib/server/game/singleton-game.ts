@@ -102,5 +102,13 @@ export async function resetSingletonGame(gameId: string) {
 
   await game.save();
 
+  // Re-add AI so an opponent is always present for the next player who joins.
+  try {
+    const { addAIPlayerToGame } = await import('../ai/ai-player-manager');
+    await addAIPlayerToGame(String(game._id));
+  } catch (aiError) {
+    console.error('[ResetSingleton] Failed to re-add AI player:', aiError);
+  }
+
   return game;
 }

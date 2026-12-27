@@ -1,5 +1,5 @@
 // Watchdog that detects and resets orphaned locked games.
-// Runs every 60 seconds and covers four orphan conditions:
+// Runs every 30 seconds and covers four orphan conditions:
 //   1. Locked game with no human players (AI-only), locked > 5 min
 //   2. Locked game where all human players have disconnected, locked > 5 min
 //   3. Locked game with an expired action timer (lost on server restart), expired > 3 min
@@ -10,7 +10,7 @@ import { connectToDatabase } from '@/app/lib/mongoose';
 import { resetSingletonGame } from './singleton-game';
 import { PokerSocketEmitter, isPlayerConnected } from '@/app/games/lib/utils/socket-helper';
 
-const INTERVAL_MS = 60 * 1000;
+const INTERVAL_MS = 30 * 1000;
 const STALE_THRESHOLD_MS = 5 * 60 * 1000;
 const STUCK_TIMER_THRESHOLD_MS = 3 * 60 * 1000;
 const STRANDED_LOBBY_THRESHOLD_MS = 10 * 60 * 1000;

@@ -160,9 +160,9 @@ export function makeAIDecision(
   const amountToCall = currentBet;
   const canCheck = amountToCall === 0;
 
-  // If no chips, can only check or fold
+  // If no chips, can only check for free or fold facing a bet
   if (aiPlayer.chipCount === 0) {
-    return { action: 'check' };
+    return canCheck ? { action: 'check' } : { action: 'fold' };
   }
 
   // Evaluate hand strength

@@ -152,12 +152,7 @@ async function executeAIAction(gameId: string): Promise<void> {
         break;
 
       case 'check':
-        if (currentBet > 0) {
-          console.warn(`[AI Manager] AI tried to check with bet to call, calling instead`);
-          await placeBetController(gameId, currentPlayer.id, currentBet);
-        } else {
-          await placeBetController(gameId, currentPlayer.id, 0);
-        }
+        await placeBetController(gameId, currentPlayer.id, 0);
         break;
 
       case 'call':
