@@ -231,7 +231,7 @@ export class StageManager {
     const activePlayers = getActivePlayers(game.players);
     const playersWithChips = activePlayers.filter((p: Player) => !p.isAllIn && p.chipCount > 0);
 
-    const shouldAuto = playersWithChips.length <= 1;
+    const shouldAuto = playersWithChips.length === 0;
 
     return shouldAuto;
   }
