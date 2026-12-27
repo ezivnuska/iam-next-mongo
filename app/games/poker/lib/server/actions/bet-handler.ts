@@ -88,10 +88,9 @@ async function validateBetRequest(
   let betAlreadyProcessed = false;
   if (chipCount > 0) {
     betAlreadyProcessed = currentPlayerBetAmount >= expectedNewBetAmount;
-  } else {
-    // For checks, only process if it's still this player's turn
-    betAlreadyProcessed = game.currentPlayerIndex !== playerIndex;
   }
+  // For checks (chipCount = 0): turn validation already threw above if it wasn't
+  // this player's turn, so betAlreadyProcessed stays false.
 
   return {
     playerIndex,

@@ -44,6 +44,8 @@ function markRoundResetModified(game: PokerGameDocument, full = false): void {
   game.markModified('pots');
   game.markModified('actionHistory');
   game.markModified('players');
+  game.markModified('stageStatus');
+  game.markModified('stageCompletionChecks');
   if (full) {
     game.markModified('currentPlayerIndex');
     game.markModified('deck');

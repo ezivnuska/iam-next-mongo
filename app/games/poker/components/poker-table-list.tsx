@@ -1,7 +1,7 @@
 'use client';
 
 import clsx from 'clsx';
-import { useMemo, useEffect, useState, useRef } from 'react';
+import { useMemo, useEffect, useState } from 'react';
 import { usePlayers, useGameState, useViewers, usePokerActions } from '@/app/games/poker/lib/providers/poker-provider';
 import { useUser } from '@/app/lib/providers/user-provider';
 import { evaluateHand } from '@/app/games/poker/lib/utils/poker';
@@ -61,25 +61,7 @@ export default function PokerTableList({
     const { gameId } = useViewers();
     usePokerEventHandler(gameId);
     const { user } = useUser();
-    const { playSound, leaveGame } = usePokerActions();
-    const isUserInGame = useMemo(() => players.some(p => p.id === user?.id && !p.isAI), [players, user?.id]);
-
-    // "Leave after game" toggle: auto-fires leaveGame when the current round ends.
-    const [leaveAfterGame, setLeaveAfterGame] = useState(false);
-    const prevHadWinnerRef = useRef(false);
-    useEffect(() => {
-      if (winner) {
-        prevHadWinnerRef.current = true;
-      } else if (prevHadWinnerRef.current && !locked && isUserInGame) {
-        prevHadWinnerRef.current = false;
-        if (leaveAfterGame) {
-          setLeaveAfterGame(false);
-          leaveGame();
-        }
-      }
-    }, [winner, locked, isUserInGame, leaveAfterGame, leaveGame]);
-    // Clear intent when player leaves by another path
-    useEffect(() => { if (!isUserInGame) setLeaveAfterGame(false); }, [isUserInGame]);
+    const { playSound } = usePokerActions();
 
     const timerPercentage = useActionTimerPercentage(actionTimer, user?.id);
     const isLandscape = useScreenOrientation() === 'landscape';
