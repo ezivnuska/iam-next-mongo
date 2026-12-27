@@ -4,7 +4,7 @@ import { memo, useMemo } from 'react';
 import { usePot, usePlayers, useGameState, useNotifications } from '@/app/games/poker/lib/providers/poker-provider';
 import { calculateSidePots } from '@/app/games/poker/lib/utils/side-pot-calculator';
 import { useCountdownPercentage } from '@/app/games/poker/lib/hooks/use-countdown-percentage';
-import PokerCircle from './poker-circle';
+import PotCircle from './pot-circle';
 
 interface PotProps {
   timerPercent?: number;
@@ -21,7 +21,9 @@ function Pot({ timerPercent = 0 }: PotProps) {
     isCountdown ? currentNotification!.duration : undefined,
     isCountdown ? currentNotification!.timestamp : undefined,
   );
-  const secondsLeft = Math.ceil((countdownPercent / 100) * ((isCountdown ? currentNotification!.duration : 0) / 1000));
+  const secondsLeft = isCountdown
+    ? Math.ceil((countdownPercent / 100) * (currentNotification!.duration / 1000))
+    : undefined;
 
   const sidePots = useMemo(() => {
     if (!locked || players.length === 0) return null;
@@ -30,14 +32,8 @@ function Pot({ timerPercent = 0 }: PotProps) {
   }, [players, playerBets, locked]);
 
   if (isCountdown) {
-    return (
-      <PokerCircle variant='yellow' timerPercent={countdownPercent}>
-        <span className='text-2xl font-bold text-white tabular-nums'>{secondsLeft}</span>
-      </PokerCircle>
-    );
+    return <PotCircle potTotal={potTotal} secondsLeft={secondsLeft!} countdownPercent={countdownPercent} />;
   }
-
-  if (potTotal === 0) return <div className='min-h-9' />;
 
   if (sidePots && sidePots.length > 1) {
     return (
@@ -54,11 +50,7 @@ function Pot({ timerPercent = 0 }: PotProps) {
     );
   }
 
-  return (
-    <PokerCircle variant='yellow' timerPercent={timerPercent}>
-      <p className='text-2xl font-bold text-white'>${potTotal}</p>
-    </PokerCircle>
-  );
+  return <PotCircle potTotal={potTotal} timerPercent={timerPercent} />;
 }
 
 export default memo(Pot);
