@@ -327,6 +327,7 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
 
     try {
       await placeBetOriginal(chipCount);
+      clearTimeout(timeoutId);
     } catch (error) {
       clearTimeout(timeoutId);
       setIsActionProcessing(false);
@@ -372,6 +373,7 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
 
     try {
       await foldOriginal();
+      clearTimeout(timeoutId);
     } catch (error) {
       clearTimeout(timeoutId);
       setIsActionProcessing(false);

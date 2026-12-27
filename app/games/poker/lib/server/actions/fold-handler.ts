@@ -60,6 +60,8 @@ function processFoldAndDetermineWinner(
   // Clear pot
   game.pot = [];
   game.pots = [];
+  game.markModified('pot');
+  game.markModified('pots');
 
   return winnerInfo;
 }

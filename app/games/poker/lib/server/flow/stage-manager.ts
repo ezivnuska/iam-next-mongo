@@ -386,10 +386,6 @@ export class StageManager {
       $set: { dealerButtonPosition: newDealerPos, locked: false },
     });
 
-    await PokerSocketEmitter.emitDealerButtonMoved({
-      dealerButtonPosition: newDealerPos,
-    });
-
     // Process any queued players now that the game is unlocked
     try {
       const { processQueuedPlayers } = await import('../actions/poker-game-controller');
@@ -472,11 +468,12 @@ export class StageManager {
           }
         }
 
-        // Also emit dealer button update if it changed
-        await PokerSocketEmitter.emitDealerButtonMoved({
-          dealerButtonPosition: gameToReset.dealerButtonPosition,
-        });
       }
+
+      // Emit final dealer button position after player filter may have adjusted it
+      await PokerSocketEmitter.emitDealerButtonMoved({
+        dealerButtonPosition: gameToReset.dealerButtonPosition,
+      });
 
       // Check if we have enough players to continue (need at least 2)
       if (gameToReset.players.length < 2) {

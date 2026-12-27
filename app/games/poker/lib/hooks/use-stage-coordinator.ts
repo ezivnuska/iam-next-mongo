@@ -44,7 +44,7 @@ function playStageSound(playSound: PlaySoundFn | undefined, stage: number, commu
 }
 
 export function useStageCoordinator(playSound?: PlaySoundFn) {
-  const { isActionNotificationActive } = useNotifications();
+  const { isActionNotificationActive, currentNotification } = useNotifications();
   const currentStageRef = useRef<number>(0);
   type StageCallbacks = {
     setStage: (stage: number) => void;
@@ -181,7 +181,7 @@ export function useStageCoordinator(playSound?: PlaySoundFn) {
         // Sounds only play when stage actually advances (new cards revealed)
       }
     }
-  }, [isActionNotificationActive, playSound]);
+  }, [isActionNotificationActive, playSound, currentNotification]);
 
   return { applyStageUpdate, resetCoordinator };
 }

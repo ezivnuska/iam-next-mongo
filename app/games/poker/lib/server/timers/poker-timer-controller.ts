@@ -111,7 +111,7 @@ async function executeScheduledAction(gameId: string) {
   }
 
   // Don't execute if game has already ended
-  if (game.stage >= 5) {
+  if (game.stage >= 4) {
     return;
   }
 
