@@ -1,40 +1,20 @@
 'use client';
 
 import { memo, useMemo } from 'react';
-import { usePot, usePlayers, useGameState, useNotifications } from '@/app/games/poker/lib/providers/poker-provider';
+import { usePot, usePlayers, useGameState } from '@/app/games/poker/lib/providers/poker-provider';
 import { calculateSidePots } from '@/app/games/poker/lib/utils/side-pot-calculator';
-import { useCountdownPercentage } from '@/app/games/poker/lib/hooks/use-countdown-percentage';
 import PotCircle from './pot-circle';
 
-interface PotProps {
-  timerPercent?: number;
-  onJoin?: () => void;
-}
-
-function Pot({ timerPercent = 0, onJoin }: PotProps) {
+function Pot() {
   const { potTotal } = usePot();
   const { players } = usePlayers();
   const { playerBets, locked } = useGameState();
-  const { currentNotification } = useNotifications();
-
-  const isCountdown = !locked && currentNotification?.metadata?.notificationType === 'game_starting';
-  const countdownPercent = useCountdownPercentage(
-    isCountdown ? currentNotification!.duration : undefined,
-    isCountdown ? currentNotification!.timestamp : undefined,
-  );
-  const secondsLeft = isCountdown
-    ? Math.ceil((countdownPercent / 100) * (currentNotification!.duration / 1000))
-    : undefined;
 
   const sidePots = useMemo(() => {
     if (!locked || players.length === 0) return null;
     if (!players.some(p => p.isAllIn)) return null;
     return calculateSidePots(players, playerBets);
   }, [players, playerBets, locked]);
-
-  if (isCountdown) {
-    return <PotCircle potTotal={potTotal} secondsLeft={secondsLeft!} countdownPercent={countdownPercent} />;
-  }
 
   if (sidePots && sidePots.length > 1) {
     return (
@@ -51,7 +31,7 @@ function Pot({ timerPercent = 0, onJoin }: PotProps) {
     );
   }
 
-  return <PotCircle potTotal={potTotal} timerPercent={timerPercent} onJoin={onJoin} />;
+  return <PotCircle potTotal={potTotal} />;
 }
 
 export default memo(Pot);

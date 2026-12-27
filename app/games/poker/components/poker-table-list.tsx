@@ -208,8 +208,6 @@ export default function PokerTableList({
 
 
             <PokerCenterOverlay
-              canJoin={canJoin}
-              onJoin={onJoin}
               onLeave={isUserInGame ? leaveGame : undefined}
               winnerMessage={winnerMessage}
               showPlayerControls={showPlayerControls}

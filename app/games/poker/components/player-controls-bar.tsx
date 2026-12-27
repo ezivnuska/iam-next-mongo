@@ -9,12 +9,13 @@ import {
     XMarkIcon,
 } from '@heroicons/react/24/outline';
 import clsx from 'clsx';
-import { usePlayers, useGameState, usePokerActions, useProcessing } from '@/app/games/poker/lib/providers/poker-provider';
+import { usePlayers, useGameState, usePokerActions, useProcessing, useViewers } from '@/app/games/poker/lib/providers/poker-provider';
 import { useUser } from '@/app/lib/providers/user-provider';
+import { useSocket } from '@/app/lib/providers/socket-provider';
 import { useTimerActionSync } from '@/app/games/poker/lib/hooks/use-timer-action-sync';
-import { useActionTimerPercentage } from '@/app/games/poker/lib/hooks/use-action-timer-percentage';
 import { POKER_GAME_CONFIG } from '@/app/games/poker/lib/config/poker-constants';
 import Pot from './pot';
+import PokerCircle from './poker-circle';
 
 type PokerAction = 'all_in' | 'check' | 'call' | 'bet' | 'fold';
 
@@ -22,15 +23,25 @@ interface PlayerControlsBarProps {
     enabled: boolean;
     onActionTaken: () => void;
     onLeave?: () => void;
-    onJoin?: () => void;
 }
 
-function PlayerControlsBar({ enabled, onActionTaken, onLeave, onJoin }: PlayerControlsBarProps) {
+function PlayerControlsBar({ enabled, onActionTaken, onLeave }: PlayerControlsBarProps) {
     const { players } = usePlayers();
-    const { currentBet, actionTimer, currentPlayerIndex, stage } = useGameState();
-    const { placeBet, fold, setTurnTimerAction, clearTimerOptimistically, playSound } = usePokerActions();
+    const { currentBet, actionTimer, currentPlayerIndex, stage, locked } = useGameState();
+    const { placeBet, fold, setTurnTimerAction, clearTimerOptimistically, playSound, joinGame } = usePokerActions();
     const { user } = useUser();
     const { isActionProcessing } = useProcessing();
+    const { gameId } = useViewers();
+    const { isConnected } = useSocket();
+
+    const isUserInGame = players.some(p => p.id === user?.id);
+    const canJoin = !isUserInGame && !!gameId && players.length < 5 && isConnected && !locked;
+
+    const handleJoin = () => {
+        if (!gameId) return;
+        if (user?.isGuest) joinGame(gameId, user.username);
+        else joinGame(gameId);
+    };
 
     const hasBetToCall = currentBet !== undefined && currentBet > 0;
     const canCheck = currentBet === undefined || currentBet === 0;
@@ -42,7 +53,6 @@ function PlayerControlsBar({ enabled, onActionTaken, onLeave, onJoin }: PlayerCo
 
     const [selectedAction, setSelectedAction] = useState<PokerAction>(canCheck ? 'check' : 'call');
     const [timerActive, setTimerActive] = useState(false);
-    const timerPercent = useActionTimerPercentage(actionTimer, user?.id);
 
     useEffect(() => {
         if (!timerActive) {
@@ -185,7 +195,13 @@ function PlayerControlsBar({ enabled, onActionTaken, onLeave, onJoin }: PlayerCo
                     })}
                 </div>
 
-                <Pot timerPercent={timerPercent} onJoin={onJoin} />
+                {canJoin ? (
+                    <PokerCircle variant='green' onClick={handleJoin}>
+                        <span className='text-white text-sm font-semibold'>Play</span>
+                    </PokerCircle>
+                ) : (
+                    <Pot />
+                )}
             </div>
 
             {selectedAction === 'fold' && onLeave && enabled && (
