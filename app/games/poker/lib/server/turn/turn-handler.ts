@@ -11,6 +11,8 @@ import { POKER_TIMERS } from '../../config/poker-constants';
 import { GameActionType } from '../../definitions/game-actions';
 import { GameStage } from '../../definitions/poker';
 import { acquireGameLock, saveGameSafe } from '../locking/game-lock-utils';
+import { getMaxBet } from '../../utils/betting-helpers';
+import { PokerSocketEmitter } from '@/app/games/lib/utils/socket-helper';
 
 export async function handleReadyForNextTurn(gameId: string, lockedGame?: PokerGameDocument): Promise<void> {
 
@@ -125,13 +127,18 @@ export async function handleReadyForNextTurn(gameId: string, lockedGame?: PokerG
     // This gives them a chance to reconnect before timer expires
     if (!currentPlayer.isAI && currentPlayer.isAway) {
       const playerBet = game.playerBets[game.currentPlayerIndex] || 0;
-      const maxBet = Math.max(0, ...game.playerBets);
-      const currentBet = maxBet - playerBet;
+      const currentBet = getMaxBet(game.playerBets) - playerBet;
 
       const { setTurnTimerAction } = await import('../actions/poker-game-controller');
       const action = currentBet === 0 ? 'check' : 'fold';
 
       await setTurnTimerAction(gameId, currentPlayer.id, action);
+      await PokerSocketEmitter.emitNotification({
+        notificationType: 'player_away',
+        category: 'info',
+        playerId: currentPlayer.id,
+        playerName: currentPlayer.username,
+      });
     }
 
     // If current player is AI, trigger action immediately after timer starts

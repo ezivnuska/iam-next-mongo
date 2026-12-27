@@ -10,6 +10,7 @@ import type { ValidationResult, TurnContext, BettingRoundState } from '../../def
 import { validationSuccess, validationFailure } from '../../definitions/validation';
 import { getPlayersWhoCanAct, getActivePlayers } from '../../utils/player-helpers';
 import { calculateFirstToActForBettingRound } from '../../utils/betting-round-helpers';
+import { getMaxBet } from '../../utils/betting-helpers';
 
 export class TurnManager {
   /**
@@ -36,7 +37,7 @@ export class TurnManager {
 
     // Determine required action based on current bet state
     const playerBet = game.playerBets[game.currentPlayerIndex] || 0;
-    const maxBet = Math.max(0, ...game.playerBets);
+    const maxBet = getMaxBet(game.playerBets);
 
     let actionRequired: 'bet' | 'check' | 'call' | 'raise' | 'fold';
     if (maxBet === 0) {
@@ -220,7 +221,7 @@ export class TurnManager {
     }
 
     // Count how many players still need to act or match bets
-    const maxBet = Math.max(0, ...game.playerBets);
+    const maxBet = getMaxBet(game.playerBets);
 
     let turnsRemaining = 0;
     for (const player of playersWhoCanAct) {

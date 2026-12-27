@@ -16,6 +16,10 @@ export function initializeBets(playerCount: number): number[] {
  * @param players - Optional array of players to check for all-in scenarios
  * @returns The amount current player needs to add to match highest bet
  */
+export function getMaxBet(playerBets: number[]): number {
+  return playerBets.length > 0 ? Math.max(0, ...playerBets) : 0;
+}
+
 export function calculateCurrentBet(
   playerBets: number[],
   currentPlayerIndex: number,

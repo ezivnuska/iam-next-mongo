@@ -4,6 +4,7 @@ import { PokerGame } from '@/app/games/poker/lib/models/poker-game';
 import { PokerBalance } from '@/app/games/poker/lib/models/poker-balance';
 import { makeAIDecision, AggressionLevel } from './ai-decision-engine';
 import { getPotTotal } from '@/app/games/poker/lib/utils/poker';
+import { getMaxBet } from '@/app/games/poker/lib/utils/betting-helpers';
 import { POKER_GAME_CONFIG, POKER_TIMERS } from '@/app/games/poker/lib/config/poker-constants';
 import type { Player } from '@/app/games/poker/lib/definitions/poker';
 
@@ -130,8 +131,7 @@ async function executeAIAction(gameId: string): Promise<void> {
     // Calculate current game state from fresh snapshot
     const potSize = getPotTotal(freshGame.pot);
     const playerBet = freshGame.playerBets[freshGame.currentPlayerIndex] || 0;
-    const maxBet = Math.max(0, ...freshGame.playerBets);
-    const currentBet = maxBet - playerBet;
+    const currentBet = getMaxBet(freshGame.playerBets) - playerBet;
 
     // Get AI decision using fully fresh state
     const decision = makeAIDecision(

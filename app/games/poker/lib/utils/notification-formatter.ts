@@ -34,6 +34,9 @@ export function formatNotificationMessage(payload: PokerNotificationPayload): st
     case 'player_thinking':
       return `${payload.playerName} thinking...`;
 
+    case 'player_away':
+      return `${payload.playerName} is away`;
+
     case 'winner_determined':
       if (payload.handRank) {
         return `${payload.winnerName} wins with ${payload.handRank}!`;

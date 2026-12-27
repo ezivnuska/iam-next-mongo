@@ -55,7 +55,7 @@ export function usePokerEventHandler(gameId: string | null) {
       let duration: number;
 
       // Check if this is a player action notification
-      const playerActions = ['player_bet', 'player_raise', 'player_call', 'player_check', 'player_fold', 'player_all_in', 'player_thinking'];
+      const playerActions = ['player_bet', 'player_raise', 'player_call', 'player_check', 'player_fold', 'player_all_in', 'player_thinking', 'player_away'];
       const isPlayerAction = playerActions.includes(payload.notificationType);
 
       // Check if this is a pre-game notification (blinds, cards dealt)
