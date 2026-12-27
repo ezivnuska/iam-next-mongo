@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useState, useEffect } from 'react';
+import { memo, useState, useEffect, useCallback } from 'react';
 import {
     ChevronDoubleUpIcon,
     CheckIcon,
@@ -16,6 +16,8 @@ import { useTimerActionSync } from '@/app/games/poker/lib/hooks/use-timer-action
 import { POKER_GAME_CONFIG } from '@/app/games/poker/lib/config/poker-constants';
 import Pot from './pot';
 import PokerCircle from './poker-circle';
+import GuestUsernameModal from './guest-username-modal';
+import { createGuestUser, saveGuestCredentials } from '@/app/games/poker/lib/utils/guest-utils';
 
 type PokerAction = 'all_in' | 'check' | 'call' | 'bet' | 'fold';
 
@@ -38,11 +40,26 @@ function PlayerControlsBar({ enabled, onActionTaken, onLeave }: PlayerControlsBa
     const socketReady = user ? isRegistered : isConnected;
     const canJoin = !isUserInGame && !!gameId && players.length < 5 && socketReady && !locked;
 
-    const handleJoin = () => {
-        if (!user || !gameId) return;
+    const [showGuestModal, setShowGuestModal] = useState(false);
+    const { setUser } = useUser();
+
+    const handleJoin = useCallback(() => {
+        if (!gameId) return;
+        if (!user) { setShowGuestModal(true); return; }
         if (user.isGuest) joinGame(gameId, user.username);
         else joinGame(gameId);
-    };
+    }, [gameId, user, joinGame]);
+
+    const handleGuestSubmit = useCallback(async (username: string) => {
+        if (!gameId) return;
+        const guestUser = createGuestUser();
+        guestUser.username = username;
+        saveGuestCredentials(guestUser.id, username);
+        setUser(guestUser);
+        await new Promise(resolve => setTimeout(resolve, 100));
+        joinGame(gameId, username);
+        setShowGuestModal(false);
+    }, [gameId, setUser, joinGame]);
 
     const hasBetToCall = currentBet !== undefined && currentBet > 0;
     const canCheck = currentBet === undefined || currentBet === 0;
@@ -213,6 +230,13 @@ function PlayerControlsBar({ enabled, onActionTaken, onLeave }: PlayerControlsBa
                     Leave table
                 </button>
             )}
+
+        <GuestUsernameModal
+            isOpen={showGuestModal}
+            onClose={() => setShowGuestModal(false)}
+            onSubmit={handleGuestSubmit}
+            isGameLocked={locked}
+        />
 
         </div>
     );
