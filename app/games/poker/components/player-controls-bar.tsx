@@ -40,21 +40,26 @@ function PlayerControlsBar({ enabled, onActionTaken }: PlayerControlsBarProps) {
 
     const [selectedAction, setSelectedAction] = useState<PokerAction>(canCheck ? 'check' : 'call');
     const [timerActive, setTimerActive] = useState(false);
+    const [betMultiplier, setBetMultiplier] = useState(1);
     const timerPercent = useActionTimerPercentage(actionTimer, user?.id);
 
     useEffect(() => {
         if (!timerActive) {
             setSelectedAction(canCheck ? 'check' : 'call');
+            setBetMultiplier(1);
         }
     }, [canCheck, hasBetToCall, timerActive, stage]);
+
+    // Reset multiplier whenever the betting context shifts (new stage, bet placed, etc.)
+    useEffect(() => { setBetMultiplier(1); }, [hasBetToCall, stage]);
 
     useEffect(() => {
         setTimerActive(!!(actionTimer && actionTimer.targetPlayerId === user?.id));
     }, [actionTimer, user?.id]);
 
     const betRaiseAmount = hasBetToCall
-        ? Math.min((currentBet ?? 0) * 2, playerChipCount)
-        : Math.min(POKER_GAME_CONFIG.BIG_BLIND, playerChipCount);
+        ? Math.min((currentBet ?? 0) * (betMultiplier + 1), playerChipCount)
+        : Math.min(POKER_GAME_CONFIG.BIG_BLIND * betMultiplier, playerChipCount);
 
     const betAmount =
         selectedAction === 'all_in' ? playerChipCount
@@ -152,7 +157,20 @@ function PlayerControlsBar({ enabled, onActionTaken }: PlayerControlsBarProps) {
                 {actions.map(({ id, icon: Icon, disabled, colorActive, colorInactive }) => (
                     <button
                         key={id}
-                        onClick={() => setSelectedAction(id)}
+                        onClick={() => {
+                            if (id === 'bet' && selectedAction === 'bet') {
+                                setBetMultiplier(m => {
+                                    const nextM = m + 1;
+                                    const nextAmount = hasBetToCall
+                                        ? (currentBet ?? 0) * (nextM + 1)
+                                        : POKER_GAME_CONFIG.BIG_BLIND * nextM;
+                                    return nextAmount >= playerChipCount ? 1 : nextM;
+                                });
+                            } else {
+                                if (id !== 'bet') setBetMultiplier(1);
+                                setSelectedAction(id);
+                            }
+                        }}
                         disabled={disabled}
                         style={{
                             transform: disabled
