@@ -147,15 +147,15 @@ async function finalizeFoldAndTriggerRestart(
   };
   game.markModified('currentStep');
 
+  // Schedule safety reset before saving so it's always set even if save throws
+  const { StageManager } = await import('@/app/games/poker/lib/server/flow/stage-manager');
+  StageManager.scheduleSafetyReset(gameId);
+
   // Save with processing flag already released by finalizeActionAndEndGame
   await game.save();
 
   // Emit full game state update
   await PokerSocketEmitter.emitStateUpdate(game.toObject());
-
-  // Server-side safety: reset game if client never sends POKER_WINNER_NOTIFICATION_COMPLETE
-  const { StageManager } = await import('@/app/games/poker/lib/server/flow/stage-manager');
-  StageManager.scheduleSafetyReset(gameId);
 }
 
 /**

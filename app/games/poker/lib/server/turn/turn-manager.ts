@@ -136,8 +136,8 @@ export class TurnManager {
     const activePlayers = getActivePlayers(game.players);
 
 
-    // All active players should have equal bets
-    const activePlayerBets = activePlayers.map(p => {
+    // All players who can act should have equal bets (exclude all-in players whose bets are zeroed each round)
+    const activePlayerBets = playersWhoCanAct.map(p => {
       const idx = game.players.findIndex(player => player.id === p.id);
       return game.playerBets[idx] || 0;
     });

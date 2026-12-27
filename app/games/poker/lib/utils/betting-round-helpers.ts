@@ -30,12 +30,8 @@ export function calculateFirstToActForBettingRound(game: PokerGameDocument): num
       ? buttonPosition  // Heads-up: button (SB) acts first
       : (bigBlindPos + 1) % game.players.length;  // 3+: UTG (after BB)
   } else {
-    // Post-flop: Small blind acts first (or first active player after SB)
-    const smallBlindPos = isHeadsUp
-      ? buttonPosition
-      : (buttonPosition + 1) % game.players.length;
-
-    firstToAct = smallBlindPos;
+    // Post-flop: player left of button acts first (SB in 3+; BB/non-button in heads-up)
+    firstToAct = (buttonPosition + 1) % game.players.length;
   }
 
   // Find first active player starting from firstToAct position

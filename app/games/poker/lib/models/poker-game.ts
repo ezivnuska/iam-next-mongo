@@ -102,6 +102,7 @@ const PlayerSchema = new Schema<Player>(
 const BetSchema = new Schema<Bet>(
   {
     player: { type: String, required: true },
+    playerId: { type: String, required: false },
     chipCount: { type: Number, required: true, default: 0 },
   },
   { _id: false }

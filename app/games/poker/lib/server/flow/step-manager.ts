@@ -583,7 +583,10 @@ async function executeBettingCycle(gameId: string): Promise<number> {
         g.playerBets = initializeBets(g.players.length);
         g.markModified('playerBets');
       }
-      g.currentPlayerIndex = calculateFirstToActForBettingRound(g);
+      const { StageManager } = await import('./stage-manager');
+      g.currentPlayerIndex = StageManager.shouldAutoAdvance(g)
+        ? -1
+        : calculateFirstToActForBettingRound(g);
       g.markModified('currentPlayerIndex');
     }
   ).catch(() => null);
@@ -622,19 +625,11 @@ async function executeBettingCycle(gameId: string): Promise<number> {
  * Execute determine winner step
  */
 async function executeDetermineWinner(gameId: string): Promise<number> {
-  const game = await executeWithRetry(
-    async () => {
-      const g = await PokerGame.findById(gameId);
-      if (!g) throw new Error('Game not found');
-      return g;
-    },
-    async (g: PokerGameDocument) => {
-      const { StageManager } = await import('./stage-manager');
-      await StageManager.endGame(g);
-    }
-  ).catch(() => null);
-
+  const game = await PokerGame.findById(gameId);
   if (!game) return 0;
+
+  const { StageManager } = await import('./stage-manager');
+  await StageManager.endGame(game);
 
   await completeRequirements(gameId, [RequirementType.WINNER_DETERMINED, RequirementType.NOTIFICATION_COMPLETE]);
 

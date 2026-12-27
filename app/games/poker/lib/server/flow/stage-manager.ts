@@ -23,7 +23,7 @@ function applyRoundResetFields(game: PokerGameDocument): void {
   game.winner = undefined;
   game.stage = 0;
   game.communalCards = [];
-  game.playerBets = [];
+  game.playerBets = new Array(game.players.length).fill(0);
   game.currentPlayerIndex = 0;
   game.actionHistory = [];
   game.pot = [];
