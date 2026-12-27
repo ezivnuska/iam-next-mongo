@@ -148,9 +148,7 @@ function PlayerControlsBar({ enabled, onActionTaken }: PlayerControlsBarProps) {
                             onClick={() => isSelected ? handleGo() : setSelectedAction(id)}
                             disabled={disabled}
                             style={{
-                                transform: disabled
-                                    ? 'scale(0) rotate(-360deg)'
-                                    : 'scale(1) rotate(0deg)',
+                                transform: disabled ? 'scale(0)' : 'scale(1)',
                             }}
                             className={clsx(
                                 'rounded-full flex items-center justify-center transition-all duration-300 shrink-0',

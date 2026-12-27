@@ -168,13 +168,13 @@ export default function PokerTableList({
             ? undefined
             : ACTION_MAP[getPlayerNotification(slot.player.id)?.message ?? ''];
         return (
-            <div key={slot.player.id} className={clsx('min-w-0 flex flex-col items-center justify-center', { 'ml-auto': slot.player.isAI })}>
+            <div key={slot.player.id} className={clsx('w-[30%] min-w-0 flex flex-col items-center justify-start', { 'ml-auto': slot.player.isAI })}>
                 <PlayerRow
                     player={slot.player}
                     isCurrentUser={isCurrentUser}
                     isDealer={slot.slotIndex === dealerButtonPosition}
                     className={stateClasses}
-                    reverse={slot.player.isAI}
+                    reverse={slot.player.isAI || (players.length === 5 && slot.slotIndex === 4)}
                     winningIds={winningIds}
                     cardsDealt={cardsDealt}
                     seatIndex={slot.slotIndex}
@@ -197,7 +197,7 @@ export default function PokerTableList({
         >
             {/* Player list */}
             {(players.length > 0 || (!locked && canJoin)) && (
-                <div className={clsx('flex mt-2 gap-2', isLandscape ? 'justify-evenly' : 'justify-between')}>
+                <div className={clsx('flex items-start mt-2 gap-2', isLandscape ? 'justify-evenly' : 'justify-between')}>
                     {!locked && canJoin && !isWaitingForStart && <PreJoinPlayerRow />}
                     {slotElements}
                 </div>

@@ -6,7 +6,6 @@ import { useGameState, usePlayers, usePokerActions } from '@/app/games/poker/lib
 import { useScreenOrientation } from '@/app/games/lib/hooks/use-screen-orientation';
 import type { Card, Player } from '@/app/games/poker/lib/definitions/poker';
 import Hand from './player-hand';
-import PlayerRowHeader from './player-row-header';
 
 const HIDDEN_HAND: Card[] = [
     { id: 'ph-0', type: 0, suit: 'spades', color: '', label: '', symbol: '' },
@@ -76,24 +75,49 @@ export default function PlayerRow({
 
     return (
         <div className={clsx(
-            'poker-player-row relative flex flex-col w-[144px] transition-opacity duration-300',
+            'poker-player-row relative flex flex-col w-full min-w-0 overflow-hidden outline outline-2 outline-red-500',
             className,
         )}>
-            <PlayerRowHeader player={player} isDealer={isDealer} reverse={reverse} />
-            <div className='flex flex-1 items-center justify-center px-1.5 pb-1'>
-                {showHand ? (
-                    <div className={handScale}>
-                        <Hand
-                            cards={handCards}
-                            hidden={!faceUp}
-                            winningIds={faceUp ? winningIds : undefined}
-                            dealDelays={dealDelays}
-                        />
-                    </div>
+            {/* Row 1: username + chip count; chip count on left for AI/5th slot */}
+            <div className={clsx('flex items-center gap-1 px-2 pb-1 min-w-0 outline outline-1 outline-blue-400', reverse && 'flex-row-reverse')}>
+                <span className='text-sm font-semibold text-white truncate min-w-0 outline outline-1 outline-pink-400'>{player.username}</span>
+                {player.isAllIn && !winner ? (
+                    <span className='shrink-0 text-white px-1 bg-red-500 rounded text-[10px] font-bold leading-tight'>ALL-IN</span>
                 ) : (
-                    <div className='h-28' />
+                    <span className='shrink-0 text-sm font-bold text-yellow-400'>{player.chipCount}</span>
                 )}
             </div>
+            {/* Row 2: hand */}
+            <div className={clsx(
+                'flex items-center transition-opacity duration-300 outline outline-1 outline-purple-400',
+                locked ? 'opacity-100' : 'opacity-60',
+            )}>
+                <div className='flex flex-1 items-center justify-center outline outline-1 outline-cyan-400'>
+                    {showHand ? (
+                        <div className={handScale}>
+                            <Hand
+                                cards={handCards}
+                                hidden={!faceUp}
+                                winningIds={faceUp ? winningIds : undefined}
+                                dealDelays={dealDelays}
+                            />
+                        </div>
+                    ) : (
+                        <div className='h-28' />
+                    )}
+                </div>
+            </div>
+            {/* Row 3: dealer badge */}
+            {isDealer && locked && (
+                <div className={clsx(
+                    'flex px-2 pt-1 outline outline-1 outline-orange-400',
+                    reverse && player.isAI && players.length >= 3 ? 'justify-center'
+                    : reverse ? 'justify-start'
+                    : 'justify-end',
+                )}>
+                    <span className='w-5 h-5 rounded-full bg-white text-black text-[10px] font-black flex items-center justify-center leading-none'>D</span>
+                </div>
+            )}
         </div>
     );
 }
