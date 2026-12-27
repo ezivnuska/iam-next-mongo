@@ -3,7 +3,7 @@
 import { memo, useMemo } from 'react';
 import { usePot, usePlayers, useGameState } from '@/app/games/poker/lib/providers/poker-provider';
 import { calculateSidePots } from '@/app/games/poker/lib/utils/side-pot-calculator';
-import PotCircle from './pot-circle';
+import GameStatusCircle from './game-status-circle';
 
 function Pot() {
   const { potTotal } = usePot();
@@ -31,7 +31,7 @@ function Pot() {
     );
   }
 
-  return <PotCircle potTotal={potTotal} />;
+  return <GameStatusCircle potTotal={potTotal} />;
 }
 
 export default memo(Pot);

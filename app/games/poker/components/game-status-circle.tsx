@@ -7,11 +7,11 @@ import { useActionTimerPercentage } from '@/app/games/poker/lib/hooks/use-action
 import { useUser } from '@/app/lib/providers/user-provider';
 import PokerCircle from './poker-circle';
 
-interface PotCircleProps {
+interface GameStatusCircleProps {
   potTotal: number;
 }
 
-function PotCircle({ potTotal }: PotCircleProps) {
+function GameStatusCircle({ potTotal }: GameStatusCircleProps) {
   const { currentNotification } = useNotifications();
   const { locked, actionTimer } = useGameState();
   const { user } = useUser();
@@ -42,4 +42,4 @@ function PotCircle({ potTotal }: PotCircleProps) {
   );
 }
 
-export default memo(PotCircle);
+export default memo(GameStatusCircle);
