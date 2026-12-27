@@ -20,21 +20,14 @@ function GameStatusCircle() {
     isCountdown ? currentNotification!.duration : undefined,
     isCountdown ? currentNotification!.timestamp : undefined,
   );
-  const secondsLeft = isCountdown
-    ? Math.ceil((countdownPercent / 100) * (currentNotification!.duration / 1000))
-    : undefined;
-
-  if (secondsLeft !== undefined) {
-    return (
-      <TimerRing timerPercent={countdownPercent}>
-        <span className='text-2xl font-bold text-white tabular-nums'>{secondsLeft}</span>
-      </TimerRing>
-    );
-  }
+  const activePercent = isCountdown ? countdownPercent : timerPercent;
 
   return (
-    <TimerRing timerPercent={timerPercent}>
-      {potTotal > 0 && <p className='text-2xl font-bold text-white'>${potTotal}</p>}
+    <TimerRing timerPercent={activePercent}>
+      {isCountdown
+        ? <span className='text-2xl font-bold text-white tabular-nums'>{Math.ceil((countdownPercent / 100) * (currentNotification!.duration / 1000))}</span>
+        : potTotal > 0 && <p className='text-2xl font-bold text-white'>${potTotal}</p>
+      }
     </TimerRing>
   );
 }
