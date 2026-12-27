@@ -24,6 +24,7 @@ interface PlayerRowProps {
     winningIds?: Set<string>;
     cardsDealt?: boolean;
     seatIndex: number;
+    showResult?: boolean;
 }
 
 export default function PlayerRow({
@@ -35,6 +36,7 @@ export default function PlayerRow({
     winningIds,
     cardsDealt,
     seatIndex,
+    showResult = false,
 }: PlayerRowProps) {
     const { winner, locked } = useGameState();
     const { players } = usePlayers();
@@ -58,11 +60,11 @@ export default function PlayerRow({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [cardsDealt]);
 
-    const revealHand = !!winner && !player.folded;
+    const revealHand = showResult && !!winner && !player.folded;
     const faceUp = (isCurrentUser && revealed) || revealHand;
     const hasRealCards = player.hand.length > 0;
 
-    const showHand = (isCurrentUser && cardsDealt && hasRealCards)
+    const showHand = (isCurrentUser && cardsDealt && hasRealCards && (!winner || showResult))
         || (!isCurrentUser && locked && cardsDealt)
         || (revealHand && hasRealCards);
 

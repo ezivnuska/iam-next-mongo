@@ -190,6 +190,7 @@ export default function PokerTableList({
                     winningIds={winningIds}
                     cardsDealt={cardsDealt}
                     seatIndex={slot.slotIndex}
+                    showResult={!!winnerMessage}
                 />
                 <div className='h-5 flex items-center justify-center'>
                     {actionEntry && (
@@ -200,7 +201,7 @@ export default function PokerTableList({
                 </div>
             </div>
         );
-    }), [slots, user?.id, dealerButtonPosition, winningIds, cardsDealt, getPlayerNotification]);
+    }), [slots, user?.id, dealerButtonPosition, winningIds, cardsDealt, getPlayerNotification, winnerMessage]);
 
     return (
         <div
@@ -217,7 +218,7 @@ export default function PokerTableList({
 
             {/* Game area */}
             <div className='flex flex-1 min-h-0 items-end justify-center px-0 pb-4'>
-                <CommunalCards winningIds={winningIds} />
+                <CommunalCards winningIds={winningIds} showWinnerCards={!!winnerMessage} />
             </div>
 
 

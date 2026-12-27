@@ -2,7 +2,7 @@
 
 import clsx from 'clsx';
 import { memo } from 'react';
-import { useGameState, usePlayers } from '@/app/games/poker/lib/providers/poker-provider';
+import { useGameState } from '@/app/games/poker/lib/providers/poker-provider';
 import Card, { CARD_MD } from './card';
 
 const CARD_WIDTH = CARD_MD.width;
@@ -10,14 +10,13 @@ const CARD_OVERLAP = CARD_WIDTH / 2;
 
 interface CommunalCardsProps {
   winningIds?: Set<string>;
+  showWinnerCards?: boolean;
 }
 
-function CommunalCards({ winningIds }: CommunalCardsProps) {
+function CommunalCards({ winningIds, showWinnerCards = false }: CommunalCardsProps) {
   const { communalCards, locked } = useGameState();
-  const { players } = usePlayers();
 
-  const hasHumanPlayers = players.some(p => !p.isAI);
-  const shouldShowCards = communalCards.length > 0 && (locked || hasHumanPlayers);
+  const shouldShowCards = communalCards.length > 0 && (locked || showWinnerCards);
   const containerWidth = shouldShowCards ? CARD_WIDTH + (communalCards.length - 1) * CARD_OVERLAP : 0;
 
   return (
