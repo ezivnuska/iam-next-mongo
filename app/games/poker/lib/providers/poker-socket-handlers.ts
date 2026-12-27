@@ -189,10 +189,12 @@ export const createGameLockedHandler = (
   updatePlayers: (players: Player[]) => void,
   updateGameStatus: (locked: boolean, lockTime?: string, winner?: PokerWinner) => void,
   setActionHistory: (history: unknown[]) => void,
+  setCommunalCards: (cards: Card[]) => void,
 ) => {
   return (payload: PokerGameLockedPayload) => {
     updatePlayers(payload.players);
     updateGameStatus(true, payload.lockTime, undefined);
+    setCommunalCards([]);
 
     if (payload.actionHistory !== undefined) {
       setActionHistory(payload.actionHistory);

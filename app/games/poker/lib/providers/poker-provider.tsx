@@ -517,6 +517,7 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     setPendingAction,
     setCurrentPlayerIndex,
     setDealerButtonPosition,
+    setCommunalCards,
   });
 
   // --- Memoized context values ---

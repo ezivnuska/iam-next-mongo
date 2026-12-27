@@ -19,10 +19,10 @@ const pendingResetTimers = new Map<string, NodeJS.Timeout>();
 // Guard against concurrent resetGameForNextRound calls (client signal + safety timer)
 const resetInProgress = new Set<string>();
 
-function applyRoundResetFields(game: PokerGameDocument): void {
-  game.winner = undefined;
+function applyRoundResetFields(game: PokerGameDocument, clearCards = true): void {
+  if (clearCards) game.winner = undefined;
   game.stage = 0;
-  game.communalCards = [];
+  if (clearCards) game.communalCards = [];
   game.playerBets = new Array(game.players.length).fill(0);
   game.currentPlayerIndex = 0;
   game.actionHistory = [];
@@ -408,16 +408,18 @@ export class StageManager {
     // Reset game for next round - refetch to get latest version after save
     let gameToReset = await PokerGame.findById(game._id);
     if (gameToReset) {
-      applyRoundResetFields(gameToReset);
+      // Keep winner, communalCards, and player hands in DB through the countdown so clients
+      // can display them until the winner message dismisses. They're cleared in initializeGameAtLock.
+      applyRoundResetFields(gameToReset, false);
 
       // Remove players with insufficient balance or who are away
       const { BIG_BLIND } = POKER_GAME_CONFIG;
       const playersBeforeRemoval = gameToReset.players.length;
 
-      // Reset player state for next game BEFORE filtering (so hands are cleared even if player is removed)
+      // Reset player state for next game BEFORE filtering
       gameToReset.players = gameToReset.players.map((p: Player) => ({
         ...p,
-        hand: [],
+        // hand kept as-is — cleared when game locks so cards remain visible during countdown
         folded: false,
         isAllIn: false,       // explicit false so the field is present in JSON (not omitted like undefined)
         allInAmount: undefined,
@@ -563,7 +565,7 @@ export class StageManager {
             const freshGame = await PokerGame.findById(gameToReset._id);
             if (freshGame) {
               // Reapply all the reset changes to the fresh document
-              applyRoundResetFields(freshGame);
+              applyRoundResetFields(freshGame, false);
               freshGame.players = gameToReset.players; // Keep the filtered players
               markRoundResetModified(freshGame, true);
               gameToReset = freshGame;

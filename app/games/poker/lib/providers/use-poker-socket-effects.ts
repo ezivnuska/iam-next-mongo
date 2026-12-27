@@ -50,6 +50,7 @@ export interface PokerSocketEffectsDeps {
   setPendingAction: (action: { type: 'bet' | 'fold' | 'call' | 'raise'; playerId: string } | null) => void;
   setCurrentPlayerIndex: (index: number) => void;
   setDealerButtonPosition: (position: number) => void;
+  setCommunalCards: (cards: import('@/app/games/poker/lib/definitions/poker').Card[]) => void;
 }
 
 export function usePokerSocketEffects(deps: PokerSocketEffectsDeps) {
@@ -69,6 +70,7 @@ export function usePokerSocketEffects(deps: PokerSocketEffectsDeps) {
     setPendingAction,
     setCurrentPlayerIndex,
     setDealerButtonPosition,
+    setCommunalCards,
   } = deps;
 
   useEffect(() => {
@@ -91,7 +93,7 @@ export function usePokerSocketEffects(deps: PokerSocketEffectsDeps) {
     const handlePlayerJoined = createPlayerJoinedHandler(updaters.updatePlayers, setActionHistory, updaters.updateGameStatus);
     const handlePlayerLeft = createPlayerLeftHandler(updaters.updatePlayers, updaters.updateGameStatus, setActionHistory, user);
     const handlePlayerPresenceUpdated = createPlayerPresenceUpdatedHandler(updaters.updatePlayers, () => stateRef.current.players);
-    const handleGameLocked = createGameLockedHandler(updaters.updatePlayers, updaters.updateGameStatus, setActionHistory);
+    const handleGameLocked = createGameLockedHandler(updaters.updatePlayers, updaters.updateGameStatus, setActionHistory, setCommunalCards);
     const handleGameUnlocked = createGameUnlockedHandler(updaters.updateGameStatus, updaters.updateStageState, setDealerButtonPosition);
     const handleBetPlaced = createBetPlacedHandler(updaters.updateBettingState, setActionHistory, setIsActionProcessing, setPendingAction, updaters.updatePlayers, user?.id, () => stateRef.current.players);
 

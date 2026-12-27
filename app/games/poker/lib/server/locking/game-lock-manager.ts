@@ -1,6 +1,7 @@
 // app/lib/server/poker/game-lock-manager.ts
 
 import { PokerGame } from '@/app/games/poker/lib/models/poker-game';
+import type { Player } from '@/app/games/poker/lib/definitions/poker';
 import { initializeBets } from '@/app/games/poker/lib/utils/betting-helpers';
 import { withRetry } from '@/app/games/lib/utils/retry';
 import { POKER_RETRY_CONFIG } from '@/app/games/poker/lib/config/poker-constants';
@@ -52,6 +53,15 @@ async function initializeGameAtLock(gameId: string): Promise<void> {
         gameToLock.lockTime = undefined; // Clear lock time since we're locking now
         gameToLock.stage = 0; // Preflop
         gameToLock.playerBets = initializeBets(gameToLock.players.length);
+
+        // Clear previous round's cards now that the new round is starting.
+        // These were kept alive through the countdown so clients could display them.
+        gameToLock.winner = undefined;
+        gameToLock.markModified('winner');
+        gameToLock.communalCards = [];
+        gameToLock.markModified('communalCards');
+        gameToLock.players = gameToLock.players.map((p: Player) => ({ ...p, hand: [] }));
+        gameToLock.markModified('players');
 
         // Initialize dealer button position if not set (first hand starts at position 0)
         if (gameToLock.dealerButtonPosition === undefined) {
