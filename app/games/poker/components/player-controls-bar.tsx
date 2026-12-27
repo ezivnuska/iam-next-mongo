@@ -209,7 +209,10 @@ function PlayerControlsBar({ enabled, onActionTaken, message, potEnabled = true 
 
                 <div
                     style={{ transform: potEnabled ? 'scale(1)' : 'scale(0)' }}
-                    className='transition-all duration-300 shrink-0'
+                    className={clsx(
+                        'transition-all duration-300 shrink-0',
+                        !potEnabled && 'w-0 h-0 overflow-hidden',
+                    )}
                 >
                     {canJoin ? (
                         <TimerRing onClick={handleJoin}>
