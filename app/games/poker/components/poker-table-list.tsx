@@ -7,7 +7,6 @@ import { useUser } from '@/app/lib/providers/user-provider';
 import { evaluateHand } from '@/app/games/poker/lib/utils/poker';
 import CommunalCards from './communal-cards';
 import PokerCenterOverlay from './poker-center-overlay';
-import PlayerControlsBar from './player-controls-bar';
 import PlayerRow from './player-row';
 import { StaleGameModal } from './stale-game-modal';
 import { useNotifications } from '@/app/games/poker/lib/providers/notification-provider';
@@ -191,36 +190,11 @@ export default function PokerTableList({
         );
     }), [slots, user?.id, dealerButtonPosition, winningIds, cardsDealt, getPlayerNotification]);
 
-    const showGameHeader = !canJoin && !isWaitingForStart && !winnerMessage;
-
     return (
         <div
             data-poker-theme={theme === 'neumorph' ? 'neumorph' : undefined}
-            className='relative flex flex-col flex-1 min-h-0 pt-12'
+            className='relative flex flex-col flex-1 min-h-0'
         >
-            {/* Fixed header: player controls (active game) */}
-            {showGameHeader && (
-                <div className={clsx('fixed z-20 flex items-center justify-center h-12', isLandscape
-                    ? 'top-0 left-[var(--aside-width)] right-[var(--aside-width)] max-w-[var(--max-width-content)]'
-                    : 'top-[var(--chrome-height)] left-0 right-0'
-                )}>
-                    <PlayerControlsBar showPlayerControls={showPlayerControls} onActionTaken={onActionTaken} />
-                    {isUserInGame && locked && (
-                        <button
-                            onClick={() => setLeaveAfterGame(p => !p)}
-                            className={clsx(
-                                'absolute right-2 text-[10px] font-semibold px-2 py-0.5 rounded-full border transition-colors',
-                                leaveAfterGame
-                                    ? 'bg-red-900/40 border-red-500/50 text-red-300'
-                                    : 'bg-white/5 border-white/15 text-white/40 hover:text-white/70 hover:border-white/30'
-                            )}
-                        >
-                            {leaveAfterGame ? 'Leaving…' : 'Leave after game'}
-                        </button>
-                    )}
-                </div>
-            )}
-
             {/* Player list */}
             {(players.length > 0 || (!locked && canJoin)) && (
                 <div className={clsx('flex mt-2 gap-2', isLandscape ? 'justify-evenly' : 'justify-between')}>
@@ -240,8 +214,10 @@ export default function PokerTableList({
               onJoin={onJoin}
               onLeave={isWaitingForStart && isUserInGame ? leaveGame : undefined}
               countdown={countdown}
-              timerPercent={timerPercentage}
               winnerMessage={winnerMessage}
+              showPlayerControls={showPlayerControls}
+              isWaitingForStart={isWaitingForStart}
+              onActionTaken={onActionTaken}
             />
 
             {showStaleModal && <StaleGameModal onResetTriggered={onStaleReset} />}
