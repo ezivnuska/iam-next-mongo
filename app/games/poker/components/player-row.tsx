@@ -38,7 +38,7 @@ export default function PlayerRow({
 }: PlayerRowProps) {
     const { winner, locked } = useGameState();
     const { players } = usePlayers();
-    const { playSound } = usePokerActions();
+    const { playSound, scheduleLeaveAfterRound } = usePokerActions();
     const handScale = useScreenOrientation() === 'landscape' ? 'scale-[0.81]' : 'scale-90';
 
     const [revealed, setRevealed] = useState(false);
@@ -115,6 +115,14 @@ export default function PlayerRow({
                     )}>D</span>
                 )}
             </div>
+            {isCurrentUser && (
+                <button
+                    onClick={scheduleLeaveAfterRound}
+                    className='mt-1 text-[10px] text-white/30 hover:text-white/70 transition-colors self-center'
+                >
+                    Leave
+                </button>
+            )}
         </div>
     );
 }

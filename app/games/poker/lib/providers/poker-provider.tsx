@@ -445,6 +445,30 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     setActionTimer(undefined);
   }, []);
 
+  // Leave after round: marks player as away (server auto-folds their turns)
+  // and calls leaveGame once the current round ends
+  const [leaveAfterRound, setLeaveAfterRound] = useState(false);
+  const leaveAfterRoundWinnerRef = useRef(false);
+
+  useEffect(() => {
+    if (winner) {
+      leaveAfterRoundWinnerRef.current = true;
+    } else if (leaveAfterRoundWinnerRef.current && !locked && isUserInGame) {
+      leaveAfterRoundWinnerRef.current = false;
+      if (leaveAfterRound) {
+        setLeaveAfterRound(false);
+        leaveGame();
+      }
+    }
+  }, [winner, locked, isUserInGame, leaveAfterRound, leaveGame]);
+
+  useEffect(() => { if (!isUserInGame) setLeaveAfterRound(false); }, [isUserInGame]);
+
+  const scheduleLeaveAfterRound = useCallback(() => {
+    setPresence(true);
+    setLeaveAfterRound(true);
+  }, [setPresence]);
+
   // Fetch existing games and restore current game on mount
   useEffect(() => {
     const initialize = async () => {
@@ -556,12 +580,13 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     placeBet,
     fold,
     leaveGame,
+    scheduleLeaveAfterRound,
     deleteGameFromLobby,
     setTurnTimerAction,
     clearTimerOptimistically,
     playSound,
     updateBettingState,
-  }), [joinGame, startGame, placeBet, fold, leaveGame, deleteGameFromLobby, setTurnTimerAction, clearTimerOptimistically, playSound, updateBettingState]);
+  }), [joinGame, startGame, placeBet, fold, leaveGame, scheduleLeaveAfterRound, deleteGameFromLobby, setTurnTimerAction, clearTimerOptimistically, playSound, updateBettingState]);
 
   const processingValue = useMemo(() => ({
     isActionProcessing,

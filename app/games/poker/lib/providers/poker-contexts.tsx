@@ -54,6 +54,7 @@ export interface ActionsContextValue {
   placeBet: (chipCount: number) => Promise<void>;
   fold: () => Promise<void>;
   leaveGame: () => Promise<void>;
+  scheduleLeaveAfterRound: () => void;
   deleteGameFromLobby: (gameId: string) => Promise<void>;
   setTurnTimerAction: (action: 'fold' | 'call' | 'check' | 'bet' | 'raise', betAmount?: number) => Promise<void>;
   clearTimerOptimistically: () => void;
