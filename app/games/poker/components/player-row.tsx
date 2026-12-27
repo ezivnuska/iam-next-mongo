@@ -89,7 +89,7 @@ export default function PlayerRow({
             </div>
             {/* Row 2: hand + absolutely positioned dealer badge */}
             <div className={clsx(
-                'relative flex items-center transition-opacity duration-300',
+                'relative flex items-center justify-center transition-opacity duration-300',
                 locked ? 'opacity-100' : 'opacity-60',
             )}>
                 <div className='flex flex-1 items-center justify-center'>

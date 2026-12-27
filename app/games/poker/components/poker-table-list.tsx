@@ -132,12 +132,6 @@ export default function PokerTableList({
         : `${winner.winnerName} wins!`
       : null;
 
-    const countdown = isCountingDown ? {
-        duration: currentNotification!.duration,
-        start: currentNotification!.timestamp,
-        message: currentNotification!.message,
-    } : undefined;
-
     const cardsDealt = useMemo(
         () => (players.find(p => p.id === user?.id)?.hand.length ?? 0) > 0,
         [players, user?.id]
@@ -204,7 +198,7 @@ export default function PokerTableList({
             )}
 
             {/* Game area */}
-            <div className='flex flex-1 min-h-0 items-end justify-center px-4 pb-4'>
+            <div className='flex flex-1 min-h-0 items-end justify-center px-0 pb-4'>
                 <CommunalCards winningIds={winningIds} />
             </div>
 
@@ -213,7 +207,6 @@ export default function PokerTableList({
               canJoin={canJoin}
               onJoin={onJoin}
               onLeave={isUserInGame ? leaveGame : undefined}
-              countdown={countdown}
               winnerMessage={winnerMessage}
               showPlayerControls={showPlayerControls}
               isWaitingForStart={isWaitingForStart}

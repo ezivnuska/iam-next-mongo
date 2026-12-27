@@ -1,20 +1,12 @@
 'use client';
 
 import PokerCircle from './poker-circle';
-import RadialCountdown from './radial-countdown';
 import PlayerControlsBar from './player-controls-bar';
-
-interface Countdown {
-  duration: number;
-  start: number;
-  message?: string | null;
-}
 
 interface PokerCenterOverlayProps {
   canJoin: boolean;
   onJoin: () => void;
   onLeave?: () => void;
-  countdown?: Countdown;
   winnerMessage?: string | null;
   showPlayerControls: boolean;
   isWaitingForStart: boolean;
@@ -25,7 +17,6 @@ export default function PokerCenterOverlay({
   canJoin,
   onJoin,
   onLeave,
-  countdown,
   winnerMessage,
   showPlayerControls,
   isWaitingForStart,
@@ -42,11 +33,7 @@ export default function PokerCenterOverlay({
       </div>
 
       {/* Floating states — rendered absolutely on top */}
-      {countdown ? (
-        <div className='absolute inset-0 flex items-center justify-center'>
-          <RadialCountdown duration={countdown.duration} start={countdown.start} message={countdown.message} />
-        </div>
-      ) : winnerMessage ? (
+      {winnerMessage ? (
         <div className='absolute inset-0 flex items-center justify-center'>
           <span className='text-base font-semibold px-4 py-2 rounded-full bg-black/60 text-white'>
             {winnerMessage}
