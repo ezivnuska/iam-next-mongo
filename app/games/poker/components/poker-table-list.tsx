@@ -153,6 +153,21 @@ export default function PokerTableList({
       return () => clearTimeout(t);
     }, [winnerMessage]);
 
+    const [blindMessage, setBlindMessage] = useState<string | null>(null);
+    useEffect(() => {
+      if (currentNotification?.metadata?.notificationType !== 'blind_posted') return;
+      const { blindType, chipAmount } = currentNotification.metadata;
+      const label = blindType === 'small' ? 'Small blind' : 'Big blind';
+      setBlindMessage(chipAmount != null ? `${label}: $${chipAmount}` : label);
+    }, [currentNotification?.id]);
+    useEffect(() => {
+      if (!blindMessage) return;
+      const t = setTimeout(() => setBlindMessage(null), 2000);
+      return () => clearTimeout(t);
+    }, [blindMessage]);
+
+    const pillMessage = winnerMessage ?? blindMessage;
+
     const cardsDealt = useMemo(
         () => (players.find(p => p.id === user?.id)?.hand.length ?? 0) > 0,
         [players, user?.id]
@@ -225,7 +240,7 @@ export default function PokerTableList({
 
 
             <PokerCenterOverlay
-              winnerMessage={winnerMessage}
+              winnerMessage={pillMessage}
               showPlayerControls={showPlayerControls}
               isWaitingForStart={isWaitingForStart}
               onActionTaken={onActionTaken}
