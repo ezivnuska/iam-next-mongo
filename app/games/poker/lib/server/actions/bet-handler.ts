@@ -69,7 +69,14 @@ async function validateBetRequest(
     throw new Error(`Cannot check - must call ${betToCall} chips or fold`);
   }
 
-  // If calling/raising, validate player has enough chips (or is going all-in)
+  // Cannot bet more chips than the player has
+  if (chipCount > playerChipCount) {
+    throw new Error(`Cannot bet ${chipCount} chips - player only has ${playerChipCount}`);
+  }
+
+  // Partial call: chipCount is less than betToCall but also less than the player's
+  // full stack — meaning they're not going all-in and not covering the call.
+  // (chipCount == playerChipCount < betToCall is a valid all-in undercall.)
   if (chipCount > 0 && chipCount < betToCall && chipCount < playerChipCount) {
     throw new Error(`Must call at least ${betToCall} chips or go all-in`);
   }
