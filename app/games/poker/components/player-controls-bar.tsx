@@ -164,7 +164,7 @@ function PlayerControlsBar({ enabled, onActionTaken }: PlayerControlsBarProps) {
                             disabled
                                 ? 'w-0 h-0 opacity-0'
                                 : clsx(
-                                    'ring-1 mx-[3px]',
+                                    'ring-1 mx-1.5',
                                     selectedAction === id
                                         ? clsx('w-12 h-12', colorActive)
                                         : clsx('w-9 h-9', colorInactive),
