@@ -147,7 +147,7 @@ function PlayerControlsBar({ enabled, onActionTaken, onLeave }: PlayerControlsBa
     return (
         <div className='flex flex-col items-center justify-center w-full px-2 py-1 gap-1'>
 
-            <div className='flex items-center justify-center'>
+            <div className='flex items-center justify-center gap-3'>
                 {/* Expandable action pills */}
                 <div className='flex items-center'>
                     {actions.map(({ id, icon: Icon, label, disabled, colorActive, colorInactive }) => {
