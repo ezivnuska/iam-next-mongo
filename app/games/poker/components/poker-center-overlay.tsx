@@ -1,6 +1,5 @@
 'use client';
 
-import PokerCircle from './poker-circle';
 import PlayerControlsBar from './player-controls-bar';
 
 interface PokerCenterOverlayProps {
@@ -28,24 +27,18 @@ export default function PokerCenterOverlay({
     <div className='absolute inset-0 flex items-center justify-center z-10 pointer-events-none'>
 
       {/* Controls bar — always centered, always present */}
-      <div className={canJoin ? 'w-full pointer-events-none' : 'w-full pointer-events-auto'}>
-        <PlayerControlsBar enabled={enabled} onActionTaken={onActionTaken} onLeave={onLeave} />
+      <div className='w-full pointer-events-auto'>
+        <PlayerControlsBar enabled={enabled} onActionTaken={onActionTaken} onLeave={onLeave} onJoin={canJoin ? onJoin : undefined} />
       </div>
 
       {/* Floating states — rendered absolutely on top */}
-      {winnerMessage ? (
+      {winnerMessage && (
         <div className='absolute inset-0 flex items-center justify-center'>
           <span className='text-base font-semibold px-4 py-2 rounded-full bg-black/60 text-white'>
             {winnerMessage}
           </span>
         </div>
-      ) : canJoin ? (
-        <div className='absolute inset-0 flex items-center justify-center pointer-events-auto'>
-          <PokerCircle variant='green' onClick={onJoin}>
-            <span className='text-white text-sm font-semibold'>Play</span>
-          </PokerCircle>
-        </div>
-      ) : null}
+      )}
 
 
     </div>

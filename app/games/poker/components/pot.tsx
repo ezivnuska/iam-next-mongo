@@ -8,9 +8,10 @@ import PotCircle from './pot-circle';
 
 interface PotProps {
   timerPercent?: number;
+  onJoin?: () => void;
 }
 
-function Pot({ timerPercent = 0 }: PotProps) {
+function Pot({ timerPercent = 0, onJoin }: PotProps) {
   const { potTotal } = usePot();
   const { players } = usePlayers();
   const { playerBets, locked } = useGameState();
@@ -50,7 +51,7 @@ function Pot({ timerPercent = 0 }: PotProps) {
     );
   }
 
-  return <PotCircle potTotal={potTotal} timerPercent={timerPercent} />;
+  return <PotCircle potTotal={potTotal} timerPercent={timerPercent} onJoin={onJoin} />;
 }
 
 export default memo(Pot);

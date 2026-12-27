@@ -8,9 +8,18 @@ interface PotCircleProps {
   timerPercent?: number;
   secondsLeft?: number;
   countdownPercent?: number;
+  onJoin?: () => void;
 }
 
-function PotCircle({ potTotal, timerPercent = 0, secondsLeft, countdownPercent = 0 }: PotCircleProps) {
+function PotCircle({ potTotal, timerPercent = 0, secondsLeft, countdownPercent = 0, onJoin }: PotCircleProps) {
+  if (onJoin) {
+    return (
+      <PokerCircle variant='green' onClick={onJoin}>
+        <span className='text-white text-sm font-semibold'>Play</span>
+      </PokerCircle>
+    );
+  }
+
   if (secondsLeft !== undefined) {
     return (
       <PokerCircle variant='yellow' timerPercent={countdownPercent}>

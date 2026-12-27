@@ -22,9 +22,10 @@ interface PlayerControlsBarProps {
     enabled: boolean;
     onActionTaken: () => void;
     onLeave?: () => void;
+    onJoin?: () => void;
 }
 
-function PlayerControlsBar({ enabled, onActionTaken, onLeave }: PlayerControlsBarProps) {
+function PlayerControlsBar({ enabled, onActionTaken, onLeave, onJoin }: PlayerControlsBarProps) {
     const { players } = usePlayers();
     const { currentBet, actionTimer, currentPlayerIndex, stage } = useGameState();
     const { placeBet, fold, setTurnTimerAction, clearTimerOptimistically, playSound } = usePokerActions();
@@ -184,7 +185,7 @@ function PlayerControlsBar({ enabled, onActionTaken, onLeave }: PlayerControlsBa
                     })}
                 </div>
 
-                <Pot timerPercent={timerPercent} />
+                <Pot timerPercent={timerPercent} onJoin={onJoin} />
             </div>
 
             {selectedAction === 'fold' && onLeave && enabled && (
