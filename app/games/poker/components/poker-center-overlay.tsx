@@ -25,14 +25,6 @@ export default function PokerCenterOverlay({
         <PlayerControlsBar enabled={enabled} onActionTaken={onActionTaken} message={winnerMessage ?? undefined} />
       </div>
 
-      {/* Floating states — rendered absolutely on top */}
-      {winnerMessage && (
-        <div className='absolute inset-0 flex items-center justify-center'>
-          <span className='text-base font-semibold px-4 py-2 rounded-full bg-black/60 text-white'>
-            {winnerMessage}
-          </span>
-        </div>
-      )}
 
 
     </div>
