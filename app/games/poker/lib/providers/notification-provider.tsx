@@ -1,11 +1,8 @@
-// app/poker/lib/providers/notification-provider.tsx
-
 'use client';
 
 import { createContext, useContext, useState, useEffect, useCallback, useMemo, ReactNode, useRef } from 'react';
 import type { PokerNotificationPayload } from '@/app/lib/socket/events';
 
-// Notification types
 export type NotificationType = 'blind' | 'deal' | 'action' | 'info' | 'countdown';
 
 export interface Notification {
@@ -15,7 +12,7 @@ export interface Notification {
   timestamp: number;
   duration: number; // Duration in ms
   metadata?: PokerNotificationPayload;
-  onComplete?: () => void; // Callback when notification timer completes
+  onComplete?: () => void;
 }
 
 interface NotificationContextType {
@@ -35,12 +32,8 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   const notificationQueueRef = useRef<Notification[]>([]);
   const isProcessingRef = useRef(false);
 
-  // Process the notification queue
   const processQueue = useCallback(() => {
-    // If already processing or queue is empty, return
-    if (isProcessingRef.current || notificationQueueRef.current.length === 0) {
-      return;
-    }
+    if (isProcessingRef.current || notificationQueueRef.current.length === 0) return;
 
     isProcessingRef.current = true;
 
@@ -51,10 +44,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     currentNotificationRef.current = nextNotification;
     setCurrentNotification(nextNotification);
 
-    // Auto-clear after duration and execute callback
     timerRef.current = setTimeout(() => {
-
-      // Execute onComplete callback if present
       if (nextNotification.onComplete) {
         try {
           nextNotification.onComplete();
@@ -68,12 +58,10 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       timerRef.current = null;
       isProcessingRef.current = false;
 
-      // Process next notification in queue
       processQueue();
     }, nextNotification.duration);
   }, []);
 
-  // Add a new notification to the queue
   const showNotification = useCallback((
     notification: Omit<Notification, 'id' | 'timestamp'>
   ) => {
@@ -81,24 +69,18 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       ...notification,
       id: `${Date.now()}-${Math.random()}`,
       timestamp: Date.now(),
-      duration: notification.duration,
     };
 
-    // Add to queue
     notificationQueueRef.current.push(newNotification);
-
-    // Start processing if not already processing
     processQueue();
   }, [processQueue]);
 
-  // Clear current notification and process next in queue
   const clearNotification = useCallback(() => {
     if (timerRef.current) {
       clearTimeout(timerRef.current);
       timerRef.current = null;
     }
 
-    // Execute callback if present
     const notification = currentNotificationRef.current;
     if (notification?.onComplete) {
       notification.onComplete();
@@ -108,19 +90,15 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     setCurrentNotification(null);
     isProcessingRef.current = false;
 
-    // Process next notification in queue
     processQueue();
   }, [processQueue]);
 
-  // Reset all notifications (for game reset)
   const resetNotifications = useCallback(() => {
-
     if (timerRef.current) {
       clearTimeout(timerRef.current);
       timerRef.current = null;
     }
 
-    // Clear the queue
     notificationQueueRef.current = [];
     isProcessingRef.current = false;
 
@@ -128,7 +106,6 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     setCurrentNotification(null);
   }, []);
 
-  // Check if an action notification is currently active
   // Reads from ref so this callback is stable — does not trigger re-renders in consumers
   const isActionNotificationActive = useCallback(() => {
     return currentNotificationRef.current?.type === 'action' ||
@@ -136,12 +113,9 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
            currentNotificationRef.current?.type === 'deal';
   }, []);
 
-  // Cleanup on unmount
   useEffect(() => {
     return () => {
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-      }
+      if (timerRef.current) clearTimeout(timerRef.current);
     };
   }, []);
 
