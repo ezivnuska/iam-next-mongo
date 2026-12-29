@@ -57,7 +57,7 @@ export interface StateUpdaters {
   updatePlayers: (players: Player[]) => void;
   updateBettingState: (pot: Bet[], playerBets: number[], currentPlayerIndex: number) => void;
   updateStageState: (stage: number, communalCards: Card[], stages?: GameStageProps[]) => void;
-  updateGameStatus: (locked: boolean, lockTime?: string, winner?: PokerWinner) => void;
+  updateGameStatus: (locked: boolean, winner?: PokerWinner) => void;
 }
 
 export interface SocketHandlerDeps {
@@ -103,7 +103,7 @@ export const createStateUpdateHandler = (deps: SocketHandlerDeps) => {
     deps.updaters.updatePlayers(playersUpdate);
     deps.updaters.updateBettingState(payload.pot, payload.playerBets || [], payload.currentPlayerIndex || 0);
     deps.updaters.updateStageState(payload.stage, payload.communalCards, payload.stages as GameStageProps[] | undefined);
-    deps.updaters.updateGameStatus(payload.locked, payload.lockTime, payload.winner);
+    deps.updaters.updateGameStatus(payload.locked, payload.winner);
 
     if (payload.actionHistory) {
       deps.setActionHistory(payload.actionHistory);
@@ -153,7 +153,7 @@ export const createGameDeletedHandler = (
 export const createPlayerJoinedHandler = (
   updatePlayers: (players: Player[]) => void,
   setActionHistory: (history: unknown[]) => void,
-  updateGameStatus: (locked: boolean, lockTime?: string, winner?: PokerWinner) => void
+  updateGameStatus: (locked: boolean, winner?: PokerWinner) => void
 ) => {
   return (payload: PokerPlayerJoinedPayload) => {
     updatePlayers(payload.players);
@@ -161,14 +161,14 @@ export const createPlayerJoinedHandler = (
       setActionHistory(payload.actionHistory);
     }
     if (payload.lockTime !== undefined) {
-      updateGameStatus(false, payload.lockTime, undefined);
+      updateGameStatus(false);
     }
   };
 };
 
 export const createPlayerLeftHandler = (
   updatePlayers: (players: Player[]) => void,
-  updateGameStatus: (locked: boolean, lockTime?: string, winner?: PokerWinner) => void,
+  updateGameStatus: (locked: boolean, winner?: PokerWinner) => void,
   setActionHistory: (history: unknown[]) => void,
   user?: User | null
 ) => {
@@ -180,7 +180,7 @@ export const createPlayerLeftHandler = (
     }
 
     if (payload.gameReset) {
-      updateGameStatus(false, undefined, undefined);
+      updateGameStatus(false);
     }
 
     if (user?.isGuest && payload.playerId === user.id) {
@@ -191,13 +191,13 @@ export const createPlayerLeftHandler = (
 
 export const createGameLockedHandler = (
   updatePlayers: (players: Player[]) => void,
-  updateGameStatus: (locked: boolean, lockTime?: string, winner?: PokerWinner) => void,
+  updateGameStatus: (locked: boolean, winner?: PokerWinner) => void,
   setActionHistory: (history: unknown[]) => void,
   setCommunalCards: (cards: Card[]) => void,
 ) => {
   return (payload: PokerGameLockedPayload) => {
     updatePlayers(payload.players);
-    updateGameStatus(true, payload.lockTime, undefined);
+    updateGameStatus(true);
     setCommunalCards([]);
 
     if (payload.actionHistory !== undefined) {
@@ -315,12 +315,12 @@ export const createPlayerPresenceUpdatedHandler = (
 };
 
 export const createGameUnlockedHandler = (
-  updateGameStatus: (locked: boolean, lockTime?: string, winner?: PokerWinner) => void,
+  updateGameStatus: (locked: boolean, winner?: PokerWinner) => void,
   updateStageState: (stage: number, communalCards: Card[], stages?: GameStageProps[]) => void,
   setDealerButtonPosition: (position: number) => void
 ) => {
   return (payload: { locked: false; stage: number; dealerButtonPosition: number }) => {
-    updateGameStatus(false, undefined, undefined);
+    updateGameStatus(false);
     updateStageState(payload.stage, []);
     setDealerButtonPosition(payload.dealerButtonPosition);
   };

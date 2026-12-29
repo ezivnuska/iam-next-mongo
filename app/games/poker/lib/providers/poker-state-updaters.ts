@@ -43,13 +43,9 @@ export const createUpdateGameStatus = (
   setLocked: (locked: boolean) => void,
   setWinner: (winner?: PokerWinner) => void
 ) => {
-  return (
-    locked: boolean,
-    _lockTime?: string, // Ignored for backwards compatibility
-    winner?: PokerWinner
-  ) => {
+  return (locked: boolean, winner?: PokerWinner) => {
     setLocked(locked);
-    setWinner(winner); // Always update winner state, even when undefined to clear it
+    setWinner(winner);
   };
 };
 
@@ -58,7 +54,7 @@ export const createUpdateGameState = (
   updatePlayers: (players: Player[]) => void,
   updateBettingState: (pot: Bet[], playerBets: number[], currentPlayerIndex: number) => void,
   updateStageState: (stage: number, communalCards: Card[], stages?: GameStageProps[]) => void,
-  updateGameStatus: (locked: boolean, lockTime?: string, winner?: PokerWinner) => void,
+  updateGameStatus: (locked: boolean, winner?: PokerWinner) => void,
   setActionHistory: (history: unknown[]) => void,
   setActionTimer: (timer?: SerializedActionTimer) => void,
   setDealerButtonPosition: (position: number) => void
@@ -69,9 +65,9 @@ export const createUpdateGameState = (
       updateGameId(state._id.toString());
     }
     updatePlayers(state.players);
-    updateBettingState(state.pot, state.playerBets || [], state.currentPlayerIndex || 0);
+    updateBettingState(state.pot, state.playerBets ?? [], state.currentPlayerIndex ?? 0);
     updateStageState(state.stage, state.communalCards, state.stages as GameStageProps[] | undefined);
-    updateGameStatus(state.locked, state.lockTime, state.winner);
+    updateGameStatus(state.locked, state.winner);
     if (state.actionHistory) {
       setActionHistory(state.actionHistory);
     }
