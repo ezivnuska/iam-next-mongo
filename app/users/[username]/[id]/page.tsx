@@ -16,7 +16,6 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { username, id } = await params;
 
-    // Fetch content
     const content = await getContentDetailByUsername(username, id);
 
     if (!content) {
@@ -48,10 +47,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ContentDetailPage({ params }: Props) {
     const { username, id } = await params;
 
-    // Fetch content and validate ownership
     const content = await getContentDetailByUsername(username, id);
 
-    // Return 404 if content not found or doesn't belong to this username
     if (!content) {
         notFound();
     }
@@ -61,7 +58,6 @@ export default async function ContentDetailPage({ params }: Props) {
         notFound();
     }
 
-    // Determine breadcrumb label
     const contentLabel = isPost(content) ? 'Post' : 'Memory';
 
     return (

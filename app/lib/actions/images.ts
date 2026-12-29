@@ -31,7 +31,6 @@ export async function getImages(
     type LeanImage = { _id: { toString(): string }; userId: { toString(): string }; username?: string; filename?: string; alt?: string; url?: string; variants?: Array<{ size?: string; filename?: string; width?: number; height?: number; url?: string }>; likes?: Array<{ toString(): string }>; createdAt?: { toISOString(): string }; updatedAt?: { toISOString(): string } }
     const imageIds = images.map((img) => (img as LeanImage)._id.toString());
 
-    // Batch fetch comment counts and entry references in parallel
     const imageObjectIds = images.map((img) => (img as LeanImage)._id);
     const [commentCounts, entriesWithImages] = await Promise.all([
       getCommentCountsForItems(imageIds),
@@ -40,7 +39,6 @@ export async function getImages(
         .lean(),
     ]);
 
-    // Build imageId → usages map
     const usageMap: Record<string, Array<{ type: 'post' | 'memory'; id: string; title?: string }>> = {};
     for (const entry of entriesWithImages as Array<{ _id: { toString(): string }; image: { toString(): string }; contentType?: string; title?: string }>) {
       const imgId = entry.image.toString();
@@ -97,7 +95,6 @@ export async function deleteImage(imageId: string) {
     if (!image) throw new Error("Image not found");
     if (image.userId.toString() !== userId) throw new Error("Forbidden");
 
-    // Save image data before deletion for activity log
     const imageData = {
       alt: image.alt,
       username: image.username,
@@ -105,11 +102,9 @@ export async function deleteImage(imageId: string) {
       variantCount: image.variants.length
     };
 
-    // Delete all comments related to this image
     const objectId = new Types.ObjectId(imageId);
     await Comment.deleteMany({ refId: objectId, refType: 'Image' });
 
-    // Check if this image is the current user's avatar and set to null
     const user = await UserModel.findById(userId);
     if (user && user.avatar && user.avatar.toString() === imageId) {
       user.avatar = null;

@@ -63,20 +63,16 @@ export function useComments({
     }
   }, [itemId, itemType]);
 
-  // Add a comment optimistically
   const addComment = useCallback((comment: Comment) => {
     setComments(prev => [comment, ...prev]);
     setCommentCount(prev => prev + 1);
     setCommentsLoaded(true);
   }, []);
 
-  // Delete a comment with optimistic update
   const deleteComment = useCallback(async (commentId: string) => {
-    // Store previous state for rollback
     let previousComments: Comment[] = [];
     let previousCount = 0;
 
-    // Optimistic update
     setComments(prev => {
       previousComments = prev;
       return prev.filter(c => c.id !== commentId);
@@ -90,14 +86,12 @@ export function useComments({
     try {
       await deleteCommentAction(commentId);
     } catch (error) {
-      // Rollback on error
       handleError(error, 'Failed to delete comment');
       setComments(previousComments);
       setCommentCount(previousCount);
     }
   }, []);
 
-  // Create a new comment
   const createComment = useCallback(async (content: string): Promise<Comment> => {
     try {
       const newComment = await createCommentAction(itemId, itemType, content);
@@ -109,7 +103,6 @@ export function useComments({
     }
   }, [itemId, itemType, addComment]);
 
-  // Reset comments state
   const resetComments = useCallback(() => {
     setComments([]);
     setCommentCount(initialCommentCount);

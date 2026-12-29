@@ -38,7 +38,6 @@ export async function logActivity({
     });
     console.log(`Activity logged: ${action} ${entityType} by user ${userId}`);
 
-    // Emit socket event for real-time updates
     try {
       await emitActivityCreated({
         activityId: String(activity._id),
