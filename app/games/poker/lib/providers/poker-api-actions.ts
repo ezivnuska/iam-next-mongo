@@ -1,14 +1,37 @@
 // app/lib/providers/poker/poker-api-actions.ts
 
+import type { Dispatch, SetStateAction } from 'react';
 import type { Socket } from 'socket.io-client';
 import type { User } from '@/app/lib/definitions';
+import { SOCKET_EVENTS } from '@/app/lib/socket/events';
 import type { PokerStateUpdatePayload } from '@/app/lib/socket/events';
 import { clearGuestCredentials } from '@/app/games/poker/lib/utils/guest-utils';
 
-
+// Registers paired once-listeners for success/error and removes both after timeoutMs
+// if neither fires — prevents indefinite listener accumulation on server non-response.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function withAck(
+  socket: Socket,
+  successEvent: string,
+  errorEvent: string,
+  onSuccess: (data: any) => void,
+  onError: (data: { error?: string }) => void,
+  timeoutMs = 10_000
+): void {
+  const cleanup = () => {
+    socket.off(successEvent, handleSuccess);
+    socket.off(errorEvent, handleError);
+  };
+  const timer = setTimeout(cleanup, timeoutMs);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const handleSuccess = (data: any) => { clearTimeout(timer); cleanup(); onSuccess(data); };
+  const handleError = (data: { error?: string }) => { clearTimeout(timer); cleanup(); onError(data); };
+  socket.once(successEvent, handleSuccess);
+  socket.once(errorEvent, handleError);
+}
 
 export const createJoinGameAction = (
-  setGameId: (id: string) => void,
+  setGameId: (id: string | null) => void,
   socket: Socket | null,
   username?: string,
   setUser?: (user: User | null) => void
@@ -25,40 +48,29 @@ export const createJoinGameAction = (
 
       // Use provided guest username if available, otherwise fall back to user's username
       const usernameToSend = guestUsername || username;
+      socket.emit(SOCKET_EVENTS.POKER_JOIN_GAME, { gameId, username: usernameToSend });
 
-      // Emit socket event to join game
-      socket.emit('poker:join_game', { gameId, username: usernameToSend });
-
-      // Listen for success/error responses (one-time listeners)
-      const successHandler = () => {
-        socket.off('poker:join_error', errorHandler);
-      };
-
-      const errorHandler = (data: { error?: string }) => {
-        const errorMessage = data.error || 'Failed to join game';
-
-        // Check if error is about game being locked
-        if (errorMessage.includes('locked')) {
-          console.warn('[Join Game] Game is currently locked (in progress). Please wait for the current round to finish.');
-          alert('Game is currently in progress. Please wait for the current round to finish and try again.');
-        } else {
-          console.error('[Join Game]', errorMessage);
-          alert(`Failed to join game: ${errorMessage}`);
+      withAck(
+        socket,
+        SOCKET_EVENTS.POKER_JOIN_SUCCESS,
+        SOCKET_EVENTS.POKER_JOIN_ERROR,
+        () => {},
+        (data) => {
+          const errorMessage = data.error || 'Failed to join game';
+          if (errorMessage.includes('locked')) {
+            console.warn('[Join Game] Game is currently locked (in progress). Please wait for the current round to finish.');
+            alert('Game is currently in progress. Please wait for the current round to finish and try again.');
+          } else {
+            console.error('[Join Game]', errorMessage);
+            alert(`Failed to join game: ${errorMessage}`);
+          }
+          setGameId(null);
         }
-
-        // Clear the gameId since join failed
-        setGameId('');
-        socket.off('poker:join_success', successHandler);
-      };
-
-      socket.once('poker:join_success', successHandler);
-      socket.once('poker:join_error', errorHandler);
-
+      );
     } catch (error) {
       console.error('Error joining game:', error);
       alert('Error joining game. Please try again.');
-      // Clear the gameId since join failed
-      setGameId('');
+      setGameId(null);
     }
   };
 };
@@ -77,28 +89,19 @@ export const createPlaceBetAction = (gameId: string | null, socket: Socket | nul
       return;
     }
 
-    try {
-      // Emit socket event to place bet
-      socket.emit('poker:bet', { gameId, chipCount });
+    socket.emit(SOCKET_EVENTS.POKER_BET, { gameId, chipCount });
 
-      // Listen for success/error responses (one-time listeners)
-      const successHandler = () => {
-        socket.off('poker:bet_error', errorHandler);
-      };
-
-      const errorHandler = (data: { error?: string }) => {
+    withAck(
+      socket,
+      SOCKET_EVENTS.POKER_BET_SUCCESS,
+      SOCKET_EVENTS.POKER_BET_ERROR,
+      () => {},
+      (data) => {
         const errorMessage = data.error || 'Failed to place bet';
         console.error('[Place Bet]', errorMessage);
         alert(`Failed to place bet: ${errorMessage}`);
-        socket.off('poker:bet_success', successHandler);
-      };
-
-      socket.once('poker:bet_success', successHandler);
-      socket.once('poker:bet_error', errorHandler);
-    } catch (error) {
-      console.error('Error placing bet:', error);
-      alert('Error placing bet. Please try again.');
-    }
+      }
+    );
   };
 };
 
@@ -109,34 +112,24 @@ export const createFoldAction = (gameId: string | null, socket: Socket | null) =
       return;
     }
 
-    try {
-      // Emit socket event to fold
-      socket.emit('poker:fold', { gameId });
+    socket.emit(SOCKET_EVENTS.POKER_FOLD, { gameId });
 
-      // Listen for success/error responses (one-time listeners)
-      const successHandler = () => {
-        socket.off('poker:fold_error', errorHandler);
-      };
-
-      const errorHandler = (data: { error?: string }) => {
-        const errorMessage = data.error || 'Failed to fold';
-        console.warn('[Fold]', errorMessage);
-        socket.off('poker:fold_success', successHandler);
-      };
-
-      socket.once('poker:fold_success', successHandler);
-      socket.once('poker:fold_error', errorHandler);
-    } catch (error) {
-      console.error('Error folding:', error);
-      alert('Error folding. Please try again.');
-    }
+    withAck(
+      socket,
+      SOCKET_EVENTS.POKER_FOLD_SUCCESS,
+      SOCKET_EVENTS.POKER_FOLD_ERROR,
+      () => {},
+      (data) => {
+        console.warn('[Fold]', data.error || 'Failed to fold');
+      }
+    );
   };
 };
 
 export const createLeaveGameAction = (
   gameId: string | null,
   resetGameState: () => void,
-  setAvailableGames: React.Dispatch<React.SetStateAction<Array<{ id: string; code: string; creatorId: string | null }>>>,
+  setAvailableGames: Dispatch<SetStateAction<Array<{ id: string; code: string; creatorId: string | null }>>>,
   socket: Socket | null,
   user: User | null
 ) => {
@@ -146,44 +139,32 @@ export const createLeaveGameAction = (
       return;
     }
 
-    try {
-      // Emit socket event to leave game
-      socket.emit('poker:leave_game', { gameId });
+    socket.emit(SOCKET_EVENTS.POKER_LEAVE_GAME, { gameId });
 
-      // Listen for success/error responses (one-time listeners)
-      const successHandler = (data: { gameState?: { deleted?: boolean } }) => {
-        // Clear guest credentials when guest explicitly leaves game
+    withAck(
+      socket,
+      SOCKET_EVENTS.POKER_LEAVE_SUCCESS,
+      SOCKET_EVENTS.POKER_LEAVE_ERROR,
+      (data: { gameState?: { deleted?: boolean } }) => {
         if (user?.isGuest) {
           clearGuestCredentials();
         }
-
-        // If game was deleted (no players left), reset state and return to lobby
         if (data.gameState?.deleted) {
           resetGameState();
           setAvailableGames(prev => prev.filter(g => g.id !== gameId));
         }
         // Note: Don't reset local state here - socket events (POKER_PLAYER_LEFT, POKER_STATE_UPDATE)
         // will update the state properly without causing visual flicker
-
-        socket.off('poker:leave_error', errorHandler);
-      };
-
-      const errorHandler = (data: { error?: string }) => {
+      },
+      (data) => {
         console.error('[Leave Game]', data.error || 'Failed to leave game');
-        socket.off('poker:leave_success', successHandler);
-      };
-
-      socket.once('poker:leave_success', successHandler);
-      socket.once('poker:leave_error', errorHandler);
-
-    } catch (error) {
-      console.error('Error leaving game:', error);
-    }
+      }
+    );
   };
 };
 
 export const createDeleteGameAction = (
-  setAvailableGames: React.Dispatch<React.SetStateAction<Array<{ id: string; code: string; creatorId: string | null }>>>
+  setAvailableGames: Dispatch<SetStateAction<Array<{ id: string; code: string; creatorId: string | null }>>>
 ) => {
   return async (gameIdToDelete: string) => {
     try {
@@ -193,7 +174,6 @@ export const createDeleteGameAction = (
         body: JSON.stringify({ gameId: gameIdToDelete }),
       });
       if (response.ok) {
-        // Remove game from available games list
         setAvailableGames(prev => prev.filter(g => g.id !== gameIdToDelete));
       } else {
         console.error('Failed to delete game from lobby');
@@ -211,26 +191,17 @@ export const createSetTurnTimerAction = (gameId: string | null, socket: Socket |
       return;
     }
 
-    try {
-      // Emit socket event to set timer action
-      socket.emit('poker:set_timer_action', { gameId, timerAction, betAmount });
+    socket.emit(SOCKET_EVENTS.POKER_SET_TIMER_ACTION, { gameId, timerAction, betAmount });
 
-      // Listen for success/error responses (one-time listeners)
-      const successHandler = () => {
-        socket.off('poker:timer_error', errorHandler);
-      };
-
-      const errorHandler = (data: { error?: string }) => {
-        const errorMessage = data.error || 'Failed to set timer action';
-        console.error('[Timer]', errorMessage);
-        socket.off('poker:timer_success', successHandler);
-      };
-
-      socket.once('poker:timer_success', successHandler);
-      socket.once('poker:timer_error', errorHandler);
-    } catch (error) {
-      console.error('Error setting turn timer action:', error);
-    }
+    withAck(
+      socket,
+      SOCKET_EVENTS.POKER_TIMER_SUCCESS,
+      SOCKET_EVENTS.POKER_TIMER_ERROR,
+      () => {},
+      (data) => {
+        console.error('[Timer]', data.error || 'Failed to set timer action');
+      }
+    );
   };
 };
 
@@ -240,23 +211,16 @@ export const createSetPresenceAction = (gameId: string | null, socket: Socket | 
       console.error('[Presence] Invalid state - gameId:', gameId, 'socket connected:', socket?.connected);
       return;
     }
-
-    try {
-      // Emit socket event to set presence
-      socket.emit('poker:set_presence', { gameId, isAway });
-    } catch (error) {
-      console.error('Error setting presence:', error);
-    }
+    socket.emit(SOCKET_EVENTS.POKER_SET_PRESENCE, { gameId, isAway });
   };
 };
 
 export const initializeGames = async (
-  setAvailableGames: React.Dispatch<React.SetStateAction<Array<{ id: string; code: string; creatorId: string | null }>>>,
+  setAvailableGames: Dispatch<SetStateAction<Array<{ id: string; code: string; creatorId: string | null }>>>,
   setGameId: (id: string) => void,
   updateGameState: (state: PokerStateUpdatePayload) => void
 ) => {
   try {
-    // Fetch the singleton game (creates if doesn't exist)
     const response = await fetch('/api/poker/singleton');
 
     if (response.ok) {
@@ -265,7 +229,6 @@ export const initializeGames = async (
         setGameId(data.game._id);
         updateGameState(data.game);
 
-        // Set available games to show the singleton in any lobby UI
         setAvailableGames([{
           id: data.game._id,
           code: 'MAIN',
