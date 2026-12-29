@@ -93,6 +93,16 @@ export async function addPlayer(
       game.players.push(newPlayer);
     }
 
+    // If 2+ humans are now present, remove the AI in the same atomic save so the
+    // game can never enter an in-between state with 2 humans + AI.
+    const humanCountAfterAdd = game.players.filter((p: Player) => !p.isAI).length;
+    if (humanCountAfterAdd >= 2) {
+      const currentAiIndex = game.players.findIndex((p: Player) => p.isAI);
+      if (currentAiIndex !== -1) {
+        game.players.splice(currentAiIndex, 1);
+      }
+    }
+
     // Explicitly mark players array as modified for Mongoose
     game.markModified('players');
 

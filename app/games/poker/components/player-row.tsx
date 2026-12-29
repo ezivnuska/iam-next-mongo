@@ -95,7 +95,7 @@ export default function PlayerRow({
     const actionBadge = actionType ? ACTION_BADGE_MAP[actionType] ?? null : null;
     const actionBadgePos = align === 'left' ? 'bottom-0 right-0'
         : align === 'right' ? 'bottom-0 left-0'
-        : 'bottom-0 left-1/2 -translate-x-1/2';
+        : 'bottom-0 left-1/2';
 
     const dealDelays = useMemo(() => {
         if (!cardsDealt || revealHand) return undefined;
@@ -109,7 +109,7 @@ export default function PlayerRow({
         )}>
             {/* Row 1: col 1 = username + chip-count (wrapping); col 2 = dealer badge */}
             <div className={clsx('flex items-start gap-1 pb-1 min-w-0 w-full', reverse && 'flex-row-reverse')}>
-                <div className={clsx('flex flex-wrap items-start gap-1 min-w-0 flex-1', align === 'right' && 'flex-row-reverse')}>
+                <div className={clsx('flex flex-wrap items-start gap-1 min-w-0 flex-1', align === 'right' && 'flex-row-reverse', align === 'center' && 'justify-center')}>
                     <span className='text-sm font-semibold text-white truncate min-w-0'>{player.username}</span>
                     {player.isAllIn && !winner ? (
                         <span className='text-white px-1 bg-red-500 rounded text-[10px] font-bold leading-tight'>ALL-IN</span>
@@ -145,7 +145,7 @@ export default function PlayerRow({
 
                 <span
                     className={clsx('absolute w-9 h-9 rounded-full ring-1 flex items-center justify-center transition-all duration-300', actionBadgePos, actionBadge?.badge)}
-                    style={{ transform: actionBadge ? 'scale(1)' : 'scale(0)', opacity: actionBadge ? 1 : 0 }}
+                    style={{ transform: `${align === 'center' ? 'translateX(-50%) ' : ''}scale(${actionBadge ? 1 : 0})`, opacity: actionBadge ? 1 : 0 }}
                 >
                     {actionBadge && <actionBadge.icon className='size-5' />}
                 </span>
