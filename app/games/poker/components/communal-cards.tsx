@@ -20,7 +20,7 @@ function CommunalCards({ winningIds, showWinnerCards = false }: CommunalCardsPro
   const containerWidth = shouldShowCards ? CARD_WIDTH + (communalCards.length - 1) * CARD_OVERLAP : 0;
 
   return (
-    <div className='relative' style={{ width: containerWidth, height: CARD_MD.height }}>
+    <div className='relative outline outline-1 outline-yellow-400' style={{ width: containerWidth, height: CARD_MD.height }}>
         {shouldShowCards && communalCards.map((card, index) => {
             const cardKey = `${card.type}-${card.suit}`;
             const isWinning = winningIds?.has(cardKey);
