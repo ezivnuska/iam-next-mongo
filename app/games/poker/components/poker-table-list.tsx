@@ -45,7 +45,6 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
   const isUserInGame = useMemo(() => players.some(p => p.id === user?.id), [players, user?.id]);
   const canJoin = !isUserInGame && !!gameId && players.length < 5;
 
-  // ── Action tracking ──────────────────────────────────────────────────────
   const [actionTriggered, setActionTriggered] = useState(false);
   const handleActionTaken = useCallback(() => setActionTriggered(true), []);
 
@@ -55,7 +54,6 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
 
   const showPlayerControls = locked && canPlayerAct && !actionTriggered && !winner && stage < GameStage.Showdown;
 
-  // Hide controls when timer fires the action for the current user
   useEffect(() => {
     if (!socket || !user?.id) return;
     const handleTimerAction = (payload: PokerNotificationPayload) => {
@@ -65,7 +63,6 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
     return () => { socket.off(SOCKET_EVENTS.POKER_NOTIFICATION, handleTimerAction); };
   }, [socket, user?.id]);
 
-  // ── Stale game reset ─────────────────────────────────────────────────────
   const [showStaleModal, setShowStaleModal] = useState(false);
   const handleStaleReset = useCallback(() => window.location.reload(), []);
 
@@ -100,7 +97,6 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [socket, gameId, winner?.winnerId]);
 
-  // ── Board state ──────────────────────────────────────────────────────────
   const winningIds = useMemo(() => {
     if (!winner || winner.isTie || communalCards.length === 0) return undefined;
     const winnerPlayer = players.find(p => p.id === winner.winnerId);
@@ -113,7 +109,6 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
     clearAllPlayerNotifications();
   }, [stage, clearAllPlayerNotifications]);
 
-  // Bridge: sync action notifications to per-player state (stores event key for ACTION_MAP lookup)
   useEffect(() => {
     if (!currentNotification) return;
     const { type, metadata } = currentNotification;
@@ -199,7 +194,6 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
     [players]
   );
 
-  // Play one sound per card in seat-order, matching the deal animation timing.
   // 2 rounds × players.length cards, interleaved: seat 0 card 0, seat 1 card 0, seat 0 card 1, ...
   useEffect(() => {
     if (!cardsDealt) return;

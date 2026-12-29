@@ -360,8 +360,6 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     setActionTimer(undefined);
   }, []);
 
-  // Leave after round: calls leaveGame as soon as the winner is announced,
-  // before the server resets for the next round
   const [leaveAfterRound, setLeaveAfterRound] = useState(false);
 
   useEffect(() => {
@@ -388,7 +386,6 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    // Clear winner when returning to preflop stage (game reset)
     if (winner && stage === 0) setWinner(undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage]);

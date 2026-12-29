@@ -107,7 +107,6 @@ export const createStateUpdateHandler = (deps: SocketHandlerDeps) => {
       deps.setActionTimer(payload.actionTimer as SerializedActionTimer);
     }
 
-    // Clear action processing state (used for fold action which triggers full state update)
     deps.setIsActionProcessing(false);
     deps.setPendingAction(null);
   };
@@ -220,10 +219,9 @@ export const createBetPlacedHandler = (
 
     if (payload.actionHistory && payload.actionHistory.length > 0) {
       setActionHistory(payload.actionHistory);
-      // NOTE: Sounds handled by notification system
+
     }
 
-    // Clear action processing state (bet/call/raise actions trigger this event)
     setIsActionProcessing(false);
     setPendingAction(null);
   };

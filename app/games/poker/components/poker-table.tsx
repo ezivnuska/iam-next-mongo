@@ -104,7 +104,6 @@ export default function PokerTable() {
     });
   }, []);
 
-  // Emit poker:watching on mount so the server counts this connection as a viewer
   useEffect(() => {
     if (!socket || !gameId || !isConnected) return;
     socket.emit('poker:watching', { gameId });
@@ -117,7 +116,6 @@ export default function PokerTable() {
     };
   }, [socket, gameId, isConnected]);
 
-  // Track live watcher count broadcast by the server
   useEffect(() => {
     if (!socket || !gameId) return;
     const handleCount = ({ watchers = [] }: { gameId: string; count: number; watchers?: Array<{ userId: string; username: string }> }) => {

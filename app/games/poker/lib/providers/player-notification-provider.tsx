@@ -25,18 +25,15 @@ export function PlayerNotificationProvider({ children }: { children: ReactNode }
   const [activeNotifications, setActiveNotifications] = useState<Map<string, PlayerNotification>>(new Map());
   const timersRef = useRef<Map<string, NodeJS.Timeout>>(new Map());
 
-  // New notifications automatically replace any existing notification for the same player
   const showPlayerNotification = useCallback((notification: PlayerNotification) => {
     const { playerId, duration, onComplete } = notification;
 
-    // handles replacement case
     const existingTimer = timersRef.current.get(playerId);
     if (existingTimer) {
       clearTimeout(existingTimer);
       timersRef.current.delete(playerId);
     }
 
-    // persists until cleared by stage advance or timer
     setActiveNotifications(prev => {
       const next = new Map(prev);
       next.set(playerId, notification);
@@ -80,7 +77,6 @@ export function PlayerNotificationProvider({ children }: { children: ReactNode }
     });
   }, []);
 
-  // called on stage advance
   const clearAllPlayerNotifications = useCallback(() => {
     timersRef.current.forEach(timer => clearTimeout(timer));
     timersRef.current.clear();

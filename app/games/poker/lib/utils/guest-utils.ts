@@ -21,7 +21,7 @@ export function generateGuestId(): string {
 }
 
 export function generateGuestUsername(): string {
-  return `Guest ${Math.floor(Math.random() * 9000) + 1000}`;
+  return `Guest_${Math.floor(Math.random() * 9000) + 1000}`;
 }
 
 const GUEST_KEYS = {
