@@ -40,7 +40,8 @@ function PlayerControlsBar({ enabled, onActionTaken, message, potEnabled = true 
 
     const isUserInGame = players.some(p => p.id === user?.id);
     const socketReady = user ? isRegistered : isConnected;
-    const canJoin = !isUserInGame && !!gameId && players.length < 5 && socketReady && !locked;
+    // Stricter than the canJoin prop passed from poker-table (uses socketReady, not just isConnected)
+    const canJoinNow = !isUserInGame && !!gameId && players.length < 5 && socketReady && !locked;
 
     const [showGuestModal, setShowGuestModal] = useState(false);
 
@@ -51,13 +52,14 @@ function PlayerControlsBar({ enabled, onActionTaken, message, potEnabled = true 
         else joinGame(gameId);
     }, [gameId, user, joinGame]);
 
-    const handleGuestSubmit = useCallback(async (username: string) => {
+    const handleGuestSubmit = useCallback((username: string) => {
         if (!gameId) return;
         const guestUser = createGuestUser();
         guestUser.username = username;
         saveGuestCredentials(guestUser.id, username);
         setUser(guestUser);
-        await new Promise(resolve => setTimeout(resolve, 100));
+        // username is passed explicitly to joinGame as guestUsername, so it
+        // takes priority over any stale captured value — no delay needed.
         joinGame(gameId, username);
         setShowGuestModal(false);
     }, [gameId, setUser, joinGame]);
@@ -77,7 +79,7 @@ function PlayerControlsBar({ enabled, onActionTaken, message, potEnabled = true 
         if (!timerActive) {
             setSelectedAction(canCheck ? 'check' : 'call');
         }
-    }, [canCheck, hasBetToCall, timerActive, stage]);
+    }, [canCheck, timerActive, stage]);
 
     useEffect(() => {
         setTimerActive(!!(actionTimer && actionTimer.targetPlayerId === user?.id));
@@ -108,18 +110,10 @@ function PlayerControlsBar({ enabled, onActionTaken, message, potEnabled = true 
         if (selectedAction === 'fold') {
             playSound('fold');
             fold();
-        } else if (selectedAction === 'all_in') {
-            playSound('raise');
-            placeBet(playerChipCount);
-        } else if (selectedAction === 'call') {
-            playSound('call');
-            placeBet(Math.min(currentBet ?? 0, playerChipCount));
-        } else if (selectedAction === 'bet') {
-            playSound('raise');
-            placeBet(betRaiseAmount);
         } else {
-            playSound('check');
-            placeBet(0);
+            const sound = selectedAction === 'check' ? 'check' : selectedAction === 'call' ? 'call' : 'raise';
+            playSound(sound);
+            placeBet(betAmount);
         }
     };
 
@@ -213,7 +207,7 @@ function PlayerControlsBar({ enabled, onActionTaken, message, potEnabled = true 
                         !potEnabled && 'w-0 h-0 overflow-hidden',
                     )}
                 >
-                    {canJoin ? (
+                    {canJoinNow ? (
                         <TimerRing onClick={handleJoin}>
                             <span className='text-white text-sm font-semibold'>Play</span>
                         </TimerRing>
