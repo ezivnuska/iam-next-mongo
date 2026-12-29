@@ -21,24 +21,24 @@ function CommunalCards({ winningIds, showWinnerCards = false }: CommunalCardsPro
 
   return (
     <div className='relative outline outline-1 outline-yellow-400' style={{ width: containerWidth, height: CARD_MD.height }}>
-        {shouldShowCards && communalCards.map((card, index) => {
-            const cardKey = `${card.type}-${card.suit}`;
-            const isWinning = winningIds?.has(cardKey);
-            return (
-                <div
-                    key={card.id ?? cardKey}
-                    className={clsx('absolute transition rounded-lg', {
-                        'shadow-[0_0_10px_rgba(250,204,21,0.9)] ring-1 ring-yellow-400': winningIds && isWinning,
-                    })}
-                    style={{ left: `${index * CARD_OVERLAP}px`, zIndex: index }}
-                >
-                    <Card card={card} size='md' hidden={false} />
-                    {winningIds && !isWinning && (
-                        <div className='absolute inset-0 bg-black/50 rounded-lg transition' />
-                    )}
-                </div>
-            );
-        })}
+      {shouldShowCards && communalCards.map((card, index) => {
+        const cardKey = `${card.type}-${card.suit}`;
+        const isWinning = winningIds?.has(cardKey);
+        return (
+          <div
+            key={card.id ?? cardKey}
+            className={clsx('absolute rounded-lg', {
+              'shadow-[0_0_10px_rgba(250,204,21,0.9)] ring-1 ring-yellow-400': winningIds && isWinning,
+            })}
+            style={{ left: `${index * CARD_OVERLAP}px`, zIndex: index }}
+          >
+            <Card card={card} size='md' hidden={false} />
+            {winningIds && !isWinning && (
+              <div className='absolute inset-0 bg-black/50 rounded-lg transition' />
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }
