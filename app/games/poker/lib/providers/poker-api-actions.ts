@@ -1,5 +1,3 @@
-// app/lib/providers/poker/poker-api-actions.ts
-
 import type { Dispatch, SetStateAction } from 'react';
 import type { Socket } from 'socket.io-client';
 import type { User } from '@/app/lib/definitions';
@@ -46,7 +44,6 @@ export const createJoinGameAction = (
 
       setGameId(gameId);
 
-      // Use provided guest username if available, otherwise fall back to user's username
       const usernameToSend = guestUsername || username;
       socket.emit(SOCKET_EVENTS.POKER_JOIN_GAME, { gameId, username: usernameToSend });
 
