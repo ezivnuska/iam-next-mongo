@@ -262,7 +262,7 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
     >
       {(players.length > 0 || (!locked && canJoin)) && (
         <div className={clsx('flex items-start mt-2 gap-2', isLandscape ? 'justify-evenly' : 'justify-between')}>
-          {!locked && canJoin && !isWaitingForStart && <PreJoinPlayerRow />}
+          {canJoin && <PreJoinPlayerRow />}
           {slotElements}
         </div>
       )}
