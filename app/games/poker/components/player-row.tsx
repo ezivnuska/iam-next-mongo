@@ -104,7 +104,7 @@ export default function PlayerRow({
 
     return (
         <div className={clsx(
-            'poker-player-row relative flex flex-col w-full min-w-0 overflow-hidden',
+            'poker-player-row relative flex flex-col w-fit min-w-0 overflow-hidden',
             className,
         )}>
             {/* Row 1: col 1 = username + chip-count (wrapping); col 2 = dealer badge */}
@@ -119,7 +119,7 @@ export default function PlayerRow({
                 </div>
                 <div className='shrink-0'>
                     {isDealer && locked && (
-                        <span className='w-7 h-7 rounded-full bg-orange-500 text-black text-sm font-bold flex items-center justify-center leading-none'>D</span>
+                        <span className='w-6 h-6 rounded-full bg-orange-500 text-red-900 text-xs font-bold flex items-center justify-center leading-none'>D</span>
                     )}
                 </div>
             </div>

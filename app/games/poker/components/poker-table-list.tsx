@@ -180,7 +180,7 @@ const isLandscape = useScreenOrientation() === 'landscape';
         return (
             <div
                 key={slot.player.id}
-                className={clsx('w-[30%] min-w-0 flex flex-col items-center justify-start transition-transform duration-300 px-2', { 'ml-auto': slot.player.isAI })}
+                className={clsx('w-[30%] min-w-0 flex flex-col items-center justify-center transition-transform duration-300 px-2', { 'ml-auto': slot.player.isAI })}
                 style={{ transform: `scale(${slotScale})`, transformOrigin: slotOrigin }}
             >
                 <PlayerRow
