@@ -22,13 +22,12 @@ interface PlayerControlsBarProps {
   enabled: boolean;
   onActionTaken: () => void;
   message?: string;
-  potEnabled?: boolean;
 }
 
-function PlayerControlsBar({ enabled, onActionTaken, message, potEnabled = true }: PlayerControlsBarProps) {
+function PlayerControlsBar({ enabled, onActionTaken, message }: PlayerControlsBarProps) {
   const { players } = usePlayers();
-  const { currentBet, actionTimer, currentPlayerIndex, stage } = useGameState();
-  const { placeBet, fold, setTurnTimerAction, clearTimerOptimistically, playSound } = usePokerActions();
+  const { currentBet, actionTimer, currentPlayerIndex, stage, locked } = useGameState();
+  const { placeBet, fold, setTurnTimerAction, clearTimerOptimistically, playSound, scheduleLeaveAfterRound } = usePokerActions();
   const { user } = useUser();
   const { isActionProcessing } = useProcessing();
 
@@ -36,6 +35,7 @@ function PlayerControlsBar({ enabled, onActionTaken, message, potEnabled = true 
   const canCheck = currentBet === undefined || currentBet === 0;
 
   const isMyTurn = user && players[currentPlayerIndex]?.id === user.id;
+  const isUserInGame = players.some(p => p.id === user?.id);
   const currentPlayer = isMyTurn ? players[currentPlayerIndex] : null;
   const playerChipCount = currentPlayer?.chipCount ?? 0;
   const isPlayerAllIn = currentPlayer?.isAllIn ?? false;
@@ -166,15 +166,16 @@ function PlayerControlsBar({ enabled, onActionTaken, message, potEnabled = true 
           })}
         </div>
 
-        <div
-          style={{ transform: potEnabled ? 'scale(1)' : 'scale(0)' }}
-          className={clsx(
-            'transition-all duration-300 shrink-0',
-            !potEnabled && 'w-0 h-0 overflow-hidden',
-          )}
-        >
+        {locked ? (
           <Pot />
-        </div>
+        ) : isUserInGame ? (
+          <button
+            onClick={scheduleLeaveAfterRound}
+            className='text-[10px] text-white/30 hover:text-white/70 transition-colors shrink-0'
+          >
+            Leave
+          </button>
+        ) : null}
         <MessagePill message={message} />
       </div>
     </div>

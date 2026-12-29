@@ -23,7 +23,7 @@ export default function PokerCenterOverlay({
   return (
     <div className='absolute inset-0 flex items-center justify-center z-10 pointer-events-none'>
       <div className='w-full pointer-events-auto'>
-        <PlayerControlsBar enabled={enabled} onActionTaken={onActionTaken} message={pillMessage} potEnabled={!winnerMessage} />
+        <PlayerControlsBar enabled={enabled} onActionTaken={onActionTaken} message={pillMessage} />
       </div>
     </div>
   );

@@ -61,7 +61,7 @@ export default function PlayerRow({
 }: PlayerRowProps) {
   const { winner, locked } = useGameState();
   const { players } = usePlayers();
-  const { playSound, scheduleLeaveAfterRound } = usePokerActions();
+  const { playSound } = usePokerActions();
   const isLandscape = useScreenOrientation() === 'landscape';
   const handScale = isLandscape ? 'scale-[0.81]' : 'scale-90';
 
@@ -148,14 +148,6 @@ export default function PlayerRow({
           {actionBadge && <actionBadge.icon className='size-5' />}
         </span>
       </div>
-      {isCurrentUser && (
-        <button
-          onClick={scheduleLeaveAfterRound}
-          className='mt-1 text-[10px] text-white/30 hover:text-white/70 transition-colors self-center'
-        >
-          Leave
-        </button>
-      )}
     </div>
   );
 }
