@@ -159,7 +159,6 @@ export async function fold(gameId: string, playerId: string, timerTriggered = fa
       const activePlayers = getActivePlayers(game.players);
 
       if (activePlayers.length === 1) {
-        // Only one player left - they win by fold
         const winner = activePlayers[0];
 
         // Process fold and determine winner

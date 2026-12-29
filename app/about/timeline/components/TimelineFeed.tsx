@@ -43,7 +43,6 @@ export function TimelineFeed() {
       setLines(prev => prev.filter(l => l.id !== 'fetching'));
     }, 1200);
 
-    // After simulated delay, "Loading employment" fades out as "Found N positions" fades in
     const eventsTimer = setTimeout(() => {
       setEvents(rawEvents);
       setLines(prev => [

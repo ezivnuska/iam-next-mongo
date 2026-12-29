@@ -111,17 +111,14 @@ export async function deleteImage(imageId: string) {
       await user.save();
     }
 
-    // Find entries that reference this image
     const postsWithImage = await EntryModel.find({ image: objectId });
 
-    // Delete posts that have no content (only the image)
     const postsToDelete = postsWithImage.filter(p => !p.content || !p.content.trim());
     if (postsToDelete.length > 0) {
       const postIdsToDelete = postsToDelete.map(p => p._id);
       await EntryModel.deleteMany({ _id: { $in: postIdsToDelete } });
     }
 
-    // Remove image reference from posts that have content
     const postsToUpdate = postsWithImage.filter(p => p.content && p.content.trim());
     if (postsToUpdate.length > 0) {
       const postIdsToUpdate = postsToUpdate.map(p => p._id);
@@ -140,7 +137,6 @@ export async function deleteImage(imageId: string) {
       if (key) await deleteS3File(key);
     }
 
-    // Log activity
     await logActivity({
       userId,
       action: 'delete',

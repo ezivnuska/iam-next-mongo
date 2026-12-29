@@ -24,7 +24,6 @@ export function AuthModalProvider({ children }: AuthModalProviderProps) {
   const [isFromProtectedRoute, setIsFromProtectedRoute] = useState(false);
 
   function openAuthModal() {
-    // Check if there's a stored callback URL from a server redirect
     let storedCallbackUrl: string | null = null;
     if (typeof window !== 'undefined') {
       storedCallbackUrl = sessionStorage.getItem('authCallbackUrl');
@@ -35,7 +34,6 @@ export function AuthModalProvider({ children }: AuthModalProviderProps) {
     }
     const finalCallbackUrl = storedCallbackUrl || pathname || '/';
     setCallbackUrl(finalCallbackUrl);
-    // Track if this was opened from a protected route redirect
     setIsFromProtectedRoute(!!storedCallbackUrl && storedCallbackUrl !== '/');
     setIsOpen(true);
   }
@@ -43,7 +41,6 @@ export function AuthModalProvider({ children }: AuthModalProviderProps) {
   function closeAuthModal() {
     setIsOpen(false);
 
-    // Clear any remaining callback URL from sessionStorage
     if (typeof window !== 'undefined') {
       sessionStorage.removeItem('authCallbackUrl');
 

@@ -115,7 +115,6 @@ export async function uploadFile(file: File): Promise<Image> {
       likes: [],
     });
 
-    // Log activity
     await logActivity({
       userId: id,
       action: 'create',
