@@ -15,7 +15,7 @@ import type { Card, Player } from '@/app/games/poker/lib/definitions/poker';
 import Hand from './player-hand';
 
 type ActionBadgeEntry = { icon: React.ComponentType<React.SVGProps<SVGSVGElement>>; badge: string };
-const ACTION_BADGE_MAP: Record<string, ActionBadgeEntry> = {
+export const ACTION_BADGE_MAP: Record<string, ActionBadgeEntry> = {
     player_bet:    { icon: ArrowUpIcon,         badge: 'bg-orange-500 ring-orange-400 text-white' },
     player_raise:  { icon: ArrowUpIcon,         badge: 'bg-orange-500 ring-orange-400 text-white' },
     player_call:   { icon: ChevronUpIcon,       badge: 'bg-blue-500 ring-blue-500 text-white' },

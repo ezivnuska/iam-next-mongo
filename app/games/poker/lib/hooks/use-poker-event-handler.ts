@@ -23,6 +23,7 @@ import { usePokerActions, usePlayers } from '../providers/poker-provider';
 import { SOCKET_EVENTS, type PokerNotificationPayload } from '@/app/lib/socket/events';
 import { formatNotificationMessage } from '../utils/notification-formatter';
 import { POKER_TIMERS, POKER_GAME_CONFIG } from '../config/poker-constants';
+import { ACTION_BADGE_MAP } from '@/app/games/poker/components/player-row';
 
 export function usePokerEventHandler(gameId: string | null) {
   const { socket } = useSocket();
@@ -54,9 +55,10 @@ export function usePokerEventHandler(gameId: string | null) {
       // Determine notification duration based on type
       let duration: number;
 
-      // Check if this is a player action notification
-      const playerActions = ['player_bet', 'player_raise', 'player_call', 'player_check', 'player_fold', 'player_all_in', 'player_thinking', 'player_away'];
-      const isPlayerAction = playerActions.includes(payload.notificationType);
+      // Badge-able actions + non-badge player state events (thinking/away don't show a badge)
+      const isPlayerAction = Object.keys(ACTION_BADGE_MAP).includes(payload.notificationType)
+        || payload.notificationType === 'player_thinking'
+        || payload.notificationType === 'player_away';
 
       // Check if this is a pre-game notification (blinds, cards dealt)
       const isPreGameNotification = payload.notificationType === 'blind_posted' || payload.notificationType === 'cards_dealt';

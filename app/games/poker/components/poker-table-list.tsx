@@ -7,7 +7,7 @@ import { useUser } from '@/app/lib/providers/user-provider';
 import { evaluateHand } from '@/app/games/poker/lib/utils/poker';
 import CommunalCards from './communal-cards';
 import PokerCenterOverlay from './poker-center-overlay';
-import PlayerRow from './player-row';
+import PlayerRow, { ACTION_BADGE_MAP } from './player-row';
 import { StaleGameModal } from './stale-game-modal';
 import { useNotifications } from '@/app/games/poker/lib/providers/notification-provider';
 import { usePlayerNotifications } from '@/app/games/poker/lib/providers/player-notification-provider';
@@ -16,7 +16,7 @@ import { useScreenOrientation } from '@/app/games/lib/hooks/use-screen-orientati
 import PreJoinPlayerRow from './pre-join-player-row';
 import { DEAL_INTERVAL_MS } from './player-row';
 
-const ACTION_TYPES = new Set(['player_bet', 'player_raise', 'player_call', 'player_check', 'player_fold', 'player_all_in']);
+const ACTION_TYPES = new Set(Object.keys(ACTION_BADGE_MAP));
 
 const MAX_SLOTS = 5;
 
@@ -165,6 +165,11 @@ const isLandscape = useScreenOrientation() === 'landscape';
         return { type: 'player' as const, slotIndex: i, player };
     }), [players]);
 
+    const humanSlots = useMemo(
+        () => slots.filter(s => s.type === 'player' && !s.player.isAI),
+        [slots]
+    );
+
     const slotElements = useMemo(() => slots.map(slot => {
         if (slot.type === 'empty') return null;
         const isCurrentUser = user?.id === slot.player.id;
@@ -177,7 +182,6 @@ const isLandscape = useScreenOrientation() === 'landscape';
         const slotScale = isCurrentTurn ? 1.15 : hasActiveTurn ? 0.85 : 1.0;
         // Visual order: humans left-to-right, AI always on the right (ml-auto).
         // Derive left/center/right origin from visual rank among non-AI slots.
-        const humanSlots = slots.filter(s => s.type === 'player' && !s.player.isAI);
         const humanRank = humanSlots.findIndex(s => s.type === 'player' && s.player.id === slot.player.id);
         const slotAlign = slot.player.isAI ? 'right' : humanRank === 0 ? 'left' : humanRank === humanSlots.length - 1 ? 'right' : 'center';
         const slotOrigin = slotAlign === 'left' ? 'left top' : slotAlign === 'right' ? 'right top' : 'center top';
@@ -202,7 +206,7 @@ const isLandscape = useScreenOrientation() === 'landscape';
                 />
             </div>
         );
-    }), [slots, user?.id, dealerButtonPosition, winningIds, cardsDealt, getPlayerNotification, winnerMessage, locked, currentPlayerIndex, players.length]);
+    }), [slots, humanSlots, user?.id, dealerButtonPosition, winningIds, cardsDealt, getPlayerNotification, winnerMessage, locked, currentPlayerIndex, players.length]);
 
     return (
         <div
