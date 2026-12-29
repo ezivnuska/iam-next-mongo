@@ -2,10 +2,27 @@
 
 import clsx from 'clsx';
 import { useMemo, useState, useEffect } from 'react';
+import {
+    ChevronDoubleUpIcon,
+    CheckIcon,
+    ChevronUpIcon,
+    ArrowUpIcon,
+    XMarkIcon,
+} from '@heroicons/react/24/outline';
 import { useGameState, usePlayers, usePokerActions } from '@/app/games/poker/lib/providers/poker-provider';
 import { useScreenOrientation } from '@/app/games/lib/hooks/use-screen-orientation';
 import type { Card, Player } from '@/app/games/poker/lib/definitions/poker';
 import Hand from './player-hand';
+
+type ActionBadgeEntry = { icon: React.ComponentType<React.SVGProps<SVGSVGElement>>; badge: string };
+const ACTION_BADGE_MAP: Record<string, ActionBadgeEntry> = {
+    player_bet:    { icon: ArrowUpIcon,         badge: 'bg-orange-500 ring-orange-400 text-white' },
+    player_raise:  { icon: ArrowUpIcon,         badge: 'bg-orange-500 ring-orange-400 text-white' },
+    player_call:   { icon: ChevronUpIcon,       badge: 'bg-blue-500 ring-blue-500 text-white' },
+    player_check:  { icon: CheckIcon,           badge: 'bg-green-500 ring-green-500 text-white' },
+    player_fold:   { icon: XMarkIcon,           badge: 'bg-red-500 ring-red-500 text-white' },
+    player_all_in: { icon: ChevronDoubleUpIcon, badge: 'bg-red-500 ring-red-500 text-white' },
+};
 
 const HIDDEN_HAND: Card[] = [
     { id: 'ph-0', type: 0, suit: 'spades', color: '', label: '', symbol: '' },
@@ -25,6 +42,8 @@ interface PlayerRowProps {
     cardsDealt?: boolean;
     seatIndex: number;
     showResult?: boolean;
+    align?: 'left' | 'center' | 'right';
+    actionType?: string | null;
 }
 
 export default function PlayerRow({
@@ -37,11 +56,14 @@ export default function PlayerRow({
     cardsDealt,
     seatIndex,
     showResult = false,
+    align = 'center',
+    actionType,
 }: PlayerRowProps) {
     const { winner, locked } = useGameState();
     const { players } = usePlayers();
     const { playSound, scheduleLeaveAfterRound } = usePokerActions();
-    const handScale = useScreenOrientation() === 'landscape' ? 'scale-[0.81]' : 'scale-90';
+    const isLandscape = useScreenOrientation() === 'landscape';
+    const handScale = isLandscape ? 'scale-[0.81]' : 'scale-90';
 
     const [revealed, setRevealed] = useState(false);
 
@@ -81,13 +103,23 @@ export default function PlayerRow({
             className,
         )}>
             {/* Row 1: username + chip count; chip count on left for AI/5th slot */}
-            <div className={clsx('flex items-center justify-between pb-1 min-w-0 w-full', reverse && 'flex-row-reverse')}>
+            <div className={clsx(
+                'pb-1 min-w-0 w-full gap-1',
+                isLandscape
+                    ? clsx('flex items-center justify-between', reverse && 'flex-row-reverse')
+                    : clsx('flex flex-col', align === 'left' ? 'items-start' : align === 'right' ? 'items-end' : 'items-center'),
+            )}>
                 <span className='text-sm font-semibold text-white truncate min-w-0'>{player.username}</span>
-                {player.isAllIn && !winner ? (
-                    <span className='flex-1 text-center text-white px-1 bg-red-500 rounded text-[10px] font-bold leading-tight'>ALL-IN</span>
-                ) : (
-                    <span className='flex-1 text-center text-sm font-bold text-yellow-400'>{player.chipCount}</span>
-                )}
+                <div className={clsx('flex flex-1 items-center gap-1', !reverse && 'flex-row-reverse', isDealer && locked ? 'justify-between' : 'justify-end')}>
+                    {isDealer && locked && (
+                        <span className='w-7 h-7 rounded-full bg-orange-500 text-black text-sm font-bold flex items-center justify-center leading-none'>D</span>
+                    )}
+                    {player.isAllIn && !winner ? (
+                        <span className='text-white px-1 bg-red-500 rounded text-[10px] font-bold leading-tight'>ALL-IN</span>
+                    ) : (
+                        <span className='text-sm font-bold text-yellow-400'>{player.chipCount}</span>
+                    )}
+                </div>
             </div>
             {/* Row 2: hand + absolutely positioned dealer badge */}
             <div className={clsx(
@@ -108,14 +140,18 @@ export default function PlayerRow({
                         <div className='h-28' />
                     )}
                 </div>
-                {isDealer && locked && (
-                    <span className={clsx(
-                        'absolute bottom-0 w-7 h-7 rounded-full bg-orange-500 text-black text-sm font-bold flex items-center justify-center leading-none',
-                        reverse && player.isAI && players.length >= 3 ? 'left-1/2 -translate-x-1/2'
-                        : reverse ? 'left-0'
-                        : 'right-0',
-                    )}>D</span>
-                )}
+
+                {actionType && ACTION_BADGE_MAP[actionType] && (() => {
+                    const { icon: Icon, badge } = ACTION_BADGE_MAP[actionType];
+                    const pos = align === 'left' ? 'bottom-0 right-0'
+                        : align === 'right' ? 'bottom-0 left-0'
+                        : 'bottom-0 left-1/2 -translate-x-1/2';
+                    return (
+                        <span className={clsx('absolute w-9 h-9 rounded-full ring-1 flex items-center justify-center', pos, badge)}>
+                            <Icon className='size-5' />
+                        </span>
+                    );
+                })()}
             </div>
             {isCurrentUser && (
                 <button

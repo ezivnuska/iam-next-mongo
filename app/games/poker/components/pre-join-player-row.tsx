@@ -1,29 +1,29 @@
 'use client';
 
-import { UserAvatar } from '@iam/ui';
+import clsx from 'clsx';
 import { useUser } from '@/app/lib/providers/user-provider';
 import { usePokerBalance } from '@/app/games/poker/lib/hooks/use-poker-balance';
+import { useScreenOrientation } from '@/app/games/lib/hooks/use-screen-orientation';
 
 export default function PreJoinPlayerRow() {
   const { user } = useUser();
   const chipCount = usePokerBalance();
+  const isLandscape = useScreenOrientation() === 'landscape';
 
   if (!user) return null;
 
   return (
-    <div className='poker-player-row flex flex-col w-[144px]'>
-      <div className='opacity-60 flex gap-3 p-2 rounded-lg shadow-[0_0_8px_3px_rgb(107_114_128_/_0.5)]'>
-        <div className='w-12 h-12'>
-          <UserAvatar username={user.username} />
-        </div>
-        <div className='flex flex-col min-w-0 flex-1'>
-          <span className='text-base font-medium truncate text-white'>{user.username}</span>
-          <span className='text-base font-bold text-yellow-400'>
-            {chipCount ?? '…'}
-          </span>
-        </div>
+    <div className='poker-player-row flex flex-col w-[30%] min-w-0 px-2'>
+      <div className={clsx(
+        'pb-1 min-w-0 w-full',
+        isLandscape
+          ? 'flex items-center justify-between'
+          : 'flex flex-col items-start',
+      )}>
+        <span className='text-sm font-semibold text-white truncate min-w-0'>{user.username}</span>
+        <span className={clsx('text-sm font-bold text-yellow-400', isLandscape && 'flex-1 text-center')}>{chipCount ?? '…'}</span>
       </div>
-      <div className='h-28' />
+      <div className='h-28 opacity-60' />
     </div>
   );
 }

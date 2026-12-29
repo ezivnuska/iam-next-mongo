@@ -176,9 +176,9 @@ export default function PokerTableList({
         if (slot.type === 'empty') return null;
         const isCurrentUser = user?.id === slot.player.id;
         const stateClasses = clsx({ 'opacity-50': slot.player.isAway || slot.player.folded });
-        const actionEntry = isCurrentUser || slot.player.isAllIn
-            ? undefined
-            : ACTION_MAP[getPlayerNotification(slot.player.id)?.message ?? ''];
+        const actionType = slot.player.isAllIn
+            ? null
+            : getPlayerNotification(slot.player.id)?.message ?? null;
         const hasActiveTurn = locked && currentPlayerIndex >= 0 && currentPlayerIndex < players.length;
         const isCurrentTurn = locked && currentPlayerIndex === slot.slotIndex;
         const slotScale = isCurrentTurn ? 1.15 : hasActiveTurn ? 0.85 : 1.0;
@@ -186,15 +186,12 @@ export default function PokerTableList({
         // Derive left/center/right origin from visual rank among non-AI slots.
         const humanSlots = slots.filter(s => s.type === 'player' && !s.player.isAI);
         const humanRank = humanSlots.findIndex(s => s.type === 'player' && s.player.id === slot.player.id);
-        const slotOrigin = slot.player.isAI
-            ? 'right top'
-            : humanRank === 0 ? 'left top'
-            : humanRank === humanSlots.length - 1 ? 'right top'
-            : 'center top';
+        const slotAlign = slot.player.isAI ? 'right' : humanRank === 0 ? 'left' : humanRank === humanSlots.length - 1 ? 'right' : 'center';
+        const slotOrigin = slotAlign === 'left' ? 'left top' : slotAlign === 'right' ? 'right top' : 'center top';
         return (
             <div
                 key={slot.player.id}
-                className={clsx('w-[30%] min-w-0 flex flex-col items-center justify-start transition-transform duration-300', { 'ml-auto': slot.player.isAI })}
+                className={clsx('w-[30%] min-w-0 flex flex-col items-center justify-start transition-transform duration-300 px-2', { 'ml-auto': slot.player.isAI })}
                 style={{ transform: `scale(${slotScale})`, transformOrigin: slotOrigin }}
             >
                 <PlayerRow
@@ -202,19 +199,15 @@ export default function PokerTableList({
                     isCurrentUser={isCurrentUser}
                     isDealer={slot.slotIndex === dealerButtonPosition}
                     className={stateClasses}
+                    align={slotAlign}
+                    actionType={actionType}
                     reverse={slot.player.isAI || (players.length === 5 && slot.slotIndex === 4)}
                     winningIds={winningIds}
                     cardsDealt={cardsDealt}
                     seatIndex={slot.slotIndex}
                     showResult={!!winnerMessage}
                 />
-                <div className='h-5 flex items-center justify-center'>
-                    {actionEntry && (
-                        <span className={clsx('text-[10px] font-medium px-1.5 py-0.5 rounded', actionEntry.badge)}>
-                            {actionEntry.label}
-                        </span>
-                    )}
-                </div>
+
             </div>
         );
     }), [slots, user?.id, dealerButtonPosition, winningIds, cardsDealt, getPlayerNotification, winnerMessage, locked, currentPlayerIndex, players.length]);
