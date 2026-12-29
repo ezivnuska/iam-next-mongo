@@ -8,7 +8,7 @@ import { useSetTitle, useSetScreenLayout, useSetHeaderExtra } from '@/app/games/
 import WatcherCount from './watcher-count';
 import { usePlayers, useGameState, usePokerActions, useViewers } from '@/app/games/poker/lib/providers/poker-provider';
 import { useUser } from '@/app/lib/providers/user-provider';
-import { loadGuestCredentials, clearGuestCredentials } from '@/app/games/poker/lib/utils/guest-utils';
+import { loadGuestCredentials, clearGuestCredentials, generateGuestUsername, saveGuestCredentials } from '@/app/games/poker/lib/utils/guest-utils';
 import { useSocket } from '@/app/lib/providers/socket-provider';
 import { SOCKET_EVENTS } from '@/app/lib/socket/events';
 import type { User } from '@/app/lib/definitions';
@@ -52,9 +52,14 @@ export default function PokerTable() {
           return;
         }
 
+        const validUsername = /^[a-zA-Z0-9_-]{2,20}$/.test(stored.username)
+          ? stored.username
+          : generateGuestUsername();
+        if (validUsername !== stored.username) saveGuestCredentials(stored.id, validUsername);
+
         const guestUser: User = {
           id: stored.id,
-          username: stored.username,
+          username: validUsername,
           email: '',
           role: UserRole.User,
           bio: '',
