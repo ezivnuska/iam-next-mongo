@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useState, useEffect, useCallback } from 'react';
+import { memo, useState, useEffect, useCallback, useMemo } from 'react';
 import {
     ChevronDoubleUpIcon,
     CheckIcon,
@@ -33,7 +33,7 @@ function PlayerControlsBar({ enabled, onActionTaken, message, potEnabled = true 
     const { players } = usePlayers();
     const { currentBet, actionTimer, currentPlayerIndex, stage, locked } = useGameState();
     const { placeBet, fold, setTurnTimerAction, clearTimerOptimistically, playSound, joinGame } = usePokerActions();
-    const { user } = useUser();
+    const { user, setUser } = useUser();
     const { isActionProcessing } = useProcessing();
     const { gameId } = useViewers();
     const { isConnected, isRegistered } = useSocket();
@@ -43,7 +43,6 @@ function PlayerControlsBar({ enabled, onActionTaken, message, potEnabled = true 
     const canJoin = !isUserInGame && !!gameId && players.length < 5 && socketReady && !locked;
 
     const [showGuestModal, setShowGuestModal] = useState(false);
-    const { setUser } = useUser();
 
     const handleJoin = useCallback(() => {
         if (!gameId) return;
@@ -124,7 +123,7 @@ function PlayerControlsBar({ enabled, onActionTaken, message, potEnabled = true 
         }
     };
 
-    const actions = [
+    const actions = useMemo(() => [
         {
             id: 'all_in' as PokerAction,
             icon: ChevronDoubleUpIcon,
@@ -165,7 +164,7 @@ function PlayerControlsBar({ enabled, onActionTaken, message, potEnabled = true 
             colorActive: 'bg-red-500/25 ring-red-400 text-red-300',
             colorInactive: 'bg-red-500/15 ring-red-500/30 text-red-300/70 hover:bg-red-500/25 hover:text-red-300',
         },
-    ] as const;
+    ] as const, [enabled, isActionProcessing, hasBetToCall, canCheck, currentBet, betRaiseAmount, playerChipCount, isPlayerAllIn]);
 
     return (
         <div className='flex flex-col items-center justify-center w-full px-2 py-1 gap-1'>
@@ -225,13 +224,12 @@ function PlayerControlsBar({ enabled, onActionTaken, message, potEnabled = true 
                 <MessagePill message={message} />
             </div>
 
-        <GuestUsernameModal
-            isOpen={showGuestModal}
-            onClose={() => setShowGuestModal(false)}
-            onSubmit={handleGuestSubmit}
-            isGameLocked={locked}
-        />
-
+            <GuestUsernameModal
+                isOpen={showGuestModal}
+                onClose={() => setShowGuestModal(false)}
+                onSubmit={handleGuestSubmit}
+                isGameLocked={locked}
+            />
         </div>
     );
 }
