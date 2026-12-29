@@ -26,7 +26,7 @@ interface PlayerControlsBarProps {
 
 function PlayerControlsBar({ enabled, onActionTaken, message }: PlayerControlsBarProps) {
   const { players } = usePlayers();
-  const { currentBet, actionTimer, currentPlayerIndex, stage, locked } = useGameState();
+  const { currentBet, actionTimer, currentPlayerIndex, stage, locked, winner } = useGameState();
   const { placeBet, fold, setTurnTimerAction, clearTimerOptimistically, playSound, scheduleLeaveAfterRound } = usePokerActions();
   const { user } = useUser();
   const { isActionProcessing } = useProcessing();
@@ -166,7 +166,7 @@ function PlayerControlsBar({ enabled, onActionTaken, message }: PlayerControlsBa
           })}
         </div>
 
-        {isUserInGame && (locked ? (
+        {isUserInGame && (locked && !winner ? (
           <Pot onClick={enabled ? handleGo : undefined} />
         ) : (
           <button
