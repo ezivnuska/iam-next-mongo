@@ -1,9 +1,5 @@
-// app/lib/providers/poker/poker-state-updaters.ts
-
 import type { Player, Card, Bet, GameStageProps, SerializedActionTimer } from '@/app/games/poker/lib/definitions/poker';
 import type { PokerStateUpdatePayload, PokerWinner } from '@/app/lib/socket/events';
-
-// ============= State Updater Factory Functions =============
 
 export interface StateSetters {
   setGameId: (id: string | null) => void;
@@ -60,7 +56,6 @@ export const createUpdateGameState = (
   setDealerButtonPosition: (position: number) => void
 ) => {
   return (state: PokerStateUpdatePayload) => {
-    // Extract game ID if present
     if (state._id) {
       updateGameId(state._id.toString());
     }
@@ -74,7 +69,6 @@ export const createUpdateGameState = (
     if (state.actionTimer !== undefined) {
       setActionTimer(state.actionTimer as SerializedActionTimer);
     }
-    // Set dealer button position if present in state
     if (state.dealerButtonPosition !== undefined) {
       setDealerButtonPosition(state.dealerButtonPosition);
     }
