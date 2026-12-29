@@ -90,7 +90,7 @@ export default function PlayerRow({
     || (!isCurrentUser && locked && cardsDealt)
     || (revealHand && hasRealCards);
 
-  const handCards = faceUp || isCurrentUser ? player.hand : HIDDEN_HAND;
+  const handCards = faceUp ? player.hand : HIDDEN_HAND;
 
   const actionBadge = actionType ? ACTION_BADGE_MAP[actionType] ?? null : null;
   const actionBadgePos = align === 'left' ? 'bottom-0 right-0'
@@ -104,7 +104,7 @@ export default function PlayerRow({
 
   return (
     <div className={clsx(
-      'poker-player-row relative flex flex-col w-fit min-w-0 overflow-hidden',
+      'poker-player-row relative flex flex-col w-fit min-w-0',
       className,
     )}>
       <div className={clsx('flex items-start gap-1 pb-1 min-w-0 w-full', reverse && 'flex-row-reverse')}>
