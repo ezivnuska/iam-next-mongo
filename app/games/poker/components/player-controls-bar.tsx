@@ -166,16 +166,16 @@ function PlayerControlsBar({ enabled, onActionTaken, message }: PlayerControlsBa
           })}
         </div>
 
-        {locked ? (
+        {isUserInGame && (locked ? (
           <Pot onClick={enabled ? handleGo : undefined} />
-        ) : isUserInGame ? (
+        ) : (
           <button
             onClick={scheduleLeaveAfterRound}
             className='text-[10px] text-white/30 hover:text-white/70 transition-colors shrink-0'
           >
             Leave
           </button>
-        ) : null}
+        ))}
         <MessagePill message={message} />
       </div>
     </div>
