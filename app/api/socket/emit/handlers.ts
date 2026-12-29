@@ -68,8 +68,10 @@ export async function handleJoinGame(body: SignalBody): Promise<NextResponse> {
         }
     }
 
+    console.log(`[handleJoinGame] gameId=${gameId} userId=${validatedUserId} username=${validatedUsername}`)
     const { handlePlayerJoin } = await import('@/app/games/poker/lib/server/actions/poker-game-controller')
     const result = await handlePlayerJoin(gameId, validatedUserId, validatedUsername)
+    console.log(`[handleJoinGame] result.success=${result.success} error=${result.error}`)
 
     if (!result.success) {
         const msg = result.error || 'Failed to join game'

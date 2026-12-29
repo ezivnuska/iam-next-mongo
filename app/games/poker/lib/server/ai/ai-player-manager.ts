@@ -128,12 +128,12 @@ async function executeAIAction(gameId: string): Promise<void> {
         break;
 
       case 'call':
-        await placeBetController(gameId, currentPlayer.id, currentBet);
+        await placeBetController(gameId, currentPlayer.id, Math.min(currentBet, currentPlayer.chipCount));
         break;
 
       case 'bet':
       case 'raise':
-        await placeBetController(gameId, currentPlayer.id, decision.amount);
+        await placeBetController(gameId, currentPlayer.id, Math.min(decision.amount, currentPlayer.chipCount));
         break;
 
       case 'all-in':

@@ -30,6 +30,27 @@ export async function addPlayer(
 
     // Check if game is locked - if so, add to queue instead
     if (game.locked) {
+      // If the game is stuck (locked with <2 players — safety-reset timer was lost after a
+      // server restart), kick a recovery regardless of whether this player is new or already
+      // queued, so the queue eventually gets processed.
+      if (game.players.length < 2) {
+        console.log('[addPlayer] stuck game (locked, <2 players) — scheduling recovery');
+        setTimeout(async () => {
+          try {
+            const freshGame = await PokerGame.findById(gameId);
+            if (!freshGame?.locked) {
+              console.log('[addPlayer] recovery: game already unlocked, skipping');
+              return;
+            }
+            console.log('[addPlayer] running resetGameForNextRound for stuck game');
+            const { StageManager } = await import('../flow/stage-manager');
+            await StageManager.resetGameForNextRound(freshGame);
+          } catch (e) {
+            console.error('[addPlayer] stuck-game recovery failed:', e);
+          }
+        }, 50);
+      }
+
       // Check if player already in queue
       const alreadyQueued = game.queuedPlayers?.some((p: { id: string }) => p.id === user.id);
       if (alreadyQueued) {
@@ -217,9 +238,14 @@ export async function handlePlayerJoin(
       actionHistory: serializedState.actionHistory || [],
     });
 
-    if (updatedGame && updatedGame.players.length >= 2 && !updatedGame.locked) {
-      const { queuePlayerJoinedNotification } = await import('../notifications/notification-queue-manager');
-      await queuePlayerJoinedNotification(gameId);
+    console.log(`[HandlePlayerJoin] playerCount=${updatedGame?.players.length} locked=${updatedGame?.locked} skipLockTimeReset=${options.skipLockTimeReset}`);
+    // Only start the game-starting countdown on a direct join (not when processing the queue —
+    // resetGameForNextRound calls queueGameStartingNotification itself after all queued players
+    // have been added, so triggering it here too would cause a double countdown).
+    if (!options.skipLockTimeReset && updatedGame && updatedGame.players.length >= 2 && !updatedGame.locked) {
+      console.log('[HandlePlayerJoin] → queueGameStartingNotification');
+      const { queueGameStartingNotification } = await import('../notifications/notification-queue-manager');
+      await queueGameStartingNotification(gameId);
     }
 
     return { success: true, gameState: serializedState };

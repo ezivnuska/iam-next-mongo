@@ -60,6 +60,7 @@ export async function resetGameStartingOnPlayerLeave(gameId: string): Promise<vo
 }
 
 export async function queueGameStartingNotification(gameId: string): Promise<void> {
+  console.log(`[NQM] queueGameStartingNotification called, processing=${processingGames.has(gameId)}, queueLen=${gameQueues.get(gameId)?.length ?? 0}`);
 
   if (!gameQueues.has(gameId)) {
     gameQueues.set(gameId, []);
@@ -72,10 +73,16 @@ export async function queueGameStartingNotification(gameId: string): Promise<voi
       type: 'game_starting',
       gameId,
     });
+    console.log('[NQM] game_starting item added to queue');
+  } else {
+    console.log('[NQM] game_starting already in queue, skipping');
   }
 
   if (!processingGames.has(gameId)) {
+    console.log('[NQM] starting processQueue');
     processQueue(gameId);
+  } else {
+    console.log('[NQM] processQueue already running');
   }
 }
 
@@ -133,15 +140,18 @@ async function processQueue(gameId: string): Promise<void> {
 
       // If cancelled, skip the game lock scheduling and continue to next notification
       if (cancelled) {
+        console.log('[NQM] countdown cancelled, skipping lock');
         continue;
       }
 
       // Check if new items were added to queue during countdown (player joined/left)
       // If so, skip scheduling lock - a new game_starting will handle it
       if (queue.length > 0) {
+        console.log(`[NQM] queue has ${queue.length} items after countdown, skipping lock`);
         continue;
       }
 
+      console.log('[NQM] countdown complete, scheduling lock');
       const { PokerGame } = await import('../../models/poker-game');
       const game = await PokerGame.findById(gameId);
 
@@ -151,6 +161,9 @@ async function processQueue(gameId: string): Promise<void> {
         game.lockTime = lockTime;
         await game.save();
         scheduleGameLock(gameId, lockTime);
+        console.log('[NQM] scheduleGameLock called');
+      } else {
+        console.log(`[NQM] lock skipped: game=${!!game} locked=${game?.locked}`);
       }
 
     }
