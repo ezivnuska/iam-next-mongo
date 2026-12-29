@@ -1,5 +1,3 @@
-// app/poker/lib/hooks/use-action-timer-percentage.ts
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -9,24 +7,15 @@ const TIMER_UPDATE_INTERVAL = 100; // ms
 
 export function useActionTimerPercentage(
   actionTimer: SerializedActionTimer | undefined,
-  targetPlayerId?: string
 ): number {
   const [timePercentage, setTimePercentage] = useState(0);
 
   useEffect(() => {
-    // Reset percentage if timer is not active or paused
     if (!actionTimer || actionTimer.isPaused) {
       setTimePercentage(0);
       return;
     }
 
-    // If targetPlayerId is provided, only show timer for matching player
-    if (targetPlayerId && actionTimer.targetPlayerId !== targetPlayerId) {
-      setTimePercentage(0);
-      return;
-    }
-
-    // Calculate initial percentage
     if (!actionTimer.duration || actionTimer.duration <= 0) {
       setTimePercentage(0);
       return;
@@ -45,15 +34,11 @@ export function useActionTimerPercentage(
     const interval = setInterval(() => {
       const newPercentage = calculatePercentage();
       setTimePercentage(newPercentage);
-
-      // Stop updating when time runs out
-      if (newPercentage <= 0) {
-        clearInterval(interval);
-      }
+      if (newPercentage <= 0) clearInterval(interval);
     }, TIMER_UPDATE_INTERVAL);
 
     return () => clearInterval(interval);
-  }, [actionTimer, targetPlayerId]);
+  }, [actionTimer]);
 
   return timePercentage;
 }
