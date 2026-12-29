@@ -5,26 +5,13 @@
 import { useState, useEffect } from 'react';
 import type { SerializedActionTimer } from '../definitions/poker';
 
-/**
- * Custom hook to calculate and track the timer percentage for action timers
- *
- * @param actionTimer - The action timer object from game state
- * @param targetPlayerId - Optional player ID to match against timer's targetPlayerId
- * @returns The current percentage (0-100) of remaining time
- *
- * @example
- * // For a specific player
- * const percentage = useActionTimerPercentage(actionTimer, player.id);
- *
- * @example
- * // For any active timer (no player filter)
- * const percentage = useActionTimerPercentage(actionTimer);
- */
+const TIMER_UPDATE_INTERVAL = 100; // ms
+
 export function useActionTimerPercentage(
   actionTimer: SerializedActionTimer | undefined,
   targetPlayerId?: string
 ): number {
-  const [timePercentage, setTimePercentage] = useState<number>(0);
+  const [timePercentage, setTimePercentage] = useState(0);
 
   useEffect(() => {
     // Reset percentage if timer is not active or paused
@@ -55,8 +42,6 @@ export function useActionTimerPercentage(
 
     setTimePercentage(calculatePercentage());
 
-    // Update percentage every 100ms for smooth animation
-    const TIMER_UPDATE_INTERVAL = 100; // ms
     const interval = setInterval(() => {
       const newPercentage = calculatePercentage();
       setTimePercentage(newPercentage);
