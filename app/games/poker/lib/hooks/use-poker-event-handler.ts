@@ -1,5 +1,3 @@
-// app/poker/lib/hooks/use-poker-event-handler.ts
-
 'use client';
 
 import { useEffect, useRef } from 'react';
