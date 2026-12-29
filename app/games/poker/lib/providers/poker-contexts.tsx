@@ -1,12 +1,8 @@
-// app/lib/providers/poker/poker-contexts.tsx
-
 'use client';
 
 import { createContext } from 'react';
 import type { GameStageProps, Player, Card, Bet, SerializedActionTimer } from '@/app/games/poker/lib/definitions/poker';
 import type { PokerSoundType } from '../hooks/use-poker-sounds';
-
-// ============= Context Interfaces =============
 
 export interface GameStateContextValue {
   stage: number;
@@ -67,8 +63,6 @@ export interface ProcessingContextValue {
     playerId: string;
   } | null;
 }
-
-// ============= Create Contexts =============
 
 export const GameStateContext = createContext<GameStateContextValue | undefined>(undefined);
 export const PotContext = createContext<PotContextValue | undefined>(undefined);
