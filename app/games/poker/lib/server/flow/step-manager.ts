@@ -563,12 +563,17 @@ async function executeDetermineWinner(gameId: string): Promise<number> {
   const game = await PokerGame.findById(gameId);
   if (!game) return 0;
 
-  const { StageManager } = await import('./stage-manager');
-  await StageManager.endGame(game);
+  // If winner is already set this is a retry after a partial save failure.
+  // Don't call endGame again (would double-emit the winner notification);
+  // just complete requirements and advance normally.
+  if (!game.winner) {
+    const { StageManager } = await import('./stage-manager');
+    await StageManager.endGame(game);
+  }
 
   await completeRequirements(gameId, [RequirementType.WINNER_DETERMINED, RequirementType.NOTIFICATION_COMPLETE]);
 
-  return POKER_GAME_CONFIG.WINNER_NOTIFICATION_DURATION_MS;
+  return game.winner ? POKER_GAME_CONFIG.WINNER_NOTIFICATION_DURATION_MS : 0;
 }
 
 /**
@@ -588,7 +593,10 @@ async function executeResetGame(gameId: string): Promise<number> {
   const { PokerGame } = await import('../../models/poker-game');
   const game = await PokerGame.findById(gameId);
 
-  if (game && game.winner) {
+  // Only reset if the game is still locked (winner set, hand in progress).
+  // If locked=false the round was already reset by the client signal or a prior
+  // step-5 execution — running again would cause a duplicate countdown.
+  if (game && game.winner && game.locked) {
     const { StageManager } = await import('./stage-manager');
     await StageManager.resetGameForNextRound(game);
   }

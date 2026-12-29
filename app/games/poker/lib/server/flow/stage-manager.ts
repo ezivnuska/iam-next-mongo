@@ -281,7 +281,8 @@ export class StageManager {
       pendingResetTimers.delete(gameId);
       try {
         const freshGame = await PokerGame.findById(gameId);
-        if (!freshGame?.winner) return; // already reset by client signal
+        // If winner is gone or game is already unlocked, a prior reset already ran — skip.
+        if (!freshGame?.winner || !freshGame.locked) return;
         const totalWithQueued = freshGame.players.length + (freshGame.queuedPlayers?.length ?? 0);
         if (totalWithQueued >= 2) {
           await StageManager.resetGameForNextRound(freshGame);
