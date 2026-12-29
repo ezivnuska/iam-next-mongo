@@ -1,9 +1,13 @@
 'use client';
 
 import clsx from 'clsx';
-import { useMemo, useEffect, useState } from 'react';
+import { useMemo, useEffect, useState, useRef, useCallback } from 'react';
 import { usePlayers, useGameState, useViewers, usePokerActions } from '@/app/games/poker/lib/providers/poker-provider';
 import { useUser } from '@/app/lib/providers/user-provider';
+import { useSocket } from '@/app/lib/providers/socket-provider';
+import { SOCKET_EVENTS } from '@/app/lib/socket/events';
+import type { PokerNotificationPayload } from '@/app/lib/socket/events';
+import { GameStage } from '@/app/games/poker/lib/definitions/poker';
 import { evaluateHand } from '@/app/games/poker/lib/utils/poker';
 import CommunalCards from './communal-cards';
 import PokerCenterOverlay from './poker-center-overlay';
@@ -21,26 +25,82 @@ const ACTION_TYPES = new Set(Object.keys(ACTION_BADGE_MAP));
 const MAX_SLOTS = 5;
 
 interface PokerTableListProps {
-  showPlayerControls: boolean;
-  onActionTaken: () => void;
-  showStaleModal: boolean;
-  onStaleReset: () => void;
-  canJoin: boolean;
   theme?: 'default' | 'neumorph';
 }
 
-export default function PokerTableList({
-  showPlayerControls,
-  onActionTaken,
-  showStaleModal,
-  onStaleReset,
-  canJoin,
-  theme,
-}: PokerTableListProps) {
+export default function PokerTableList({ theme }: PokerTableListProps) {
   const { players } = usePlayers();
-  const { locked, dealerButtonPosition, winner, communalCards, actionTimer, leaveAfterRound, currentPlayerIndex, stage } = useGameState();
+  const { locked, dealerButtonPosition, winner, communalCards, actionTimer, leaveAfterRound, currentPlayerIndex, stage, canPlayerAct } = useGameState();
   const { currentNotification } = useNotifications();
+  const { gameId } = useViewers();
+  const { user } = useUser();
+  const { playSound } = usePokerActions();
+  const { socket, isConnected } = useSocket();
 
+  usePokerEventHandler(gameId);
+
+  const isLandscape = useScreenOrientation() === 'landscape';
+  const { showPlayerNotification, getPlayerNotification, clearAllPlayerNotifications } = usePlayerNotifications();
+
+  const isUserInGame = useMemo(() => players.some(p => p.id === user?.id), [players, user?.id]);
+  const canJoin = !isUserInGame && !!gameId && players.length < 5 && isConnected && !locked;
+
+  // ── Action tracking ──────────────────────────────────────────────────────
+  const [actionTriggered, setActionTriggered] = useState(false);
+  const handleActionTaken = useCallback(() => setActionTriggered(true), []);
+
+  useEffect(() => {
+    setActionTriggered(false);
+  }, [currentPlayerIndex, stage]);
+
+  const showPlayerControls = locked && canPlayerAct && !actionTriggered && !winner && stage < GameStage.Showdown;
+
+  // Hide controls when timer fires the action for the current user
+  useEffect(() => {
+    if (!socket || !user?.id) return;
+    const handleTimerAction = (payload: PokerNotificationPayload) => {
+      if (payload.timerTriggered && payload.playerId === user.id) setActionTriggered(true);
+    };
+    socket.on(SOCKET_EVENTS.POKER_NOTIFICATION, handleTimerAction);
+    return () => { socket.off(SOCKET_EVENTS.POKER_NOTIFICATION, handleTimerAction); };
+  }, [socket, user?.id]);
+
+  // ── Stale game reset ─────────────────────────────────────────────────────
+  const [showStaleModal, setShowStaleModal] = useState(false);
+  const handleStaleReset = useCallback(() => window.location.reload(), []);
+
+  useEffect(() => {
+    if (!socket) return;
+    const handleStale = () => setShowStaleModal(true);
+    socket.on(SOCKET_EVENTS.POKER_GAME_STALE_RESET, handleStale);
+    return () => { socket.off(SOCKET_EVENTS.POKER_GAME_STALE_RESET, handleStale); };
+  }, [socket]);
+
+  // ── Winner notification fallback (page-refresh safety) ───────────────────
+  // On page refresh the client loads state with winner set but the POKER_NOTIFICATION
+  // event never fires, so the onComplete that emits POKER_WINNER_NOTIFICATION_COMPLETE
+  // never runs.  After 1 s, check if a winner notification is actually showing:
+  //   - no → refresh case; unblock the server now
+  //   - yes → normal flow; onComplete will handle it
+  const currentNotificationRef = useRef(currentNotification);
+  useEffect(() => { currentNotificationRef.current = currentNotification; }, [currentNotification]);
+
+  useEffect(() => {
+    if (!winner || !socket || !gameId) return;
+    const t = setTimeout(() => {
+      const notif = currentNotificationRef.current;
+      const isWinnerNotif =
+        notif?.metadata?.notificationType === 'winner_determined' ||
+        notif?.metadata?.notificationType === 'game_tied';
+      if (!isWinnerNotif) {
+        socket.emit(SOCKET_EVENTS.POKER_WINNER_NOTIFICATION_COMPLETE, { gameId });
+      }
+    }, 1000);
+    return () => clearTimeout(t);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [socket, gameId, winner?.winnerId]);
+
+  // ── Board state ──────────────────────────────────────────────────────────
   const winningIds = useMemo(() => {
     if (!winner || winner.isTie || communalCards.length === 0) return undefined;
     const winnerPlayer = players.find(p => p.id === winner.winnerId);
@@ -48,14 +108,6 @@ export default function PokerTableList({
     const bestHand = evaluateHand([...winnerPlayer.hand, ...communalCards]);
     return new Set(bestHand.cards.map(c => `${c.type}-${c.suit}`));
   }, [winner, players, communalCards]);
-
-  const { gameId } = useViewers();
-  usePokerEventHandler(gameId);
-  const { user } = useUser();
-  const { playSound } = usePokerActions();
-
-  const isLandscape = useScreenOrientation() === 'landscape';
-  const { showPlayerNotification, getPlayerNotification, clearAllPlayerNotifications } = usePlayerNotifications();
 
   useEffect(() => {
     clearAllPlayerNotifications();
@@ -224,10 +276,10 @@ export default function PokerTableList({
         blindMessage={blindMessage}
         showPlayerControls={showPlayerControls}
         isWaitingForStart={isWaitingForStart}
-        onActionTaken={onActionTaken}
+        onActionTaken={handleActionTaken}
       />
 
-      {showStaleModal && <StaleGameModal onResetTriggered={onStaleReset} />}
+      {showStaleModal && <StaleGameModal onResetTriggered={handleStaleReset} />}
     </div>
   );
 }

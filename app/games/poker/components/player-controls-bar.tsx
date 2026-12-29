@@ -9,16 +9,12 @@ import {
   XMarkIcon,
 } from '@heroicons/react/24/outline';
 import clsx from 'clsx';
-import { usePlayers, useGameState, usePokerActions, useProcessing, useViewers } from '@/app/games/poker/lib/providers/poker-provider';
+import { usePlayers, useGameState, usePokerActions, useProcessing } from '@/app/games/poker/lib/providers/poker-provider';
 import { useUser } from '@/app/lib/providers/user-provider';
-import { useSocket } from '@/app/lib/providers/socket-provider';
 import { useTimerActionSync } from '@/app/games/poker/lib/hooks/use-timer-action-sync';
 import { POKER_GAME_CONFIG } from '@/app/games/poker/lib/config/poker-constants';
 import Pot from './pot';
-import TimerRing from './timer-ring';
 import MessagePill from './message-pill';
-import GuestUsernameModal from './guest-username-modal';
-import { createGuestUser, saveGuestCredentials } from '@/app/games/poker/lib/utils/guest-utils';
 
 type PokerAction = 'all_in' | 'check' | 'call' | 'bet' | 'fold';
 
@@ -31,37 +27,10 @@ interface PlayerControlsBarProps {
 
 function PlayerControlsBar({ enabled, onActionTaken, message, potEnabled = true }: PlayerControlsBarProps) {
   const { players } = usePlayers();
-  const { currentBet, actionTimer, currentPlayerIndex, stage, locked } = useGameState();
-  const { placeBet, fold, setTurnTimerAction, clearTimerOptimistically, playSound, joinGame } = usePokerActions();
-  const { user, setUser } = useUser();
+  const { currentBet, actionTimer, currentPlayerIndex, stage } = useGameState();
+  const { placeBet, fold, setTurnTimerAction, clearTimerOptimistically, playSound } = usePokerActions();
+  const { user } = useUser();
   const { isActionProcessing } = useProcessing();
-  const { gameId } = useViewers();
-  const { isConnected, isRegistered } = useSocket();
-
-  const isUserInGame = players.some(p => p.id === user?.id);
-  const socketReady = user ? isRegistered : isConnected;
-  const canJoinNow = !isUserInGame && !!gameId && players.length < 5 && socketReady && !locked;
-
-  const [showGuestModal, setShowGuestModal] = useState(false);
-
-  const handleJoin = useCallback(() => {
-    if (!gameId) return;
-    if (!user) { setShowGuestModal(true); return; }
-    if (user.isGuest) joinGame(gameId, user.username);
-    else joinGame(gameId);
-  }, [gameId, user, joinGame]);
-
-  const handleGuestSubmit = useCallback((username: string) => {
-    if (!gameId) return;
-    const guestUser = createGuestUser();
-    guestUser.username = username;
-    saveGuestCredentials(guestUser.id, username);
-    setUser(guestUser);
-    // username is passed explicitly to joinGame as guestUsername, so it
-    // takes priority over any stale captured value — no delay needed.
-    joinGame(gameId, username);
-    setShowGuestModal(false);
-  }, [gameId, setUser, joinGame]);
 
   const hasBetToCall = currentBet !== undefined && currentBet > 0;
   const canCheck = currentBet === undefined || currentBet === 0;
@@ -204,23 +173,10 @@ function PlayerControlsBar({ enabled, onActionTaken, message, potEnabled = true 
             !potEnabled && 'w-0 h-0 overflow-hidden',
           )}
         >
-          {canJoinNow ? (
-            <TimerRing onClick={handleJoin}>
-              <span className='text-white text-sm font-semibold'>Play</span>
-            </TimerRing>
-          ) : (
-            <Pot />
-          )}
+          <Pot />
         </div>
         <MessagePill message={message} />
       </div>
-
-      <GuestUsernameModal
-        isOpen={showGuestModal}
-        onClose={() => setShowGuestModal(false)}
-        onSubmit={handleGuestSubmit}
-        isGameLocked={locked}
-      />
     </div>
   );
 }

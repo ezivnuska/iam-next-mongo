@@ -1,20 +1,18 @@
 'use client';
 
 import clsx from 'clsx';
-import { useMemo, useState, useEffect, useCallback, useRef } from 'react';
+import { useMemo, useState, useEffect, useCallback } from 'react';
 import { PageContent } from '@iam/ui';
 import { SwatchIcon } from '@heroicons/react/24/outline';
 import { useSetTitle, useSetScreenLayout, useSetHeaderExtra } from '@/app/games/lib/providers/title-provider';
 import WatcherCount from './watcher-count';
-import { usePlayers, useGameState, usePokerActions, useViewers, useNotifications } from '@/app/games/poker/lib/providers/poker-provider';
+import { usePlayers, useGameState, usePokerActions, useViewers } from '@/app/games/poker/lib/providers/poker-provider';
 import { useUser } from '@/app/lib/providers/user-provider';
 import { loadGuestCredentials, clearGuestCredentials } from '@/app/games/poker/lib/utils/guest-utils';
 import { useSocket } from '@/app/lib/providers/socket-provider';
 import { SOCKET_EVENTS } from '@/app/lib/socket/events';
-import type { PokerNotificationPayload } from '@/app/lib/socket/events';
 import type { User } from '@/app/lib/definitions';
 import { UserRole } from '@/app/lib/definitions/user';
-import { GameStage } from '@/app/games/poker/lib/definitions/poker';
 import PokerTableList from './poker-table-list';
 
 const GUEST_EXPIRATION_DAYS = 30;
@@ -23,14 +21,12 @@ export default function PokerTable() {
   useSetTitle('Poker');
   useSetScreenLayout('game');
   const { players } = usePlayers();
-  const { stage, locked, currentPlayerIndex, winner, isLoading, canPlayerAct } = useGameState();
+  const { isLoading } = useGameState();
   const { gameId } = useViewers();
   const { leaveGame } = usePokerActions();
   const { user, status, setUser } = useUser();
   const { socket, isConnected } = useSocket();
-  const { currentNotification } = useNotifications();
-  const currentNotificationRef = useRef(currentNotification);
-  useEffect(() => { currentNotificationRef.current = currentNotification; }, [currentNotification]);
+
   // Restore guest user from localStorage on page load (for reconnection after refresh)
   const [guestRestorationComplete, setGuestRestorationComplete] = useState(false);
 
@@ -77,20 +73,6 @@ export default function PokerTable() {
     }
   }, [status, user, setUser]);
 
-  // Listen for stale game reset from server
-  const [showStaleModal, setShowStaleModal] = useState(false);
-
-  useEffect(() => {
-    if (!socket) return;
-    const handleStale = () => setShowStaleModal(true);
-    socket.on(SOCKET_EVENTS.POKER_GAME_STALE_RESET, handleStale);
-    return () => { socket.off(SOCKET_EVENTS.POKER_GAME_STALE_RESET, handleStale); };
-  }, [socket]);
-
-  const handleStaleReset = useCallback(() => window.location.reload(), []);
-
-  const [actionTriggered, setActionTriggered] = useState(false);
-
   const isUserInGame = useMemo(() => players.some(p => p.id === user?.id), [players, user?.id]);
 
   // When a guest player is seated and their localStorage credentials disappear (e.g. DevTools
@@ -122,9 +104,6 @@ export default function PokerTable() {
     });
   }, []);
 
-  const hasOpenSlot = players.length < 5;
-  const canJoin = !isUserInGame && !!gameId && hasOpenSlot && isConnected && !locked;
-
   // Emit poker:watching on mount so the server counts this connection as a viewer
   useEffect(() => {
     if (!socket || !gameId || !isConnected) return;
@@ -147,39 +126,6 @@ export default function PokerTable() {
     socket.on(SOCKET_EVENTS.POKER_WATCHER_COUNT, handleCount);
     return () => { socket.off(SOCKET_EVENTS.POKER_WATCHER_COUNT, handleCount); };
   }, [socket, gameId]);
-
-  useEffect(() => {
-    setActionTriggered(false);
-  }, [currentPlayerIndex, stage]);
-
-  useEffect(() => {
-    if (!socket || !user?.id) return;
-    const handleTimerAction = (payload: PokerNotificationPayload) => {
-      if (payload.timerTriggered && payload.playerId === user.id) setActionTriggered(true);
-    };
-    socket.on(SOCKET_EVENTS.POKER_NOTIFICATION, handleTimerAction);
-    return () => { socket.off(SOCKET_EVENTS.POKER_NOTIFICATION, handleTimerAction); };
-  }, [socket, user?.id]);
-
-  // On page refresh the client loads state with winner set but the POKER_NOTIFICATION
-  // event never fires, so the onComplete that emits POKER_WINNER_NOTIFICATION_COMPLETE
-  // never runs.  After 1 s, check if a winner notification is actually showing:
-  //   - no → refresh case; unblock the server now
-  //   - yes → normal flow; onComplete will handle it
-  useEffect(() => {
-    if (!winner || !socket || !gameId) return;
-    const t = setTimeout(() => {
-      const notif = currentNotificationRef.current;
-      const isWinnerNotif =
-        notif?.metadata?.notificationType === 'winner_determined' ||
-        notif?.metadata?.notificationType === 'game_tied';
-      if (!isWinnerNotif) {
-        socket.emit(SOCKET_EVENTS.POKER_WINNER_NOTIFICATION_COMPLETE, { gameId });
-      }
-    }, 1000);
-    return () => clearTimeout(t);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [socket, gameId, winner?.winnerId]);
 
   const seatedIds = useMemo(() => new Set(players.filter(p => !p.isAI).map(p => p.id)), [players]);
   const displayedWatchers = useMemo(
@@ -206,9 +152,6 @@ export default function PokerTable() {
     [displayedWatchers, isUserInGame, handleThemeToggle, theme]
   );
   useSetHeaderExtra(headerExtraNode);
-
-  const showPlayerControls = locked && canPlayerAct && !actionTriggered && !winner && stage < GameStage.Showdown;
-  const handleActionTaken = useCallback(() => setActionTriggered(true), []);
 
   useEffect(() => {
     const prev = document.body.style.overscrollBehavior;
@@ -238,14 +181,7 @@ export default function PokerTable() {
   return (
     <PageContent scrollable={false}>
       <div className='relative flex flex-col flex-1 min-h-0 min-w-0 px-1 py-1'>
-        <PokerTableList
-          showPlayerControls={showPlayerControls}
-          onActionTaken={handleActionTaken}
-          showStaleModal={showStaleModal}
-          onStaleReset={handleStaleReset}
-          canJoin={canJoin}
-          theme={theme}
-        />
+        <PokerTableList theme={theme} />
       </div>
     </PageContent>
   );
