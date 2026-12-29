@@ -1,4 +1,3 @@
-// Export dealer functions
 export {
   initializeDeck,
   dealPlayerCards,
@@ -7,13 +6,11 @@ export {
   ensureCommunalCardsComplete,
 } from './flow/poker-dealer';
 
-// Export game flow functions
 export {
   savePlayerBalances,
   awardPotToWinners,
 } from './flow/poker-game-flow';
 
-// Export timer management functions
 export {
   startActionTimer,
   clearActionTimer,
@@ -21,7 +18,6 @@ export {
   resumeActionTimer,
 } from './timers/poker-timer-controller';
 
-// Export main controller functions (re-exported for convenience)
 export {
   getGame,
   getUserCurrentGame,

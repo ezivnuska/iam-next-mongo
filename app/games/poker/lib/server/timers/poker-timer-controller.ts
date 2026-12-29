@@ -5,7 +5,6 @@ import { validatePlayerExists } from '@/app/games/poker/lib/utils/player-helpers
 import { withRetry } from '@/app/games/lib/utils/retry';
 import { POKER_RETRY_CONFIG } from '@/app/games/poker/lib/config/poker-constants';
 
-// Store active timer references for cancellation
 // Exported so it can be accessed directly for optimization
 export const activeTimers = new Map<string, NodeJS.Timeout>();
 

@@ -1,4 +1,3 @@
-// Export context types
 export type {
   GameStateContextValue,
   PlayersContextValue,
@@ -6,7 +5,6 @@ export type {
   ActionsContextValue,
 } from './poker-contexts';
 
-// Export contexts (if needed for advanced use cases)
 export {
   GameStateContext,
   PlayersContext,
@@ -14,7 +12,6 @@ export {
   ActionsContext,
 } from './poker-contexts';
 
-// Export hooks
 export {
   useGameState,
   usePlayers,
@@ -22,11 +19,9 @@ export {
   usePokerActions,
 } from './poker-hooks';
 
-// Export custom hooks
 export { usePokerSocketEffects } from './use-poker-socket-effects';
 export type { PokerSocketEffectsDeps } from './use-poker-socket-effects';
 
-// Export state updater types and factories
 export type { StateSetters } from './poker-state-updaters';
 export {
   createResetGameState,
@@ -34,7 +29,6 @@ export {
   createUpdateGameState,
 } from './poker-state-updaters';
 
-// Export socket handler types and factories
 export type { GameStateSnapshot, StateUpdaters, SocketHandlerDeps } from './poker-socket-handlers';
 export {
   createStateUpdateHandler,
@@ -50,7 +44,6 @@ export {
   registerSocketHandlers,
 } from './poker-socket-handlers';
 
-// Export API action factories
 export {
   createJoinGameAction,
   createPlaceBetAction,
