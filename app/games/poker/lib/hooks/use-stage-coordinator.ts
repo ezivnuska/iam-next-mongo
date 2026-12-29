@@ -36,9 +36,15 @@ interface StageUpdateData {
 
 type PlaySoundFn = (soundType: 'card-deal' | 'single-card') => void;
 
+type StageCallbacks = {
+  setStage: (stage: number) => void;
+  setCommunalCards: (cards: Card[]) => void;
+  setCurrentPlayerIndex?: (index: number) => void;
+};
+
 function playStageSound(playSound: PlaySoundFn | undefined, stage: number, communalCards: Card[]) {
   if (!playSound) return;
-  const count = communalCards?.length || 0;
+  const count = communalCards.length || 0;
   if (stage === 1 && count === 3) playSound('card-deal');
   else if ((stage === 2 || stage === 3) && count > 0) playSound('single-card');
 }
@@ -46,21 +52,8 @@ function playStageSound(playSound: PlaySoundFn | undefined, stage: number, commu
 export function useStageCoordinator(playSound?: PlaySoundFn) {
   const { isActionNotificationActive, currentNotification } = useNotifications();
   const currentStageRef = useRef<number>(0);
-  type StageCallbacks = {
-    setStage: (stage: number) => void;
-    setCommunalCards: (cards: Card[]) => void;
-    setCurrentPlayerIndex?: (index: number) => void;
-  };
   const pendingStageUpdateRef = useRef<{ data: StageUpdateData; callbacks: StageCallbacks } | null>(null);
 
-  /**
-   * Applies a stage update with notification coordination.
-   *
-   * If the stage is advancing (not resetting), it queues the notification first
-   * and delays the actual state update until after the notification completes.
-   *
-   * In auto-advance mode (all players all-in), signals server after each stage completes.
-   */
   const applyStageUpdate = useCallback((
     data: StageUpdateData,
     setStage: (stage: number) => void,

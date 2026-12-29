@@ -25,6 +25,8 @@ import { formatNotificationMessage } from '../utils/notification-formatter';
 import { POKER_TIMERS, POKER_GAME_CONFIG } from '../config/poker-constants';
 import { ACTION_BADGE_MAP } from '@/app/games/poker/components/player-row';
 
+const ACTION_BADGE_MAP_KEYS = new Set(Object.keys(ACTION_BADGE_MAP));
+
 export function usePokerEventHandler(gameId: string | null) {
   const { socket } = useSocket();
   const { user } = useUser();
@@ -56,7 +58,7 @@ export function usePokerEventHandler(gameId: string | null) {
       let duration: number;
 
       // Badge-able actions + non-badge player state events (thinking/away don't show a badge)
-      const isPlayerAction = Object.keys(ACTION_BADGE_MAP).includes(payload.notificationType)
+      const isPlayerAction = ACTION_BADGE_MAP_KEYS.has(payload.notificationType)
         || payload.notificationType === 'player_thinking'
         || payload.notificationType === 'player_away';
 

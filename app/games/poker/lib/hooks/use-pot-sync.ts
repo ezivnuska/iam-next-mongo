@@ -19,6 +19,14 @@ import { useCallback } from 'react';
 import type { PokerNotificationPayload } from '@/app/lib/socket/events';
 import { usePokerActions } from '../providers/poker-provider';
 
+const POT_SYNC_TYPES = new Set([
+  'player_bet',
+  'player_raise',
+  'player_call',
+  'player_all_in',
+  'blind_posted',
+]);
+
 export function usePotSync() {
   const { updateBettingState } = usePokerActions();
 
@@ -26,29 +34,18 @@ export function usePotSync() {
    * Synchronize pot state from a notification event payload
    * Called when betting-related notifications are received
    */
-  const syncPotFromNotification = useCallback((payload: PokerNotificationPayload) => {
-    // Only sync if pot data is included in the payload
+  const syncPotFromNotification = useCallback((payload: PokerNotificationPayload): void => {
     if (!payload.pot || !payload.playerBets || payload.currentPlayerIndex === undefined) {
-      return false;
+      return;
     }
-
     updateBettingState(payload.pot, payload.playerBets, payload.currentPlayerIndex);
-
-    return true;
   }, [updateBettingState]);
 
   /**
    * Check if a notification type should trigger pot sync
    */
   const shouldSyncPot = useCallback((notificationType: string): boolean => {
-    const syncTypes = [
-      'player_bet',
-      'player_raise',
-      'player_call',
-      'player_all_in',
-      'blind_posted',
-    ];
-    return syncTypes.includes(notificationType);
+    return POT_SYNC_TYPES.has(notificationType);
   }, []);
 
   return {
