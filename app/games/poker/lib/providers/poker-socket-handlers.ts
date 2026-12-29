@@ -1,6 +1,7 @@
 // app/lib/providers/poker/poker-socket-handlers.ts
 
 import type { Socket } from 'socket.io-client';
+import type { MutableRefObject, Dispatch, SetStateAction } from 'react';
 import type { Player, Card, Bet, GameStageProps, SerializedActionTimer } from '@/app/games/poker/lib/definitions/poker';
 import type { User } from '@/app/lib/definitions';
 import { clearGuestCredentials } from '@/app/games/poker/lib/utils/guest-utils';
@@ -19,6 +20,19 @@ import type {
 } from '@/app/lib/socket/events';
 
 // ============= Socket Handler Factory Functions =============
+
+// Broadcasts strip the current user's hand (unicast follows); preserve it to avoid flicker.
+function preserveUserHand(
+  incomingPlayers: Player[],
+  userId: string,
+  getCurrentPlayers: () => Player[]
+): Player[] {
+  const incomingMe = incomingPlayers.find(p => p.id === userId);
+  if (!incomingMe || incomingMe.hand?.length) return incomingPlayers;
+  const existingMe = getCurrentPlayers().find(p => p.id === userId);
+  if (!existingMe?.hand?.length) return incomingPlayers;
+  return incomingPlayers.map(p => p.id === userId ? { ...p, hand: existingMe.hand } : p);
+}
 
 export interface GameStateSnapshot {
   players: Player[];
@@ -47,9 +61,9 @@ export interface StateUpdaters {
 }
 
 export interface SocketHandlerDeps {
-  stateRef: React.MutableRefObject<GameStateSnapshot>;
+  stateRef: MutableRefObject<GameStateSnapshot>;
   updaters: StateUpdaters;
-  setActionTimer: React.Dispatch<React.SetStateAction<SerializedActionTimer | undefined>>;
+  setActionTimer: Dispatch<SetStateAction<SerializedActionTimer | undefined>>;
   setActionHistory: (history: unknown[]) => void;
   setIsActionProcessing: (processing: boolean) => void;
   setPendingAction: (action: { type: 'bet' | 'fold' | 'call' | 'raise'; playerId: string } | null) => void;
@@ -79,20 +93,10 @@ export const createStateUpdateHandler = (deps: SocketHandlerDeps) => {
       }
     }
 
-    // If the broadcast strips the current user's hand (unicast follows shortly after),
-    // preserve the existing hand to avoid a visible flicker.
-    const userId = deps.user?.id;
+    const userId = user?.id;
     let playersUpdate = payload.players;
     if (userId && payload.locked && !payload.winner) {
-      const incomingMe = payload.players.find(p => p.id === userId);
-      if (incomingMe && !incomingMe.hand?.length) {
-        const existingMe = deps.stateRef.current.players.find(p => p.id === userId);
-        if (existingMe?.hand?.length) {
-          playersUpdate = payload.players.map(p =>
-            p.id === userId ? { ...p, hand: existingMe.hand } : p
-          );
-        }
-      }
+      playersUpdate = preserveUserHand(payload.players, userId, () => deps.stateRef.current.players);
     }
 
     // Update all state to prevent sync issues
@@ -215,18 +219,9 @@ export const createBetPlacedHandler = (
     updateBettingState(payload.pot, payload.playerBets, payload.currentPlayerIndex);
 
     if (payload.players) {
-      let playersUpdate = payload.players;
-      if (userId && getCurrentPlayers) {
-        const incomingMe = payload.players.find(p => p.id === userId);
-        if (incomingMe && !incomingMe.hand?.length) {
-          const existingMe = getCurrentPlayers().find(p => p.id === userId);
-          if (existingMe?.hand?.length) {
-            playersUpdate = payload.players.map(p =>
-              p.id === userId ? { ...p, hand: existingMe.hand } : p
-            );
-          }
-        }
-      }
+      const playersUpdate = userId && getCurrentPlayers
+        ? preserveUserHand(payload.players, userId, getCurrentPlayers)
+        : payload.players;
       updatePlayers(playersUpdate);
     }
 
@@ -254,18 +249,9 @@ export const createCardsDealtHandler = (
     }
 
     if (payload.players) {
-      let playersUpdate = payload.players;
-      if (userId && getCurrentPlayers) {
-        const incomingMe = payload.players.find(p => p.id === userId);
-        if (incomingMe && !incomingMe.hand?.length) {
-          const existingMe = getCurrentPlayers().find(p => p.id === userId);
-          if (existingMe?.hand?.length) {
-            playersUpdate = payload.players.map(p =>
-              p.id === userId ? { ...p, hand: existingMe.hand } : p
-            );
-          }
-        }
-      }
+      const playersUpdate = userId && getCurrentPlayers
+        ? preserveUserHand(payload.players, userId, getCurrentPlayers)
+        : payload.players;
       updatePlayers(playersUpdate);
     }
 
@@ -341,7 +327,7 @@ export const createGameUnlockedHandler = (
 };
 
 export const createTimerStartedHandler = (
-  setActionTimer: React.Dispatch<React.SetStateAction<SerializedActionTimer | undefined>>
+  setActionTimer: Dispatch<SetStateAction<SerializedActionTimer | undefined>>
 ) => {
   return (payload: PokerActionTimerStartedPayload) => {
     setActionTimer({
@@ -357,7 +343,7 @@ export const createTimerStartedHandler = (
 };
 
 export const createTimerPausedHandler = (
-  setActionTimer: React.Dispatch<React.SetStateAction<SerializedActionTimer | undefined>>
+  setActionTimer: Dispatch<SetStateAction<SerializedActionTimer | undefined>>
 ) => {
   return () => {
     setActionTimer(prev => prev ? { ...prev, isPaused: true } : undefined);
@@ -365,7 +351,7 @@ export const createTimerPausedHandler = (
 };
 
 export const createTimerResumedHandler = (
-  setActionTimer: React.Dispatch<React.SetStateAction<SerializedActionTimer | undefined>>
+  setActionTimer: Dispatch<SetStateAction<SerializedActionTimer | undefined>>
 ) => {
   return (payload: PokerActionTimerResumedPayload) => {
     setActionTimer({
@@ -381,7 +367,7 @@ export const createTimerResumedHandler = (
 };
 
 export const createTimerClearedHandler = (
-  setActionTimer: React.Dispatch<React.SetStateAction<SerializedActionTimer | undefined>>
+  setActionTimer: Dispatch<SetStateAction<SerializedActionTimer | undefined>>
 ) => {
   return () => {
     setActionTimer(undefined);
