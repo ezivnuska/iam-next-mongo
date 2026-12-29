@@ -117,7 +117,7 @@ export default function PlayerRow({
           )}
         </div>
         <div className='shrink-0'>
-          {isDealer && locked && (
+          {isDealer && !locked && (
             <span className='w-6 h-6 rounded-full bg-orange-500 text-red-900 text-xs font-bold flex items-center justify-center leading-none'>D</span>
           )}
         </div>
