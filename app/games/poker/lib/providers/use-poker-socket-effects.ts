@@ -3,9 +3,10 @@
 'use client';
 
 import { useEffect } from 'react';
+import type { MutableRefObject, Dispatch, SetStateAction } from 'react';
 import type { Socket } from 'socket.io-client';
 import { SOCKET_EVENTS } from '@/app/lib/socket/events';
-import type { SerializedActionTimer } from '@/app/games/poker/lib/definitions/poker';
+import type { SerializedActionTimer, Card } from '@/app/games/poker/lib/definitions/poker';
 import type { PokerWinner } from '@/app/lib/socket/events';
 import type { User } from '@/app/lib/definitions';
 
@@ -39,18 +40,18 @@ export interface PokerSocketEffectsDeps {
   gameId: string | null;
   user: User | null;
   setUser: (user: User | null) => void;
-  stateRef: React.MutableRefObject<GameStateSnapshot>;
+  stateRef: MutableRefObject<GameStateSnapshot>;
   updaters: StateUpdaters;
   resetGameState: () => void;
-  setAvailableGames: React.Dispatch<React.SetStateAction<Array<{ id: string; code: string; creatorId: string | null }>>>;
+  setAvailableGames: Dispatch<SetStateAction<Array<{ id: string; code: string; creatorId: string | null }>>>;
   setWinner: (winner?: PokerWinner) => void;
-  setActionTimer: React.Dispatch<React.SetStateAction<SerializedActionTimer | undefined>>;
+  setActionTimer: Dispatch<SetStateAction<SerializedActionTimer | undefined>>;
   setActionHistory: (history: unknown[]) => void;
   setIsActionProcessing: (processing: boolean) => void;
   setPendingAction: (action: { type: 'bet' | 'fold' | 'call' | 'raise'; playerId: string } | null) => void;
   setCurrentPlayerIndex: (index: number) => void;
   setDealerButtonPosition: (position: number) => void;
-  setCommunalCards: (cards: import('@/app/games/poker/lib/definitions/poker').Card[]) => void;
+  setCommunalCards: (cards: Card[]) => void;
 }
 
 export function usePokerSocketEffects(deps: PokerSocketEffectsDeps) {
@@ -135,7 +136,6 @@ export function usePokerSocketEffects(deps: PokerSocketEffectsDeps) {
     gameId,
     user,
     setUser,
-    stateRef,
     updaters,
     resetGameState,
     setAvailableGames,
@@ -146,5 +146,6 @@ export function usePokerSocketEffects(deps: PokerSocketEffectsDeps) {
     setPendingAction,
     setCurrentPlayerIndex,
     setDealerButtonPosition,
+    setCommunalCards,
   ]);
 }
