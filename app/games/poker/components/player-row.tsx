@@ -143,11 +143,12 @@ export default function PlayerRow({
                     )}
                 </div>
 
-                {actionBadge && (
-                    <span className={clsx('absolute w-9 h-9 rounded-full ring-1 flex items-center justify-center', actionBadgePos, actionBadge.badge)}>
-                        <actionBadge.icon className='size-5' />
-                    </span>
-                )}
+                <span
+                    className={clsx('absolute w-9 h-9 rounded-full ring-1 flex items-center justify-center transition-all duration-300', actionBadgePos, actionBadge?.badge)}
+                    style={{ transform: actionBadge ? 'scale(1)' : 'scale(0)', opacity: actionBadge ? 1 : 0 }}
+                >
+                    {actionBadge && <actionBadge.icon className='size-5' />}
+                </span>
             </div>
             {isCurrentUser && (
                 <button

@@ -38,7 +38,7 @@ export default function PokerTableList({
     theme,
 }: PokerTableListProps) {
     const { players } = usePlayers();
-    const { locked, dealerButtonPosition, winner, communalCards, actionTimer, leaveAfterRound, currentPlayerIndex } = useGameState();
+    const { locked, dealerButtonPosition, winner, communalCards, actionTimer, leaveAfterRound, currentPlayerIndex, stage } = useGameState();
     const { currentNotification } = useNotifications();
 
     const winningIds = useMemo(() => {
@@ -54,7 +54,11 @@ export default function PokerTableList({
     const { playSound } = usePokerActions();
 
 const isLandscape = useScreenOrientation() === 'landscape';
-    const { showPlayerNotification, getPlayerNotification } = usePlayerNotifications();
+    const { showPlayerNotification, getPlayerNotification, clearAllPlayerNotifications } = usePlayerNotifications();
+
+    useEffect(() => {
+        clearAllPlayerNotifications();
+    }, [stage, clearAllPlayerNotifications]);
 
     // Bridge: sync action notifications to per-player state (stores event key for ACTION_MAP lookup)
     useEffect(() => {
