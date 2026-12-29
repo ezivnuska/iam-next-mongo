@@ -143,7 +143,7 @@ export default function PlayerRow({
 
         <span
           className={clsx('absolute w-9 h-9 rounded-full ring-1 flex items-center justify-center transition-all duration-300', actionBadgePos, actionBadge?.badge)}
-          style={{ transform: `${align === 'center' ? 'translateX(-50%) ' : ''}scale(${actionBadge ? 1 : 0})`, opacity: actionBadge ? 1 : 0 }}
+          style={{ transform: `${align === 'left' ? 'translate(50%, 50%)' : 'translate(-50%, 50%)'} scale(${actionBadge ? 1 : 0})`, opacity: actionBadge ? 1 : 0 }}
         >
           {actionBadge && <actionBadge.icon className='size-5' />}
         </span>
