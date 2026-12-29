@@ -1,10 +1,3 @@
-// Watchdog that detects and resets orphaned locked games.
-// Runs every 30 seconds and covers four orphan conditions:
-//   1. Locked game with no human players (AI-only), locked > 5 min
-//   2. Locked game where all human players have disconnected, locked > 5 min
-//   3. Locked game with an expired action timer (lost on server restart), expired > 3 min
-//   4. Unlocked game with players present but no activity for > 10 min (stranded lobby)
-
 import { PokerGame } from '@/app/games/poker/lib/models/poker-game';
 import { connectToDatabase } from '@/app/lib/mongoose';
 import { resetSingletonGame } from './singleton-game';

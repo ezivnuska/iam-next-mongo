@@ -6,16 +6,12 @@ import { POKER_RETRY_CONFIG } from '@/app/games/poker/lib/config/poker-constants
 import { acquireGameLock } from './game-lock-utils';
 import { logGameStartedAction } from '@/app/games/poker/lib/utils/action-history-helpers';
 
-// Store timeout references for cancellation
 const lockTimers = new Map<string, NodeJS.Timeout>();
-
-// Store restart timer references for cancellation (used during game restart flow)
 const restartTimers = new Map<string, NodeJS.Timeout>();
 
 async function initializeGameAtLock(gameId: string): Promise<void> {
   try {
     await withRetry(async () => {
-      // ATOMIC LOCK ACQUISITION
       const gameToLock = await acquireGameLock(gameId);
 
       try {
@@ -65,8 +61,6 @@ async function initializeGameAtLock(gameId: string): Promise<void> {
         const isHeadsUp = gameToLock.players.length === 2;
 
         logGameStartedAction(gameToLock);
-
-        // Players start with empty hands - cards will be dealt after first blind betting round
 
         gameToLock.processing = false;
         await gameToLock.save();

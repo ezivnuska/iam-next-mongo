@@ -9,7 +9,6 @@ import { POKER_RETRY_CONFIG } from '@/app/games/poker/lib/config/poker-constants
 export async function lockGameInternal(gameId: string) {
 
   return await withRetry(async () => {
-    // ATOMIC LOCK ACQUISITION
     const lockResult = await PokerGame.findOneAndUpdate(
       { _id: gameId, processing: false },
       { processing: true },

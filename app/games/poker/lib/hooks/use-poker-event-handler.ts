@@ -36,7 +36,6 @@ export function usePokerEventHandler(gameId: string | null) {
       const type = payload.category;
       let duration: number;
 
-      // Badge-able actions + non-badge player state events (thinking/away don't show a badge)
       const isPlayerAction = ACTION_BADGE_MAP_KEYS.has(payload.notificationType)
         || payload.notificationType === 'player_thinking'
         || payload.notificationType === 'player_away';

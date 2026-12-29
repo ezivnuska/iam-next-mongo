@@ -68,7 +68,6 @@ export async function executeAIActionIfReady(gameId: string): Promise<void> {
   if (currentPlayer.folded || currentPlayer.isAllIn) return;
 
 
-  // Execute AI action immediately (timer was already started by caller)
   await executeAIAction(gameId);
 }
 
