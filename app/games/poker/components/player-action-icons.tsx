@@ -125,11 +125,7 @@ function PlayerActionIcons({ onActionTaken }: PlayerActionIconsProps) {
 
   return (
     <div className='w-full flex flex-row items-center gap-2'>
-
-      {/* Icon buttons group */}
       <div className='shrink-0 flex flex-row items-center gap-2'>
-
-        {/* All In */}
         <button
           onClick={() => setSelectedAction('all_in')}
           disabled={isActionProcessing || isPlayerAllIn || playerChipCount === 0}
@@ -143,10 +139,7 @@ function PlayerActionIcons({ onActionTaken }: PlayerActionIconsProps) {
           <ChevronDoubleUpIcon className='w-5 h-5' />
         </button>
 
-        {/* Bet group pill */}
         <div className='flex items-center bg-blue-500/10 ring-1 ring-blue-500/25 rounded-full px-0.5'>
-
-          {/* Decrease bet */}
           <button
             onClick={() => handleBetAmountChange(Math.max(minBetAmount, betAmount - 1))}
             disabled={betAmount <= minBetAmount || isActionProcessing || isPlayerAllIn || isFoldSelected || isAllInSelected}
@@ -156,7 +149,6 @@ function PlayerActionIcons({ onActionTaken }: PlayerActionIconsProps) {
             <ChevronDownIcon className='w-5 h-5' />
           </button>
 
-          {/* Check / Call / Bet selector */}
           <button
             onClick={() => {
               if (isFoldSelected || isAllInSelected) {
@@ -172,7 +164,6 @@ function PlayerActionIcons({ onActionTaken }: PlayerActionIconsProps) {
             <CheckIcon className='w-5 h-5' />
           </button>
 
-          {/* Increase bet */}
           <button
             onClick={() => handleBetAmountChange(Math.min(playerChipCount, betAmount + 1))}
             disabled={betAmount >= playerChipCount || isActionProcessing || isPlayerAllIn || isFoldSelected || isAllInSelected}
@@ -181,10 +172,8 @@ function PlayerActionIcons({ onActionTaken }: PlayerActionIconsProps) {
           >
             <ChevronUpIcon className='w-5 h-5' />
           </button>
-
         </div>
 
-        {/* Fold */}
         <button
           onClick={() => setSelectedAction('fold')}
           disabled={isActionProcessing}
@@ -197,7 +186,6 @@ function PlayerActionIcons({ onActionTaken }: PlayerActionIconsProps) {
         >
           <XMarkIcon className='w-5 h-5' />
         </button>
-
       </div>
 
       {/* Go — submits immediately and cancels timer */}

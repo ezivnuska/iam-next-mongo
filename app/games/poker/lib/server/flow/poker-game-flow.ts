@@ -1,5 +1,5 @@
 import { determineWinner } from '@/app/games/poker/lib/utils/poker';
-import type { Bet, Card, Player, GameStageProps, WinnerInfo, PotInfo } from '@/app/games/poker/lib/definitions/poker';
+import type { Bet, Player, WinnerInfo } from '@/app/games/poker/lib/definitions/poker';
 import { GameStage } from '@/app/games/poker/lib/definitions/poker';
 import { PokerBalance } from '@/app/games/poker/lib/models/poker-balance';
 import { findPlayerByUsername } from '@/app/games/poker/lib/utils/player-helpers';
@@ -7,29 +7,7 @@ import { dealPlayerCards, dealCommunalCardsByStage as dealCommunalCardsFromDeale
 import { ActionHistoryType, type GameActionHistory } from '@/app/games/poker/lib/definitions/action-history';
 import { randomBytes } from 'crypto';
 import { calculateSidePots } from '@/app/games/poker/lib/utils/side-pot-calculator';
-
-
-// Type for Mongoose game document with common methods
-interface PokerGameDoc {
-  _id: unknown;
-  players: Player[];
-  deck: Card[];
-  communalCards: Card[];
-  pot: Bet[];
-  pots?: PotInfo[];
-  stage: number;
-  playerBets: number[];
-  currentPlayerIndex: number;
-  dealerButtonPosition?: number;
-  winner?: WinnerInfo;
-  locked: boolean;
-  stages?: GameStageProps[];
-  actionHistory: GameActionHistory[];
-  actionTimer?: { selectedAction?: string };
-  markModified: (path: string) => void;
-  modifiedPaths: () => string[];
-  save: () => Promise<unknown>;
-}
+import type { PokerGameDocument } from '@/app/games/poker/lib/models/poker-game';
 
 export async function savePlayerBalances(players: Player[]) {
   const { isGuestId } = await import('@/app/games/poker/lib/utils/guest-utils');
@@ -57,7 +35,7 @@ export async function savePlayerBalances(players: Player[]) {
   }
 }
 
-export function awardPotToWinners(game: PokerGameDoc, winnerInfo: WinnerInfo): void {
+export function awardPotToWinners(game: PokerGameDocument, winnerInfo: WinnerInfo): void {
   // CHIP CONSERVATION CHECK: Track total chips before awarding pot
   const totalChipsBefore = game.players.reduce((sum, p) => sum + p.chipCount, 0);
   const potTotal = game.pot.reduce((sum: number, bet: Bet) => sum + bet.chipCount, 0);
@@ -220,7 +198,7 @@ export function awardPotToWinners(game: PokerGameDoc, winnerInfo: WinnerInfo): v
   }
 }
 
-export function dealCommunalCardsForStage(game: PokerGameDoc, currentStage: GameStage): void {
+export function dealCommunalCardsForStage(game: PokerGameDocument, currentStage: GameStage): void {
   const result = dealCommunalCardsFromDealer(game.deck, game.communalCards, currentStage);
 
   if (!result) {

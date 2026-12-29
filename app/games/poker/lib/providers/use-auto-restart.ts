@@ -1,23 +1,10 @@
 'use client';
 
 import { useEffect } from 'react';
-
-interface Winner {
-  winnerId: string;
-  winnerName: string;
-  handRank: string;
-  isTie: boolean;
-  tiedPlayers?: string[];
-}
-
-interface Player {
-  id: string;
-  username: string;
-  [key: string]: unknown;
-}
+import type { WinnerInfo, Player } from '@/app/games/poker/lib/definitions/poker';
 
 interface UseAutoRestartOptions {
-  winner: Winner | undefined;
+  winner: WinnerInfo | undefined;
   onRestart: () => Promise<void>;
   setCountdown: (value: number | null) => void;
   duration?: number; // Duration in milliseconds (default 30000)
@@ -26,39 +13,6 @@ interface UseAutoRestartOptions {
   players: Player[]; // Current players in game
 }
 
-/**
- * Custom hook to handle auto-restart functionality when a game ends
- *
- * Features:
- * - Starts a countdown when a winner is determined
- * - Decrements countdown every second
- * - Only the winner's client triggers the restart (prevents concurrent requests)
- * - Cancels restart if winner leaves before countdown completes
- * - Cancels restart if fewer than 2 players remain in the game (server handles state)
- * - Cleans up timers on unmount or when winner changes
- *
- * @param options - Configuration options
- * @param options.winner - Current winner object (undefined if no winner)
- * @param options.onRestart - Async function to call when restarting
- * @param options.setCountdown - State setter for countdown value
- * @param options.duration - Duration in milliseconds before restart (default: 30000)
- * @param options.initialDelay - Initial delay before starting countdown (default: 0)
- * @param options.currentUserId - Current user's ID (only winner triggers restart)
- * @param options.players - Current players in game
- *
- * @example
- * ```tsx
- * useAutoRestart({
- *   winner,
- *   onRestart: restart,
- *   setCountdown: setRestartCountdown,
- *   duration: 30000, // 30 seconds
- *   initialDelay: 5000, // Wait 5 seconds before starting countdown
- *   currentUserId: user?.id,
- *   players,
- * });
- * ```
- */
 export function useAutoRestart({
   winner,
   onRestart,
