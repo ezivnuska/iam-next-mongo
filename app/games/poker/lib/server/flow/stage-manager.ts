@@ -428,15 +428,6 @@ export class StageManager {
         markRoundResetModified(gameToReset);
         await gameToReset.save();
 
-        // Process any queued players now that the game is unlocked
-        try {
-          const { processQueuedPlayers } = await import('../actions/poker-game-controller');
-          await processQueuedPlayers(String(gameToReset._id));
-        } catch (queueError) {
-          console.error('[StageManager] Failed to process queued players:', queueError);
-          // Don't fail game completion if queue processing fails
-        }
-
         await PokerSocketEmitter.emitNotificationCanceled();
 
         // Emit full state update to sync all reset fields (communalCards, pot, hands, etc.)

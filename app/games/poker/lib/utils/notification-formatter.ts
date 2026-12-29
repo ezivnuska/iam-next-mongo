@@ -44,9 +44,6 @@ export function formatNotificationMessage(payload: PokerNotificationPayload): st
     case 'waiting_for_humans':
       return 'Waiting for players...';
 
-    case 'waiting_for_start':
-      return '';
-
     case 'blind_posted': {
       const label = payload.blindType === 'small' ? 'small' : 'big';
       return payload.chipAmount

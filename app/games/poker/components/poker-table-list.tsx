@@ -148,10 +148,7 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
     else if (winnerNotificationSeen) setHadWinner(true);
   }, [winnerNotificationSeen, locked, winner]);
 
-  const isWaitingForStart = !winner && !locked && !isCountingDown && (
-    currentNotification?.metadata?.notificationType === 'waiting_for_start' ||
-    hadWinner
-  );
+  const isWaitingForStart = !winner && !locked && !isCountingDown && hadWinner;
 
   // Keep winner message alive through the game_starting countdown — server clears `winner`
   // before the countdown finishes, so we pin the text until hadWinner resets (new round locked).
