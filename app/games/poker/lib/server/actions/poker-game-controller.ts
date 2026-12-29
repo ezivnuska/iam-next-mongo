@@ -1,7 +1,3 @@
-// app/games/poker/lib/server/actions/poker-game-controller.ts
-// Main poker game controller - re-exports from refactored modules for backward compatibility
-
-// Game CRUD operations
 export {
   getGame,
   getUserCurrentGame,
@@ -9,7 +5,6 @@ export {
   deleteGame
 } from './game-manager';
 
-// Player management
 export {
   addPlayer,
   removePlayer,
@@ -19,17 +14,14 @@ export {
   processQueuedPlayers
 } from './player-manager';
 
-// Bet actions
 export {
   placeBet
 } from './bet-handler';
 
-// Fold actions
 export {
   fold
 } from './fold-handler';
 
-// Timer functions (for backward compatibility)
 export {
   startActionTimer,
   clearActionTimer,

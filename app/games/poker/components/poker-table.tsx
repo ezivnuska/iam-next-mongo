@@ -3,7 +3,6 @@
 import clsx from 'clsx';
 import { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import { PageContent } from '@iam/ui';
-import GameBoard from '@/app/games/ui/game-board';
 import { SwatchIcon } from '@heroicons/react/24/outline';
 import { useSetTitle, useSetScreenLayout, useSetHeaderExtra } from '@/app/games/lib/providers/title-provider';
 import WatcherCount from './watcher-count';
@@ -238,7 +237,7 @@ export default function PokerTable() {
 
   return (
     <PageContent scrollable={false}>
-      <GameBoard>
+      <div className='relative flex flex-col flex-1 min-h-0 min-w-0 px-1 py-1'>
         <PokerTableList
           showPlayerControls={showPlayerControls}
           onActionTaken={handleActionTaken}
@@ -247,7 +246,7 @@ export default function PokerTable() {
           canJoin={canJoin}
           theme={theme}
         />
-      </GameBoard>
+      </div>
     </PageContent>
   );
 }

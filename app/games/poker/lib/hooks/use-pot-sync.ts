@@ -1,5 +1,3 @@
-// app/poker/lib/hooks/use-pot-sync.ts
-
 'use client';
 
 import { useCallback } from 'react';
