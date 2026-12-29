@@ -1,14 +1,5 @@
-// app/poker/lib/utils/notification-formatter.ts
-/**
- * Shared utility for formatting poker notification messages
- * Eliminates duplicate message formatting logic across client hooks
- */
-
 import type { PokerNotificationPayload } from '@/app/lib/socket/events';
 
-/**
- * Format a notification payload into a displayable message string
- */
 export function formatNotificationMessage(payload: PokerNotificationPayload): string {
   switch (payload.notificationType) {
     case 'player_bet':
@@ -38,10 +29,9 @@ export function formatNotificationMessage(payload: PokerNotificationPayload): st
       return `${payload.playerName} is away`;
 
     case 'winner_determined':
-      if (payload.handRank) {
-        return `${payload.winnerName} wins with ${payload.handRank}!`;
-      }
-      return `${payload.winnerName} wins!`;
+      return payload.handRank
+        ? `${payload.winnerName} wins with ${payload.handRank}!`
+        : `${payload.winnerName} wins!`;
 
     case 'game_tied':
       return payload.tiedPlayers
@@ -57,20 +47,14 @@ export function formatNotificationMessage(payload: PokerNotificationPayload): st
     case 'waiting_for_start':
       return '';
 
-    case 'blind_posted':
-      // Blind notifications show on player card, so no need to include player name
-      if (payload.blindType === 'small') {
-        return payload.chipAmount
-          ? `${payload.playerName} posted small blind ($${payload.chipAmount})`
-          : `${payload.playerName} posted small blind`;
-      } else {
-        return payload.chipAmount
-          ? `${payload.playerName} posted big blind ($${payload.chipAmount})`
-          : `${payload.playerName} posted big blind`;
-      }
+    case 'blind_posted': {
+      const label = payload.blindType === 'small' ? 'small' : 'big';
+      return payload.chipAmount
+        ? `${payload.playerName} posted ${label} blind ($${payload.chipAmount})`
+        : `${payload.playerName} posted ${label} blind`;
+    }
 
     case 'cards_dealt':
-      // Stage name indicates which cards are being dealt
       if (payload.stageName === 'FLOP') {
         return 'Dealing the flop...';
       } else if (payload.stageName === 'TURN') {
