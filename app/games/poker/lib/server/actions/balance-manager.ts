@@ -1,21 +1,7 @@
-// app/games/poker/lib/server/actions/balance-manager.ts
-// Player chip balance management and migration logic
-
 import { PokerBalance } from '@/app/games/poker/lib/models/poker-balance';
 import { POKER_GAME_CONFIG } from '@/app/games/poker/lib/config/poker-constants';
 import type { Chip } from '@/app/games/poker/lib/definitions/poker';
 
-/**
- * Get player's chip balance or default starting chips
- * Handles:
- * - Guest players (no persistence)
- * - Migration from old chips array format to new chipCount format
- * - Validation and reset of insufficient balances
- *
- * @param userId - Player's user ID
- * @param isGuest - Whether the player is a guest
- * @returns Player's chip count
- */
 export async function getPlayerBalanceOrDefault(
   userId: string,
   isGuest: boolean

@@ -1,15 +1,6 @@
-// app/lib/server/poker/game-lock-utils.ts
-
 import { PokerGame, type PokerGameDocument } from '@/app/games/poker/lib/models/poker-game';
 import { POKER_TIMERS } from '@/app/games/poker/lib/config/poker-constants';
 
-/**
- * Acquire an atomic lock on a game to prevent concurrent modifications
- * Uses optimistic locking pattern with processing flag and timestamp
- * Auto-releases stale locks older than 10 seconds
- *
- * @throws Error if game not found or already being processed by recent operation
- */
 export async function acquireGameLock(gameId: string): Promise<PokerGameDocument> {
   const now = new Date();
   const lockExpiry = new Date(now.getTime() - POKER_TIMERS.GAME_LOCK_TIMEOUT_MS);
@@ -37,7 +28,6 @@ export async function acquireGameLock(gameId: string): Promise<PokerGameDocument
       throw new Error('Game not found');
     }
 
-    // Check if lock is stale (for better error message)
     const lockAge = existingGame.processingStartedAt
       ? now.getTime() - new Date(existingGame.processingStartedAt).getTime()
       : 0;
@@ -49,7 +39,6 @@ export async function acquireGameLock(gameId: string): Promise<PokerGameDocument
   // Small delay to ensure write propagation
   await new Promise(resolve => setTimeout(resolve, POKER_TIMERS.LOCK_ACQUISITION_DELAY_MS));
 
-  // Fetch fresh document for processing
   const game = await PokerGame.findById(gameId);
   if (!game) {
     throw new Error('Game not found after lock acquisition');
@@ -58,10 +47,6 @@ export async function acquireGameLock(gameId: string): Promise<PokerGameDocument
   return game;
 }
 
-/**
- * Release a game lock by setting processing flag to false
- * Handles errors gracefully with logging
- */
 export async function releaseGameLock(gameId: string): Promise<void> {
   try {
     await PokerGame.findByIdAndUpdate(gameId, { processing: false });
@@ -70,14 +55,6 @@ export async function releaseGameLock(gameId: string): Promise<void> {
   }
 }
 
-/**
- * Save a game document with version error handling
- * Handles concurrent modification conflicts gracefully
- *
- * @param game - Game document to save
- * @param context - Optional context string for logging
- * @returns true if saved successfully, false if version conflict occurred
- */
 export async function saveGameSafe(game: PokerGameDocument, context?: string): Promise<boolean> {
   try {
     await game.save();

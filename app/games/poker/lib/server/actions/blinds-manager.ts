@@ -1,5 +1,3 @@
-// app/lib/server/poker/blinds-manager.ts
-
 import type { Player } from '@/app/games/poker/lib/definitions/poker';
 import type { PokerGameDocument } from '@/app/games/poker/lib/models/poker-game';
 import { ActionHistoryType } from '@/app/games/poker/lib/definitions/action-history';
@@ -16,11 +14,6 @@ const DEFAULT_BLINDS: BlindConfig = {
   bigBlind: POKER_GAME_CONFIG.BIG_BLIND,
 };
 
-/**
- * Calculate small blind position based on dealer button
- * - Heads-up (2 players): Button is small blind
- * - 3+ players: Player left of button is small blind
- */
 function getSmallBlindPosition(buttonPosition: number, playerCount: number): number {
   if (playerCount === 2) {
     return buttonPosition; // In heads-up, button is small blind
@@ -28,9 +21,6 @@ function getSmallBlindPosition(buttonPosition: number, playerCount: number): num
   return (buttonPosition + 1) % playerCount; // Left of button
 }
 
-/**
- * Place small blind bet
- */
 export function placeSmallBlind(game: PokerGameDocument): {
   player: { username: string; id: string };
   amount: number;
@@ -48,7 +38,6 @@ export function placeSmallBlind(game: PokerGameDocument): {
   const smallBlindPosition = getSmallBlindPosition(game.dealerButtonPosition || 0, game.players.length);
   const smallBlindPlayer = game.players[smallBlindPosition];
 
-  // Handle all-in if player doesn't have enough chips for small blind
   const availableChips = smallBlindPlayer.chipCount || 0;
   const blindAmount = Math.min(smallBlind, availableChips);
   const wentAllIn = availableChips > 0 && blindAmount === availableChips;
@@ -57,10 +46,8 @@ export function placeSmallBlind(game: PokerGameDocument): {
     throw new Error(`Player ${smallBlindPlayer.username} has no chips to post small blind`);
   }
 
-  // Deduct chips from player
   smallBlindPlayer.chipCount -= blindAmount;
 
-  // Mark player as all-in if they bet all their chips
   if (wentAllIn) {
     smallBlindPlayer.isAllIn = true;
     smallBlindPlayer.allInAmount = blindAmount;
@@ -73,7 +60,6 @@ export function placeSmallBlind(game: PokerGameDocument): {
   });
   game.playerBets[smallBlindPosition] = blindAmount;
 
-  // Add action history for small blind
   game.actionHistory.push({
     id: randomBytes(8).toString('hex'),
     timestamp: new Date(),
@@ -110,11 +96,6 @@ export function placeSmallBlind(game: PokerGameDocument): {
   };
 }
 
-/**
- * Calculate big blind position based on dealer button
- * - Heads-up (2 players): Non-button player is big blind
- * - 3+ players: Player two left of button is big blind
- */
 function getBigBlindPosition(buttonPosition: number, playerCount: number): number {
   if (playerCount === 2) {
     return (buttonPosition + 1) % playerCount; // Other player in heads-up
@@ -122,9 +103,6 @@ function getBigBlindPosition(buttonPosition: number, playerCount: number): numbe
   return (buttonPosition + 2) % playerCount; // Two left of button
 }
 
-/**
- * Place big blind bet
- */
 export function placeBigBlind(game: PokerGameDocument): {
   player: { username: string; id: string };
   amount: number;
@@ -142,7 +120,6 @@ export function placeBigBlind(game: PokerGameDocument): {
   const bigBlindPosition = getBigBlindPosition(game.dealerButtonPosition || 0, game.players.length);
   const bigBlindPlayer = game.players[bigBlindPosition];
 
-  // Handle all-in if player doesn't have enough chips for big blind
   const availableChips = bigBlindPlayer.chipCount || 0;
   const blindAmount = Math.min(bigBlind, availableChips);
   const wentAllIn = availableChips > 0 && blindAmount === availableChips;
@@ -151,10 +128,8 @@ export function placeBigBlind(game: PokerGameDocument): {
     throw new Error(`Player ${bigBlindPlayer.username} has no chips to post big blind`);
   }
 
-  // Deduct chips from player
   bigBlindPlayer.chipCount -= blindAmount;
 
-  // Mark player as all-in if they bet all their chips
   if (wentAllIn) {
     bigBlindPlayer.isAllIn = true;
     bigBlindPlayer.allInAmount = blindAmount;
@@ -167,7 +142,6 @@ export function placeBigBlind(game: PokerGameDocument): {
   });
   game.playerBets[bigBlindPosition] = blindAmount;
 
-  // Add action history for big blind
   game.actionHistory.push({
     id: randomBytes(8).toString('hex'),
     timestamp: new Date(),
@@ -207,9 +181,6 @@ export function placeBigBlind(game: PokerGameDocument): {
   };
 }
 
-/**
- * Get the current blind configuration
- */
 export function getBlindConfig(): BlindConfig {
   return { ...DEFAULT_BLINDS };
 }

@@ -1,5 +1,3 @@
-// app/lib/providers/poker/use-auto-restart.ts
-
 'use client';
 
 import { useEffect } from 'react';

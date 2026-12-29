@@ -1,8 +1,3 @@
-// app/poker/lib/definitions/validation.ts
-/**
- * Validation types and interfaces for stage and turn management
- */
-
 export interface ValidationResult {
   valid: boolean;
   errors: string[];
@@ -41,9 +36,6 @@ export type PlayerActionType =
   | 'small-blind'
   | 'big-blind';
 
-/**
- * Helper function to create a successful validation result
- */
 export function validationSuccess(warnings: string[] = []): ValidationResult {
   return {
     valid: true,
@@ -52,9 +44,6 @@ export function validationSuccess(warnings: string[] = []): ValidationResult {
   };
 }
 
-/**
- * Helper function to create a failed validation result
- */
 export function validationFailure(errors: string[], warnings: string[] = []): ValidationResult {
   return {
     valid: false,
@@ -63,9 +52,6 @@ export function validationFailure(errors: string[], warnings: string[] = []): Va
   };
 }
 
-/**
- * Combine multiple validation results
- */
 export function combineValidations(...results: ValidationResult[]): ValidationResult {
   const allErrors = results.flatMap(r => r.errors);
   const allWarnings = results.flatMap(r => r.warnings);
@@ -77,18 +63,11 @@ export function combineValidations(...results: ValidationResult[]): ValidationRe
   };
 }
 
-/**
- * Validation result for username input
- */
 export interface UsernameValidationResult {
   valid: boolean;
   error?: string;
 }
 
-/**
- * Validate guest username input
- * Used by guest username modal and join game control
- */
 export function validateGuestUsername(username: string): UsernameValidationResult {
   const trimmed = username.trim();
 

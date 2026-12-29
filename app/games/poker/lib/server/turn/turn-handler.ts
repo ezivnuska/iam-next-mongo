@@ -1,10 +1,3 @@
-// app/poker/lib/server/turn-handler.ts
-/**
- * Handles the ready_for_next_turn signal from client.
- * Called when client has finished displaying notifications and is ready for the next player's turn.
- * Starts the action timer for the current player.
- */
-
 import { PokerGame, type PokerGameDocument } from '../../models/poker-game';
 import { startActionTimer } from '../timers/poker-timer-controller';
 import { POKER_TIMERS } from '../../config/poker-constants';

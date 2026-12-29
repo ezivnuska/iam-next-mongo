@@ -1,16 +1,3 @@
-// app/poker/lib/server/step-manager.ts
-
-/**
- * Step Manager - Controls game flow advancement through stages and steps
- *
- * Responsibilities:
- * - Track current step in database
- * - Validate step completion requirements
- * - Advance to next step when requirements met
- * - Handle early completion (skip to winner)
- * - Execute step actions
- */
-
 import { PokerGame, type PokerGameDocument } from '../../models/poker-game';
 import type { Player } from '../../definitions/poker';
 import {
@@ -26,9 +13,6 @@ import { POKER_TIMERS, POKER_GAME_CONFIG } from '../../config/poker-constants';
 import { executeWithRetry } from '@/app/games/lib/utils/retry';
 import { calculateFirstToActForBettingRound } from '../../utils/betting-round-helpers';
 
-/**
- * Initialize step tracking for a new game
- */
 export async function initializeStepTracking(gameId: string): Promise<void> {
   await executeWithRetry(
     async () => {
@@ -37,7 +21,6 @@ export async function initializeStepTracking(gameId: string): Promise<void> {
       return game;
     },
     async (game: PokerGameDocument) => {
-      // Start at Stage 0, Step 1 (Pre-Flop stage notification)
       game.currentStep = {
         stageNumber: 0,
         stepNumber: 1,
@@ -49,9 +32,6 @@ export async function initializeStepTracking(gameId: string): Promise<void> {
   );
 }
 
-/**
- * Mark a requirement as complete for the current step
- */
 export async function completeRequirement(
   gameId: string,
   requirementType: RequirementType
@@ -65,7 +45,6 @@ export async function completeRequirement(
       return game;
     },
     async (game: PokerGameDocument) => {
-      // Add requirement to completed list if not already there
       if (!game.currentStep!.completedRequirements.includes(requirementType)) {
         game.currentStep!.completedRequirements.push(requirementType);
         game.markModified('currentStep');
@@ -80,7 +59,6 @@ export async function completeRequirement(
     return false;
   }
 
-  // Check if all requirements are met
   const step = getCurrentStep(game.currentStep.stageNumber, game.currentStep.stepNumber);
   if (!step) return false;
 
@@ -91,9 +69,6 @@ export async function completeRequirement(
   return allRequirementsMet;
 }
 
-/**
- * Complete multiple requirements in one DB write
- */
 export async function completeRequirements(
   gameId: string,
   requirementTypes: RequirementType[]
@@ -129,9 +104,6 @@ export async function completeRequirements(
   );
 }
 
-/**
- * Advance to the next step in the game flow
- */
 export async function advanceToNextStep(gameId: string): Promise<{
   advanced: boolean;
   nextStep?: GameStep;
@@ -152,7 +124,6 @@ export async function advanceToNextStep(gameId: string): Promise<{
       const currentStageNumber = game.currentStep!.stageNumber;
       const currentStepNumber = game.currentStep!.stepNumber;
 
-      // Get next step
       nextStepInfo = getNextStep(currentStageNumber, currentStepNumber);
       if (!nextStepInfo) {
         throw new Error('No next step available');
@@ -160,7 +131,6 @@ export async function advanceToNextStep(gameId: string): Promise<{
 
       stageChanged = nextStepInfo.stage !== currentStageNumber;
 
-      // Update game step
       game.currentStep = {
         stageNumber: nextStepInfo.stage,
         stepNumber: nextStepInfo.step,
@@ -169,7 +139,6 @@ export async function advanceToNextStep(gameId: string): Promise<{
         completedRequirements: []
       };
 
-      // Update game.stage if stage changed
       if (stageChanged) {
         game.stage = nextStepInfo.stage;
       }
@@ -200,9 +169,6 @@ export async function advanceToNextStep(gameId: string): Promise<{
   };
 }
 
-/**
- * Check if the current step's requirements are all met
- */
 export async function areRequirementsMet(gameId: string): Promise<boolean> {
   const game = await PokerGame.findById(gameId);
   if (!game || !game.currentStep) return false;
@@ -215,9 +181,6 @@ export async function areRequirementsMet(gameId: string): Promise<boolean> {
   );
 }
 
-/**
- * Get the current step definition
- */
 export async function getCurrentStepInfo(gameId: string): Promise<GameStep | null> {
   const game = await PokerGame.findById(gameId);
   if (!game || !game.currentStep) return null;
@@ -225,11 +188,6 @@ export async function getCurrentStepInfo(gameId: string): Promise<GameStep | nul
   return getCurrentStep(game.currentStep.stageNumber, game.currentStep.stepNumber) || null;
 }
 
-/**
- * Check if only one player remains (for early completion)
- * Returns true only when all other players have FOLDED (not just all-in)
- * All-in players are still in the hand and should go to showdown
- */
 export async function checkEarlyCompletion(gameId: string, existingGame?: PokerGameDocument): Promise<boolean> {
   const game = existingGame ?? await PokerGame.findById(gameId);
   if (!game) return false;
@@ -239,10 +197,8 @@ export async function checkEarlyCompletion(gameId: string, existingGame?: PokerG
   // would create an infinite loop because folded players stay folded after endGame.
   if (game.stage >= 4) return false;
 
-  // Count players who haven't folded (includes all-in players)
   const playersInHand = game.players.filter((p: Player) => !p.folded);
 
-  // Early completion only if exactly one player remains (everyone else folded)
   if (playersInHand.length === 1) {
     return true;
   }
@@ -250,10 +206,6 @@ export async function checkEarlyCompletion(gameId: string, existingGame?: PokerG
   return false;
 }
 
-/**
- * Skip to winner determination (early completion)
- * Called when all players except one have folded
- */
 export async function skipToWinner(gameId: string): Promise<void> {
   await executeWithRetry(
     async () => {
@@ -262,7 +214,6 @@ export async function skipToWinner(gameId: string): Promise<void> {
       return game;
     },
     async (game: PokerGameDocument) => {
-      // Jump directly to Stage 4 (Showdown), Step 1 (Stage notification)
       game.currentStep = {
         stageNumber: 4,
         stepNumber: 1,
@@ -277,10 +228,6 @@ export async function skipToWinner(gameId: string): Promise<void> {
   );
 }
 
-/**
- * Execute the action for a specific step type
- * Returns duration to wait before advancing (ms)
- */
 export async function executeStepAction(
   gameId: string,
   stepType: StepType
@@ -320,9 +267,6 @@ export async function executeStepAction(
   }
 }
 
-/**
- * Execute post small blind step
- */
 async function executePostSmallBlind(gameId: string): Promise<number> {
   // Container object: TypeScript tracks property mutations in closures correctly
   const ctx: { blindInfo: { player: { id: string; username: string }; amount: number; position: number } | null } = { blindInfo: null };
@@ -359,9 +303,6 @@ async function executePostSmallBlind(gameId: string): Promise<number> {
   return 2000;
 }
 
-/**
- * Execute post big blind step
- */
 async function executePostBigBlind(gameId: string): Promise<number> {
   const ctx: { blindInfo: { player: { id: string; username: string }; amount: number; position: number } | null } = { blindInfo: null };
 
@@ -397,9 +338,6 @@ async function executePostBigBlind(gameId: string): Promise<number> {
   return 2000;
 }
 
-/**
- * Execute deal hole cards step
- */
 async function executeDealHoleCards(gameId: string): Promise<number> {
   const game = await executeWithRetry(
     async () => {
@@ -443,9 +381,6 @@ async function executeDealHoleCards(gameId: string): Promise<number> {
   return POKER_TIMERS.PLAYER_ACTION_NOTIFICATION_DURATION_MS;
 }
 
-/**
- * Execute deal flop step
- */
 async function executeDealFlop(gameId: string): Promise<number> {
   const game = await executeWithRetry(
     async () => {
@@ -484,9 +419,6 @@ async function executeDealFlop(gameId: string): Promise<number> {
   return POKER_TIMERS.PLAYER_ACTION_NOTIFICATION_DURATION_MS;
 }
 
-/**
- * Execute deal turn step
- */
 async function executeDealTurn(gameId: string): Promise<number> {
   const game = await executeWithRetry(
     async () => {
@@ -525,9 +457,6 @@ async function executeDealTurn(gameId: string): Promise<number> {
   return POKER_TIMERS.PLAYER_ACTION_NOTIFICATION_DURATION_MS;
 }
 
-/**
- * Execute deal river step
- */
 async function executeDealRiver(gameId: string): Promise<number> {
   const game = await executeWithRetry(
     async () => {
@@ -566,10 +495,6 @@ async function executeDealRiver(gameId: string): Promise<number> {
   return POKER_TIMERS.PLAYER_ACTION_NOTIFICATION_DURATION_MS;
 }
 
-/**
- * Execute betting cycle step
- * This is handled by turn manager - just sets up the cycle
- */
 async function executeBettingCycle(gameId: string): Promise<number> {
   const game = await executeWithRetry(
     async () => {
@@ -621,9 +546,6 @@ async function executeBettingCycle(gameId: string): Promise<number> {
   return 0;
 }
 
-/**
- * Execute determine winner step
- */
 async function executeDetermineWinner(gameId: string): Promise<number> {
   const game = await PokerGame.findById(gameId);
   if (!game) return 0;
@@ -653,7 +575,6 @@ async function executeResetGame(gameId: string): Promise<number> {
   const { PokerGame } = await import('../../models/poker-game');
   const game = await PokerGame.findById(gameId);
 
-  // Only reset if the client hasn't already done so (winner still set)
   if (game && game.winner && game.players.length >= 2) {
     const { StageManager } = await import('./stage-manager');
     await StageManager.resetGameForNextRound(game);

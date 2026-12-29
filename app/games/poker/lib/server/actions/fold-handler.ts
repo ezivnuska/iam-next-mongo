@@ -1,6 +1,3 @@
-// app/games/poker/lib/server/actions/fold-handler.ts
-// Complete fold action flow
-
 import type { Player } from '@/app/games/poker/lib/definitions/poker';
 import type { PokerGameDocument } from '@/app/games/poker/lib/models/poker-game';
 import { GameStage } from '@/app/games/poker/lib/definitions/poker';
@@ -15,9 +12,6 @@ import { acquireGameLock, releaseGameLock } from '../locking/game-lock-utils';
 import { finalizeActionAndContinue, finalizeActionAndEndGame } from './action-helpers';
 import { randomBytes } from 'crypto';
 
-/**
- * Validates that a fold request is valid and returns player context
- */
 async function validateFoldRequest(
   game: PokerGameDocument,
   playerId: string
@@ -36,9 +30,6 @@ async function validateFoldRequest(
   return { playerIndex, foldingPlayer };
 }
 
-/**
- * Process fold logic: set winner, award pot, reset player states
- */
 function processFoldAndDetermineWinner(
   game: PokerGameDocument,
   winner: Player,
@@ -66,9 +57,6 @@ function processFoldAndDetermineWinner(
   return winnerInfo;
 }
 
-/**
- * Emit fold and winner notifications with proper timing
- */
 async function emitFoldNotifications(
   playerId: string,
   foldingPlayer: Player,
@@ -104,11 +92,7 @@ async function emitFoldNotifications(
   });
 }
 
-/**
- * Finalize fold action when game ends: log history, clear timer, save game
- * NOTE: Reset is now triggered by client after winner notification completes.
- * This ensures communal cards remain visible during the winner notification.
- */
+// NOTE: Reset is triggered by client after winner notification completes so communal cards remain visible.
 async function finalizeFoldAndTriggerRestart(
   game: PokerGameDocument,
   gameId: string,
@@ -158,9 +142,6 @@ async function finalizeFoldAndTriggerRestart(
   await PokerSocketEmitter.emitStateUpdate(game.toObject());
 }
 
-/**
- * Fold action handler
- */
 export async function fold(gameId: string, playerId: string, timerTriggered = false) {
   return withRetry(async () => {
     // ATOMIC LOCK ACQUISITION

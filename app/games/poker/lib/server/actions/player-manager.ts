@@ -1,6 +1,3 @@
-// app/games/poker/lib/server/actions/player-manager.ts
-// Player management logic: add, remove, join, leave, presence, queue
-
 import { PokerGame, type PokerGameDocument } from '@/app/games/poker/lib/models/poker-game';
 import { PokerBalance } from '@/app/games/poker/lib/models/poker-balance';
 import { withRetry } from '@/app/games/lib/utils/retry';
@@ -15,9 +12,6 @@ import {
 } from '@/app/games/poker/lib/utils/action-history-helpers';
 import { getPlayerBalanceOrDefault } from './balance-manager';
 
-/**
- * Add a player to the game
- */
 export async function addPlayer(
   gameId: string,
   user: { id: string; username: string },
@@ -118,10 +112,6 @@ export async function addPlayer(
   }, POKER_RETRY_CONFIG);
 }
 
-/**
- * Process queued players and add them to the game when it unlocks
- * Called after game resets and unlocks
- */
 export async function processQueuedPlayers(gameId: string): Promise<void> {
   const game = await PokerGame.findById(gameId);
   if (!game) {
@@ -183,10 +173,6 @@ export async function processQueuedPlayers(gameId: string): Promise<void> {
   }
 }
 
-/**
- * Handle complete player join flow including emissions and notifications
- * Consolidates logic from /api/poker/join and /api/socket/emit routes
- */
 export async function handlePlayerJoin(
   gameId: string,
   userId: string,
@@ -251,10 +237,6 @@ export async function handlePlayerJoin(
   }
 }
 
-/**
- * Handle complete player leave flow including emissions and notifications
- * Consolidates logic from /api/poker/leave route
- */
 export async function handlePlayerLeave(
   gameId: string,
   userId: string
@@ -376,9 +358,6 @@ export async function handlePlayerLeave(
   }
 }
 
-/**
- * Set player presence (away/present) and notify all clients
- */
 export async function setPlayerPresence(
   gameId: string,
   userId: string,
@@ -428,11 +407,6 @@ export async function setPlayerPresence(
   });
 }
 
-// ===== REMOVE PLAYER HELPER FUNCTIONS =====
-
-/**
- * Remove player from players array and track context
- */
 function removePlayerFromGame(
   game: PokerGameDocument,
   userId: string
@@ -453,9 +427,6 @@ function removePlayerFromGame(
   return { leavingPlayer, wasCurrentPlayer, leavingPlayerIndex, wasDealer };
 }
 
-/**
- * Adjust dealer button position after a player leaves
- */
 function adjustDealerButtonPosition(
   game: PokerGameDocument,
   leavingPlayerIndex: number,
@@ -481,9 +452,6 @@ function adjustDealerButtonPosition(
   game.markModified('dealerButtonPosition');
 }
 
-/**
- * Manage lock timer based on player count after removal
- */
 async function manageLockTimerAfterRemoval(game: PokerGameDocument, gameId: string): Promise<void> {
   // Count human players (AI player doesn't count toward game start requirements)
   const humanCount = game.players.filter((p: Player) => !p.isAI).length;
@@ -507,9 +475,6 @@ async function manageLockTimerAfterRemoval(game: PokerGameDocument, gameId: stri
   }
 }
 
-/**
- * Adjust current player index after player removal
- */
 function adjustCurrentPlayerIndex(
   game: PokerGameDocument,
   wasCurrentPlayer: boolean,
@@ -551,9 +516,6 @@ function adjustCurrentPlayerIndex(
   }
 }
 
-/**
- * Reset game state when only one player remains
- */
 async function resetGameForSinglePlayer(game: PokerGameDocument, gameId: string): Promise<void> {
   game.locked = false;
   game.lockTime = undefined;
@@ -611,9 +573,6 @@ async function resetGameForSinglePlayer(game: PokerGameDocument, gameId: string)
   }
 }
 
-/**
- * Remove a player from the game
- */
 export async function removePlayer(
   gameId: string,
   user: { id: string; username: string }

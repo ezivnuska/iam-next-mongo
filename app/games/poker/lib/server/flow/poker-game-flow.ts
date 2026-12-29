@@ -1,5 +1,3 @@
-// app/lib/server/poker/poker-game-flow.ts
-
 import { determineWinner } from '@/app/games/poker/lib/utils/poker';
 import type { Bet, Card, Player, GameStageProps, WinnerInfo, PotInfo } from '@/app/games/poker/lib/definitions/poker';
 import { GameStage } from '@/app/games/poker/lib/definitions/poker';
@@ -33,10 +31,6 @@ interface PokerGameDoc {
   save: () => Promise<unknown>;
 }
 
-/**
- * Save all players' chip balances to the database
- * Skips guest players (no balance persistence for guests)
- */
 export async function savePlayerBalances(players: Player[]) {
   const { isGuestId } = await import('@/app/games/poker/lib/utils/guest-utils');
 
@@ -63,11 +57,6 @@ export async function savePlayerBalances(players: Player[]) {
   }
 }
 
-/**
- * Award pot chips to the winner(s)
- * Handles both single winner and tie scenarios
- * Supports multiple pots (main pot + side pots) for all-in scenarios
- */
 export function awardPotToWinners(game: PokerGameDoc, winnerInfo: WinnerInfo): void {
   // CHIP CONSERVATION CHECK: Track total chips before awarding pot
   const totalChipsBefore = game.players.reduce((sum, p) => sum + p.chipCount, 0);
@@ -99,10 +88,10 @@ export function awardPotToWinners(game: PokerGameDoc, winnerInfo: WinnerInfo): v
   // Calculate side pots from cumulative bets (not current stage bets)
   const sidePots = calculateSidePots(game.players, cumulativePlayerBets);
 
-  // Store calculated pots in game for client display
   game.pots = sidePots;
   game.markModified('pots');
-  game.markModified('players'); // Mark players as modified since we'll update chipCount
+  // Mark players as modified since we'll update chipCount
+  game.markModified('players');
 
 
   // If no side pots, fall back to legacy pot distribution.
@@ -116,7 +105,6 @@ export function awardPotToWinners(game: PokerGameDoc, winnerInfo: WinnerInfo): v
     const potTotal = game.pot.reduce((sum: number, bet: Bet) => sum + bet.chipCount, 0);
 
     if (winnerInfo.isTie && winnerInfo.tiedPlayers) {
-      // Split pot among tied players
       const chipsPerWinner = Math.floor(potTotal / winnerInfo.tiedPlayers.length);
       winnerInfo.tiedPlayers.forEach((username: string) => {
         const player = findPlayerByUsername(game.players, username);
@@ -124,7 +112,6 @@ export function awardPotToWinners(game: PokerGameDoc, winnerInfo: WinnerInfo): v
           player.chipCount += chipsPerWinner;
         }
       });
-      // Any remaining chips go to first tied player
       const remainder = potTotal % winnerInfo.tiedPlayers.length;
       if (remainder > 0) {
         const firstWinner = findPlayerByUsername(game.players, winnerInfo.tiedPlayers![0]);
@@ -133,7 +120,6 @@ export function awardPotToWinners(game: PokerGameDoc, winnerInfo: WinnerInfo): v
         }
       }
     } else {
-      // Single winner gets entire pot
       const winner = game.players.find((p: Player) => p.id === winnerInfo.winnerId);
       if (winner) {
         winner.chipCount += potTotal;
@@ -149,14 +135,12 @@ export function awardPotToWinners(game: PokerGameDoc, winnerInfo: WinnerInfo): v
     return;
   }
 
-  // Award each pot separately
   const potWinnings: { potIndex: number; amount: number }[] = [];
 
   for (let potIndex = 0; potIndex < sidePots.length; potIndex++) {
     const pot = sidePots[potIndex];
 
 
-    // Get eligible players who haven't folded
     const eligiblePlayers = game.players.filter(p =>
       pot.eligiblePlayers.includes(p.id) && !p.folded
     );
@@ -172,7 +156,6 @@ export function awardPotToWinners(game: PokerGameDoc, winnerInfo: WinnerInfo): v
       continue;
     }
 
-    // Determine winner among eligible players for this pot
     const potWinner = determineWinner(
       eligiblePlayers.map((p: Player) => ({
         id: p.id,
@@ -183,12 +166,9 @@ export function awardPotToWinners(game: PokerGameDoc, winnerInfo: WinnerInfo): v
     );
 
 
-    // The pot amount is already calculated in sidePots
     const potAmount = pot.amount;
 
-    // Award chips to winner(s) of this pot
     if (potWinner.isTie && potWinner.tiedPlayers) {
-      // Split pot among tied players
       const chipsPerWinner = Math.floor(potAmount / potWinner.tiedPlayers.length);
       const remainder = potAmount % potWinner.tiedPlayers.length;
 
@@ -201,12 +181,10 @@ export function awardPotToWinners(game: PokerGameDoc, winnerInfo: WinnerInfo): v
       });
       potWinnings.push({ potIndex, amount: potAmount });
     } else {
-      // Single winner gets entire pot
       const winner = game.players.find((p: Player) => p.id === potWinner.winnerId);
       if (winner && pot.eligiblePlayers.includes(winner.id)) {
         winner.chipCount += potAmount;
 
-        // Track winnings for main winner info
         if (winner.id === winnerInfo.winnerId) {
           potWinnings.push({ potIndex, amount: potAmount });
         }
@@ -214,7 +192,6 @@ export function awardPotToWinners(game: PokerGameDoc, winnerInfo: WinnerInfo): v
     }
   }
 
-  // Update winner info with pot winnings breakdown
   if (potWinnings.length > 0) {
     winnerInfo.potWinnings = potWinnings;
   }
@@ -243,10 +220,6 @@ export function awardPotToWinners(game: PokerGameDoc, winnerInfo: WinnerInfo): v
   }
 }
 
-/**
- * Deal communal cards for the next stage using the dealer module
- * Updates game state with new cards and advances stage
- */
 export function dealCommunalCardsForStage(game: PokerGameDoc, currentStage: GameStage): void {
   const result = dealCommunalCardsFromDealer(game.deck, game.communalCards, currentStage);
 
@@ -256,7 +229,6 @@ export function dealCommunalCardsForStage(game: PokerGameDoc, currentStage: Game
 
   game.stage = result.newStage;
 
-  // Mark arrays as modified so Mongoose saves the changes
   game.markModified('deck');
   game.markModified('communalCards');
 

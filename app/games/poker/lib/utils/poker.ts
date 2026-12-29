@@ -1,5 +1,3 @@
-// app/lib/utils/poker.ts
-
 import type { Card, Suit, Chip } from '@/app/games/poker/lib/definitions/poker';
 
 export const SUITS: Suit[] = ['hearts', 'clubs', 'diamonds', 'spades'];
@@ -9,7 +7,6 @@ export function createCard(type: number, suit: Suit): Card {
   let color: string;
   let symbol: string;
 
-  // Set label
   switch (type) {
     case 11:
       label = 'J';
@@ -27,7 +24,6 @@ export function createCard(type: number, suit: Suit): Card {
       label = type.toString();
   }
 
-  // Set color
   switch (suit) {
     case 'diamonds':
     case 'hearts':
@@ -37,7 +33,6 @@ export function createCard(type: number, suit: Suit): Card {
       color = '#000';
   }
 
-  // Set symbol
   switch (suit) {
     case 'spades':
       symbol = '♠';
@@ -101,7 +96,6 @@ export function getPotTotal(bets: { chipCount: number }[]): number {
   return bets.reduce((total, bet) => total + bet.chipCount, 0);
 }
 
-// Hand evaluation types
 export enum HandRank {
   HighCard = 0,
   Pair = 1,
@@ -122,7 +116,6 @@ export interface HandEvaluation {
   cards: Card[];
 }
 
-// Evaluate a poker hand (5-7 cards)
 export function evaluateHand(cards: Card[]): HandEvaluation {
   if (cards.length < 5) {
     return {
@@ -147,7 +140,6 @@ export function evaluateHand(cards: Card[]): HandEvaluation {
   return bestHand!;
 }
 
-// Get all combinations of k elements from array
 function getAllCombinations<T>(arr: T[], k: number): T[][] {
   if (k === 1) return arr.map(el => [el]);
   if (k === arr.length) return [arr];
@@ -163,7 +155,6 @@ function getAllCombinations<T>(arr: T[], k: number): T[][] {
   return results;
 }
 
-// Evaluate exactly 5 cards
 function evaluateFiveCards(cards: Card[]): HandEvaluation {
   const sorted = [...cards].sort((a, b) => {
     const aVal = a.type === 1 ? 14 : a.type;
@@ -174,88 +165,73 @@ function evaluateFiveCards(cards: Card[]): HandEvaluation {
   const values = sorted.map(c => c.type === 1 ? 14 : c.type);
   const suits = sorted.map(c => c.suit);
 
-  // Count occurrences of each value
   const valueCounts: { [key: number]: number } = {};
   values.forEach(v => valueCounts[v] = (valueCounts[v] || 0) + 1);
 
   const counts = Object.values(valueCounts).sort((a, b) => b - a);
   const uniqueValues = Object.keys(valueCounts).map(Number).sort((a, b) => b - a);
 
-  // Check for flush
   const isFlush = suits.every(s => s === suits[0]);
 
-  // Check for straight
   const isStraight = values.every((v, i) => i === 0 || values[i - 1] - v === 1);
   const isLowStraight = values[0] === 14 && values[1] === 5 && values[2] === 4 && values[3] === 3 && values[4] === 2;
   const hasStraight = isStraight || isLowStraight;
 
-  // Royal Flush: A-K-Q-J-10 all same suit
   if (isFlush && isStraight && values[0] === 14 && values[4] === 10) {
     return { rank: HandRank.RoyalFlush, rankName: 'Royal Flush', values, cards: sorted };
   }
 
-  // Straight Flush
   if (isFlush && hasStraight) {
     return { rank: HandRank.StraightFlush, rankName: 'Straight Flush', values, cards: sorted };
   }
 
-  // Four of a Kind
   if (counts[0] === 4) {
     const quadValue = uniqueValues.find(v => valueCounts[v] === 4)!;
     const kicker = uniqueValues.find(v => v !== quadValue)!;
     return { rank: HandRank.FourOfAKind, rankName: 'Four of a Kind', values: [quadValue, kicker], cards: sorted };
   }
 
-  // Full House
   if (counts[0] === 3 && counts[1] === 2) {
     const tripValue = uniqueValues.find(v => valueCounts[v] === 3)!;
     const pairValue = uniqueValues.find(v => valueCounts[v] === 2)!;
     return { rank: HandRank.FullHouse, rankName: 'Full House', values: [tripValue, pairValue], cards: sorted };
   }
 
-  // Flush
   if (isFlush) {
     return { rank: HandRank.Flush, rankName: 'Flush', values, cards: sorted };
   }
 
-  // Straight
   if (hasStraight) {
     const straightValues = isLowStraight ? [5, 4, 3, 2, 1] : values;
     return { rank: HandRank.Straight, rankName: 'Straight', values: straightValues, cards: sorted };
   }
 
-  // Three of a Kind
   if (counts[0] === 3) {
     const tripValue = uniqueValues.find(v => valueCounts[v] === 3)!;
     const kickers = uniqueValues.filter(v => v !== tripValue);
     return { rank: HandRank.ThreeOfAKind, rankName: 'Three of a Kind', values: [tripValue, ...kickers], cards: sorted };
   }
 
-  // Two Pair
   if (counts[0] === 2 && counts[1] === 2) {
     const pairs = uniqueValues.filter(v => valueCounts[v] === 2).sort((a, b) => b - a);
     const kicker = uniqueValues.find(v => valueCounts[v] === 1)!;
     return { rank: HandRank.TwoPair, rankName: 'Two Pair', values: [...pairs, kicker], cards: sorted };
   }
 
-  // One Pair
   if (counts[0] === 2) {
     const pairValue = uniqueValues.find(v => valueCounts[v] === 2)!;
     const kickers = uniqueValues.filter(v => v !== pairValue);
     return { rank: HandRank.Pair, rankName: 'Pair', values: [pairValue, ...kickers], cards: sorted };
   }
 
-  // High Card
   return { rank: HandRank.HighCard, rankName: 'High Card', values, cards: sorted };
 }
 
-// Compare two hands - returns true if hand1 is better than hand2
 function isHandBetter(hand1: HandEvaluation, hand2: HandEvaluation): boolean {
   if (hand1.rank !== hand2.rank) {
     return hand1.rank > hand2.rank;
   }
 
-  // Same rank, compare values
   for (let i = 0; i < Math.min(hand1.values.length, hand2.values.length); i++) {
     if (hand1.values[i] !== hand2.values[i]) {
       return hand1.values[i] > hand2.values[i];
@@ -265,7 +241,6 @@ function isHandBetter(hand1: HandEvaluation, hand2: HandEvaluation): boolean {
   return false; // Tie
 }
 
-// Determine winner from multiple player hands
 export function determineWinner(
   players: { id: string; username: string; hand: Card[] }[],
   communalCards: Card[]
@@ -275,7 +250,6 @@ export function determineWinner(
     evaluation: evaluateHand([...player.hand, ...communalCards]),
   }));
 
-  // Find the best hand
   let bestEval = evaluations[0];
   for (let i = 1; i < evaluations.length; i++) {
     if (isHandBetter(evaluations[i].evaluation, bestEval.evaluation)) {
@@ -283,7 +257,6 @@ export function determineWinner(
     }
   }
 
-  // Check for ties
   const winners = evaluations.filter(e =>
     e.evaluation.rank === bestEval.evaluation.rank &&
     JSON.stringify(e.evaluation.values) === JSON.stringify(bestEval.evaluation.values)

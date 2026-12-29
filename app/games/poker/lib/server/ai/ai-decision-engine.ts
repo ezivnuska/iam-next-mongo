@@ -1,12 +1,7 @@
-// app/poker/lib/server/ai-decision-engine.ts
-
 import { evaluateHand, HandRank } from '@/app/games/poker/lib/utils/poker';
 import type { Player, Card } from '@/app/games/poker/lib/definitions/poker';
 import { GameStage } from '@/app/games/poker/lib/definitions/poker';
 
-/**
- * AI Decision types
- */
 export type AIDecision =
   | { action: 'fold' }
   | { action: 'check' }
@@ -15,18 +10,12 @@ export type AIDecision =
   | { action: 'raise'; amount: number }
   | { action: 'all-in' };
 
-/**
- * AI Aggression levels
- */
 export enum AggressionLevel {
-  TIGHT = 'tight',      // Conservative, only plays strong hands
-  BALANCED = 'balanced', // Normal play
-  AGGRESSIVE = 'aggressive' // Aggressive, bluffs and raises more
+  TIGHT = 'tight',
+  BALANCED = 'balanced',
+  AGGRESSIVE = 'aggressive'
 }
 
-/**
- * Hand strength categories
- */
 enum HandStrength {
   TRASH = 0,
   WEAK = 1,
@@ -36,9 +25,6 @@ enum HandStrength {
   MONSTER = 5
 }
 
-/**
- * Evaluate hand strength based on evaluation and stage
- */
 function evaluateHandStrength(
   hand: Card[],
   communalCards: Card[],
@@ -48,12 +34,10 @@ function evaluateHandStrength(
 
   const allCards = [...hand, ...communalCards];
 
-  // Pre-flop: evaluate pocket cards only
   if (stage === GameStage.Preflop || communalCards.length === 0) {
     return evaluatePreflopStrength(hand);
   }
 
-  // Post-flop: evaluate full hand
   if (allCards.length >= 5) {
     const evaluation = evaluateHand(allCards);
     return mapHandRankToStrength(evaluation.rank, stage);
@@ -62,9 +46,6 @@ function evaluateHandStrength(
   return HandStrength.WEAK;
 }
 
-/**
- * Evaluate pre-flop hand strength (pocket cards)
- */
 function evaluatePreflopStrength(hand: Card[]): HandStrength {
   if (hand.length < 2) return HandStrength.TRASH;
 
@@ -77,12 +58,10 @@ function evaluatePreflopStrength(hand: Card[]): HandStrength {
   const lowCard = Math.min(val1, val2);
   const gap = highCard - lowCard;
 
-  // Premium pairs
   if (isPair && val1 >= 10) return HandStrength.MONSTER; // TT+
   if (isPair && val1 >= 7) return HandStrength.VERY_STRONG; // 77-99
   if (isPair) return HandStrength.STRONG; // 22-66
 
-  // High cards
   if (val1 === 14 && val2 >= 11) return HandStrength.VERY_STRONG; // AK, AQ, AJ
   if (val1 === 14 && val2 >= 10) return HandStrength.STRONG; // AT, A9
   if (val1 === 14 && val2 >= 8) return HandStrength.MEDIUM; // A8, A7
@@ -90,22 +69,16 @@ function evaluatePreflopStrength(hand: Card[]): HandStrength {
   if (val1 >= 13 && val2 >= 10) return HandStrength.MEDIUM; // KT, K9
   if (val1 >= 12 && val2 >= 10) return HandStrength.MEDIUM; // QT, Q9, JT
 
-  // Suited connectors and high suited
   if (isSuited && gap <= 1 && highCard >= 7) return HandStrength.MEDIUM;
   if (isSuited && highCard >= 10) return HandStrength.MEDIUM;
 
-  // Connected cards
   if (gap <= 1 && highCard >= 8) return HandStrength.WEAK;
 
-  // Any face card
   if (highCard >= 11) return HandStrength.WEAK;
 
   return HandStrength.TRASH;
 }
 
-/**
- * Map poker hand rank to strength category
- */
 function mapHandRankToStrength(rank: HandRank, stage: GameStage): HandStrength {
   switch (rank) {
     case HandRank.RoyalFlush:
@@ -135,18 +108,11 @@ function mapHandRankToStrength(rank: HandRank, stage: GameStage): HandStrength {
   }
 }
 
-/**
- * Calculate pot odds (ratio of bet to pot)
- */
 function calculatePotOdds(betAmount: number, potSize: number): number {
   if (potSize === 0) return 0;
   return betAmount / (potSize + betAmount);
 }
 
-/**
- * Main AI decision function
- * @param currentBet - The amount the AI needs to call to match the current bet (NOT the max bet on table)
- */
 export function makeAIDecision(
   aiPlayer: Player,
   communalCards: Card[],
@@ -160,18 +126,13 @@ export function makeAIDecision(
   const amountToCall = currentBet;
   const canCheck = amountToCall === 0;
 
-  // If no chips, can only check for free or fold facing a bet
   if (aiPlayer.chipCount === 0) {
     return canCheck ? { action: 'check' } : { action: 'fold' };
   }
 
-  // Evaluate hand strength
   const handStrength = evaluateHandStrength(aiPlayer.hand, communalCards, stage);
-
-  // Calculate pot odds if facing a bet
   const potOdds = amountToCall > 0 ? calculatePotOdds(amountToCall, potSize) : 0;
 
-  // Decision making based on hand strength and situation
   switch (handStrength) {
     case HandStrength.MONSTER:
     case HandStrength.VERY_STRONG:
@@ -192,9 +153,6 @@ export function makeAIDecision(
   }
 }
 
-/**
- * Decision for monster/very strong hands
- */
 function makeStrongHandDecision(
   aiPlayer: Player,
   amountToCall: number,
@@ -202,25 +160,20 @@ function makeStrongHandDecision(
   canCheck: boolean,
   aggression: AggressionLevel
 ): AIDecision {
-  // With strong hands, we want to build the pot
   const maxBet = aiPlayer.chipCount;
 
   if (canCheck) {
-    // Check-raise trap with aggressive play
     if (aggression === AggressionLevel.AGGRESSIVE && Math.random() > 0.3) {
       const betSize = Math.min(Math.floor(potSize * 0.75), maxBet);
       return betSize > 0 ? { action: 'bet', amount: betSize } : { action: 'check' };
     }
-    // Sometimes check to trap
     if (Math.random() > 0.5) {
       return { action: 'check' };
     }
-    // Otherwise bet for value
     const betSize = Math.min(Math.floor(potSize * 0.5), maxBet);
     return betSize > 0 ? { action: 'bet', amount: betSize } : { action: 'check' };
   }
 
-  // Facing a bet - usually raise for value
   if (amountToCall >= maxBet) {
     return { action: 'call' }; // All-in call
   }
@@ -233,9 +186,6 @@ function makeStrongHandDecision(
   return { action: 'call' };
 }
 
-/**
- * Decision for medium-strong hands
- */
 function makeMediumStrongHandDecision(
   aiPlayer: Player,
   amountToCall: number,
@@ -247,7 +197,6 @@ function makeMediumStrongHandDecision(
   const maxBet = aiPlayer.chipCount;
 
   if (canCheck) {
-    // More often bet for value
     if (Math.random() > 0.3 || aggression === AggressionLevel.AGGRESSIVE) {
       const betSize = Math.min(Math.floor(potSize * 0.4), maxBet);
       return betSize > 0 ? { action: 'bet', amount: betSize } : { action: 'check' };
@@ -255,22 +204,16 @@ function makeMediumStrongHandDecision(
     return { action: 'check' };
   }
 
-  // Facing a bet - more willing to call with strong hands
   if (amountToCall >= maxBet * 0.7) {
-    // Very big bet - fold unless getting decent odds
     if (potOdds < 0.5) {
       return { action: 'call' };
     }
     return { action: 'fold' };
   }
 
-  // Most bets - usually call with strong hands
   return { action: 'call' };
 }
 
-/**
- * Decision for medium hands
- */
 function makeMediumHandDecision(
   aiPlayer: Player,
   amountToCall: number,
@@ -280,7 +223,6 @@ function makeMediumHandDecision(
   aggression: AggressionLevel
 ): AIDecision {
   if (canCheck) {
-    // Sometimes check, sometimes bet with medium hands
     if (aggression === AggressionLevel.AGGRESSIVE && Math.random() > 0.6) {
       const betSize = Math.min(Math.floor(potSize * 0.3), aiPlayer.chipCount);
       return betSize > 0 ? { action: 'bet', amount: betSize } : { action: 'check' };
@@ -288,12 +230,10 @@ function makeMediumHandDecision(
     return { action: 'check' };
   }
 
-  // Facing a bet - more willing to call with medium hands
   if (potOdds < 0.4 && amountToCall <= aiPlayer.chipCount * 0.5) {
     return { action: 'call' };
   }
 
-  // Even with worse odds, call small bets
   if (amountToCall <= aiPlayer.chipCount * 0.2) {
     return { action: 'call' };
   }
@@ -301,9 +241,6 @@ function makeMediumHandDecision(
   return { action: 'fold' };
 }
 
-/**
- * Decision for weak hands
- */
 function makeWeakHandDecision(
   aiPlayer: Player,
   amountToCall: number,
@@ -315,12 +252,10 @@ function makeWeakHandDecision(
     return { action: 'check' };
   }
 
-  // More willing to call with weak hands if getting good odds or small bet
   if (potOdds < 0.4 && amountToCall <= aiPlayer.chipCount * 0.3) {
     return { action: 'call' };
   }
 
-  // Call very small bets even with weak hands (increased threshold)
   if (amountToCall <= aiPlayer.chipCount * 0.15) {
     return { action: 'call' };
   }
@@ -328,9 +263,6 @@ function makeWeakHandDecision(
   return { action: 'fold' };
 }
 
-/**
- * Decision for trash hands
- */
 function makeTrashHandDecision(
   canCheck: boolean,
   amountToCall: number,
@@ -347,12 +279,10 @@ function makeTrashHandDecision(
     return { action: 'call' };
   }
 
-  // Call small bets with decent pot odds
   if (potOdds < 0.25 && amountToCall <= chipCount * 0.1) {
     return { action: 'call' };
   }
 
-  // Rare bluff with incredible pot odds
   if (potOdds < 0.1 && amountToCall <= chipCount * 0.05 && Math.random() > 0.9) {
     return { action: 'call' };
   }

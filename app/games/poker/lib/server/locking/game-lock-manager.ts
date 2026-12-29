@@ -1,5 +1,3 @@
-// app/lib/server/poker/game-lock-manager.ts
-
 import { PokerGame } from '@/app/games/poker/lib/models/poker-game';
 import type { Player } from '@/app/games/poker/lib/definitions/poker';
 import { initializeBets } from '@/app/games/poker/lib/utils/betting-helpers';
@@ -14,10 +12,6 @@ const lockTimers = new Map<string, NodeJS.Timeout>();
 // Store restart timer references for cancellation (used during game restart flow)
 const restartTimers = new Map<string, NodeJS.Timeout>();
 
-/**
- * Initialize game when it's locked (2+ players ready to play)
- * Uses distributed locking to prevent race conditions with manual "Start Now" clicks
- */
 async function initializeGameAtLock(gameId: string): Promise<void> {
   try {
     await withRetry(async () => {
@@ -71,7 +65,6 @@ async function initializeGameAtLock(gameId: string): Promise<void> {
         const buttonPosition = gameToLock.dealerButtonPosition;
         const isHeadsUp = gameToLock.players.length === 2;
 
-        // Add action history for game start
         logGameStartedAction(gameToLock);
 
         // Players start with empty hands - cards will be dealt after first blind betting round
@@ -103,12 +96,10 @@ async function initializeGameAtLock(gameId: string): Promise<void> {
           await gameToLock.save();
         }
 
-        // Validate players have enough chips before placing blinds
         const { PokerSocketEmitter } = await import('@/app/games/lib/utils/socket-helper');
         const { getBlindConfig } = await import('../actions/blinds-manager');
         const { smallBlind, bigBlind } = getBlindConfig();
 
-        // Calculate which players will post blinds based on button position (already declared above)
         const smallBlindPos = isHeadsUp ? buttonPosition : (buttonPosition + 1) % gameToLock.players.length;
         const bigBlindPos = isHeadsUp ? (buttonPosition + 1) % gameToLock.players.length : (buttonPosition + 2) % gameToLock.players.length;
 
@@ -117,10 +108,8 @@ async function initializeGameAtLock(gameId: string): Promise<void> {
 
         // Players need at least SOME chips to post blinds (can go all-in with less than blind amount)
         if (smallBlindPlayerChips === 0 || bigBlindPlayerChips === 0) {
-          // At least one player has no chips at all - can't start game
           console.error(`[Auto Lock] Player with zero chips - SB Player ${smallBlindPos}: ${smallBlindPlayerChips}, BB Player ${bigBlindPos}: ${bigBlindPlayerChips}`);
 
-          // Unlock game and release lock
           gameToLock.locked = false;
           gameToLock.processing = false;
           await gameToLock.save();
@@ -128,8 +117,6 @@ async function initializeGameAtLock(gameId: string): Promise<void> {
           throw new Error(`Cannot start game - players have zero chips`);
         }
 
-        // Calculate initial current player index for first-to-act
-        // Betting cycle will use this to determine who acts first
         const initialPosition = gameToLock.players.length === 2
           ? buttonPosition  // Heads-up: button (small blind) acts first preflop
           : (bigBlindPos + 1) % gameToLock.players.length;  // 3+: player after big blind (UTG)
@@ -165,29 +152,19 @@ async function initializeGameAtLock(gameId: string): Promise<void> {
   }
 }
 
-/**
- * Schedule auto-lock when second player joins
- * Game will lock after 10 seconds to allow more players to join
- */
 export function scheduleGameLock(gameId: string, lockTime: Date): void {
-  // Cancel any existing timer for this game
   cancelGameLock(gameId);
 
   const delay = lockTime.getTime() - Date.now();
 
   const timeoutId = setTimeout(async () => {
-    lockTimers.delete(gameId); // Clean up reference after execution
+    lockTimers.delete(gameId);
     await initializeGameAtLock(gameId);
   }, delay);
 
-  // Store timeout reference for cancellation
   lockTimers.set(gameId, timeoutId);
 }
 
-/**
- * Cancel a scheduled game lock
- * Called when a player leaves and player count drops below 2
- */
 export function cancelGameLock(gameId: string): void {
   const timeoutId = lockTimers.get(gameId);
   if (timeoutId) {
@@ -196,38 +173,24 @@ export function cancelGameLock(gameId: string): void {
   }
 }
 
-/**
- * Check if game should start lock timer (2 players joined)
- */
 export function shouldStartLockTimer(playerCount: number, hasLockTime: boolean): boolean {
   return playerCount === 2 && !hasLockTime;
 }
 
-/**
- * Schedule auto-lock after game restart countdown
- * This creates a cancellable timer for the restart flow
- */
 export function scheduleGameRestart(gameId: string, delayMs: number): void {
-  // Cancel any existing restart timer for this game
   cancelGameRestart(gameId);
 
   const timeoutId = setTimeout(async () => {
-    restartTimers.delete(gameId); // Clean up reference after execution
-
+    restartTimers.delete(gameId);
 
     // Automatically lock and start the game using internal function (bypasses auth)
     const { lockGameInternal } = await import('./lock-game-internal');
     await lockGameInternal(gameId);
   }, delayMs);
 
-  // Store timeout reference for cancellation
   restartTimers.set(gameId, timeoutId);
 }
 
-/**
- * Cancel a scheduled game restart
- * Called when a player leaves during the restart countdown
- */
 export function cancelGameRestart(gameId: string): void {
   const timeoutId = restartTimers.get(gameId);
   if (timeoutId) {

@@ -1,21 +1,12 @@
-// app/games/poker/lib/server/actions/game-manager.ts
-// Simple game CRUD operations
-
 import { PokerGame } from '@/app/games/poker/lib/models/poker-game';
 import { GameStage } from '@/app/games/poker/lib/definitions/poker';
 import { initializeDeck } from '../flow/poker-dealer';
 import { randomBytes } from 'crypto';
 
-/**
- * Get a game by ID
- */
 export async function getGame(gameId: string) {
   return await PokerGame.findById(gameId);
 }
 
-/**
- * Get the current game for a user
- */
 export async function getUserCurrentGame(userId: string) {
   const game = await PokerGame.findOne({
     'players.id': userId
@@ -24,9 +15,6 @@ export async function getUserCurrentGame(userId: string) {
   return game ? game.toObject() : null;
 }
 
-/**
- * Create a new poker game
- */
 export async function createGame() {
   const deck = initializeDeck();
   const code = randomBytes(3).toString('hex').toUpperCase();
@@ -45,9 +33,6 @@ export async function createGame() {
   return game.toObject();
 }
 
-/**
- * Delete a game by ID
- */
 export async function deleteGame(gameId: string) {
   const result = await PokerGame.findByIdAndDelete(gameId);
   if (!result) throw new Error('Game not found');

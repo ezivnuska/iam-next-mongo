@@ -1,9 +1,3 @@
-// app/poker/lib/server/turn-manager.ts
-/**
- * Turn Manager - Handles player turn tracking and validation
- * Manages the state of the current betting round
- */
-
 import type { PokerGameDocument } from '../../models/poker-game';
 import type { Player } from '../../definitions/poker';
 import type { ValidationResult, TurnContext, BettingRoundState } from '../../definitions/validation';
@@ -13,9 +7,6 @@ import { calculateFirstToActForBettingRound } from '../../utils/betting-round-he
 import { getMaxBet } from '../../utils/betting-helpers';
 
 export class TurnManager {
-  /**
-   * Get the current player whose turn it is
-   */
   static getCurrentPlayer(game: PokerGameDocument): Player | null {
     if (game.currentPlayerIndex < 0 || game.currentPlayerIndex >= game.players.length) {
       return null;
@@ -23,19 +14,14 @@ export class TurnManager {
     return game.players[game.currentPlayerIndex];
   }
 
-  /**
-   * Get turn context for current player
-   */
   static getCurrentTurnContext(game: PokerGameDocument): TurnContext | null {
     const player = this.getCurrentPlayer(game);
     if (!player) return null;
 
-    // Count actions in current stage
     const actionsInStage = game.actionHistory.filter(
       action => action.stage === game.stage && !action.isBlind
     ).length;
 
-    // Determine required action based on current bet state
     const playerBet = game.playerBets[game.currentPlayerIndex] || 0;
     const maxBet = getMaxBet(game.playerBets);
 
@@ -57,18 +43,13 @@ export class TurnManager {
     };
   }
 
-  /**
-   * Validate that a player can take their turn
-   */
   static validatePlayerCanAct(game: PokerGameDocument, playerId: string): ValidationResult {
     const errors: string[] = [];
 
-    // Game must be locked
     if (!game.locked) {
       errors.push('Game is not locked');
     }
 
-    // Find player
     const playerIndex = game.players.findIndex(p => p.id === playerId);
     if (playerIndex === -1) {
       errors.push('Player not in game');
@@ -77,22 +58,18 @@ export class TurnManager {
 
     const player = game.players[playerIndex];
 
-    // Must be player's turn
     if (game.currentPlayerIndex !== playerIndex) {
       errors.push(`Not player's turn (current: ${game.currentPlayerIndex}, player: ${playerIndex})`);
     }
 
-    // Player must not be folded
     if (player.folded) {
       errors.push('Player has folded');
     }
 
-    // Player must not be all-in
     if (player.isAllIn) {
       errors.push('Player is all-in');
     }
 
-    // Player must have chips (or be going all-in)
     if (player.chipCount === 0) {
       errors.push('Player has no chips');
     }
@@ -102,9 +79,6 @@ export class TurnManager {
       : validationFailure(errors);
   }
 
-  /**
-   * Get betting round state - tracks who has acted
-   */
   static getBettingRoundState(game: PokerGameDocument): BettingRoundState {
     const startingPlayerIndex = calculateFirstToActForBettingRound(game);
 
@@ -126,12 +100,10 @@ export class TurnManager {
     const playerActions = new Map();
     voluntaryActions.forEach(action => {
       if (action.playerId) {
-        // Store the most recent action for each player
         playerActions.set(action.playerId, this.mapActionTypeToPlayerAction(action.actionType));
       }
     });
 
-    // Check if betting is complete
     const playersWhoCanAct = getPlayersWhoCanAct(game.players);
     const activePlayers = getActivePlayers(game.players);
 
@@ -169,9 +141,6 @@ export class TurnManager {
     };
   }
 
-  /**
-   * Validate that the betting round is complete
-   */
   static validateBettingRoundComplete(game: PokerGameDocument): ValidationResult {
     const errors: string[] = [];
     const warnings: string[] = [];
@@ -181,7 +150,6 @@ export class TurnManager {
     if (!roundState.bettingComplete) {
       errors.push('Betting round not complete');
 
-      // Add details about what's missing
       const playersWhoCanAct = getPlayersWhoCanAct(game.players);
       const activePlayers = getActivePlayers(game.players);
 
@@ -193,7 +161,6 @@ export class TurnManager {
         errors.push(`Players who haven't acted: ${playersNotActed.map(p => p.username).join(', ')}`);
       }
 
-      // Check bet equality
       const activePlayerBets = activePlayers.map(p => {
         const idx = game.players.findIndex(player => player.id === p.id);
         return game.playerBets[idx] || 0;
@@ -209,9 +176,6 @@ export class TurnManager {
       : validationFailure(errors, warnings);
   }
 
-  /**
-   * Calculate turns remaining in current betting round
-   */
   static getTurnsRemainingInStage(game: PokerGameDocument): number {
     const playersWhoCanAct = getPlayersWhoCanAct(game.players);
     const roundState = this.getBettingRoundState(game);
@@ -220,7 +184,6 @@ export class TurnManager {
       return 0;
     }
 
-    // Count how many players still need to act or match bets
     const maxBet = getMaxBet(game.playerBets);
 
     let turnsRemaining = 0;
@@ -228,7 +191,6 @@ export class TurnManager {
       const idx = game.players.findIndex(p => p.id === player.id);
       const playerBet = game.playerBets[idx] || 0;
 
-      // Player needs to act if they haven't matched the max bet
       if (playerBet < maxBet || !roundState.playersActed.has(player.id)) {
         turnsRemaining++;
       }
@@ -237,9 +199,6 @@ export class TurnManager {
     return turnsRemaining;
   }
 
-  /**
-   * Helper to map action history type to player action type
-   */
   private static mapActionTypeToPlayerAction(actionType: string): string {
     const mapping: Record<string, string> = {
       'PLAYER_BET': 'bet',
@@ -254,20 +213,14 @@ export class TurnManager {
     return mapping[actionType] || 'unknown';
   }
 
-  /**
-   * Validate and advance to next player
-   * Returns the new current player index, or -1 if round is complete
-   */
   static advanceToNextPlayer(game: PokerGameDocument): number {
     const startIndex = game.currentPlayerIndex;
     let nextIndex = (startIndex + 1) % game.players.length;
     let attempts = 0;
 
-    // Find next player who can act
     while (attempts < game.players.length) {
       const candidate = game.players[nextIndex];
 
-      // Skip folded and all-in players
       if (!candidate.folded && !candidate.isAllIn) {
         return nextIndex;
       }
@@ -280,19 +233,14 @@ export class TurnManager {
     return -1;
   }
 
-  /**
-   * Check if we've wrapped back to the starting position
-   */
   static hasWrappedToStartingPlayer(game: PokerGameDocument): boolean {
     const startIndex = calculateFirstToActForBettingRound(game);
     const roundState = this.getBettingRoundState(game);
 
-    // Must be back at starting position
     if (game.currentPlayerIndex !== startIndex) {
       return false;
     }
 
-    // Must have had at least one action per active player
     const activePlayers = getActivePlayers(game.players);
     const actionsCount = game.actionHistory.filter(
       action => action.stage === game.stage && !action.isBlind

@@ -1,5 +1,3 @@
-// app/lib/server/poker/poker-timer-controller.ts
-
 import { PokerGame } from '@/app/games/poker/lib/models/poker-game';
 import type { Player } from '@/app/games/poker/lib/definitions/poker';
 import { GameActionType } from '@/app/games/poker/lib/definitions/game-actions';
@@ -11,10 +9,6 @@ import { POKER_RETRY_CONFIG } from '@/app/games/poker/lib/config/poker-constants
 // Exported so it can be accessed directly for optimization
 export const activeTimers = new Map<string, NodeJS.Timeout>();
 
-/**
- * Start an action timer for the game
- * Timer state is stored in DB with timestamp, clients calculate countdown locally
- */
 export async function startActionTimer(
   gameId: string,
   duration: number = 10,
@@ -24,13 +18,11 @@ export async function startActionTimer(
   const game = await PokerGame.findById(gameId);
   if (!game) throw new Error('Game not found');
 
-  // Calculate total actions (1 for deal + number of players for bets)
   const totalActions = 1 + game.players.length;
   const currentActionIndex = game.actionTimer?.currentActionIndex ?? 0;
 
   const startTime = new Date();
 
-  // Check if target player is away - default to fold if so
   const targetPlayer = targetPlayerId
     ? game.players.find((p: Player) => p.id === targetPlayerId)
     : null;
@@ -61,7 +53,6 @@ export async function startActionTimer(
 
   if (!updatedGame) throw new Error('Failed to start timer');
 
-  // Cancel any existing timer before scheduling the new one
   const existingTimer = activeTimers.get(gameId);
   if (existingTimer) {
     clearTimeout(existingTimer);
@@ -85,7 +76,6 @@ export async function startActionTimer(
 
   activeTimers.set(gameId, timerId);
 
-  // Emit timer started event to all clients
   const { PokerSocketEmitter } = await import('@/app/games/lib/utils/socket-helper');
   await PokerSocketEmitter.emitTimerStarted({
     startTime: startTime.toISOString(),
@@ -99,10 +89,6 @@ export async function startActionTimer(
   return updatedGame.toObject();
 }
 
-/**
- * Execute the scheduled action when timer expires
- * Internal function - handles auto-bet when timer runs out
- */
 async function executeScheduledAction(gameId: string) {
 
   const game = await PokerGame.findById(gameId);
@@ -110,7 +96,6 @@ async function executeScheduledAction(gameId: string) {
     return;
   }
 
-  // Don't execute if game has already ended
   if (game.stage >= 4) {
     return;
   }
@@ -123,7 +108,6 @@ async function executeScheduledAction(gameId: string) {
 
 
   if (elapsed < expectedDuration - 100) {
-    // Timer hasn't actually expired yet, skip execution
     return;
   }
 
@@ -143,11 +127,9 @@ async function executeScheduledAction(gameId: string) {
     try {
       const playerIndex = validatePlayerExists(game.players, targetPlayerId);
 
-      // Calculate current bet to determine default action
       const { calculateCurrentBet } = await import('@/app/games/poker/lib/utils/betting-helpers');
       const currentBet = calculateCurrentBet(game.playerBets, playerIndex, game.players);
 
-      // Default action: 'check' if no bet to call, otherwise 'call' to match the bet
       const defaultAction = currentBet === 0 ? 'check' : 'call';
       const player = game.players[playerIndex];
       const selectedAction = player?.isAway ? 'fold' : (game.actionTimer.selectedAction || defaultAction);
@@ -165,7 +147,6 @@ async function executeScheduledAction(gameId: string) {
       );
       if (!claimed) return;
 
-      // Calculate bet amount based on selected action
       let betAmount: number;
 
       const { fold, placeBet } = await import('../actions/poker-game-controller');
@@ -203,18 +184,13 @@ async function executeScheduledAction(gameId: string) {
   }
 }
 
-/**
- * Clear the action timer
- */
 export async function clearActionTimer(gameId: string) {
-  // Cancel the server-side setTimeout if it exists
   const existingTimer = activeTimers.get(gameId);
   if (existingTimer) {
     clearTimeout(existingTimer);
     activeTimers.delete(gameId);
   }
 
-  // Use atomic update to avoid version conflicts
   const updatedGame = await PokerGame.findByIdAndUpdate(
     gameId,
     { $unset: { actionTimer: "" } },
@@ -223,16 +199,12 @@ export async function clearActionTimer(gameId: string) {
 
   if (!updatedGame) throw new Error('Game not found');
 
-  // Emit timer cleared event
   const { PokerSocketEmitter } = await import('@/app/games/lib/utils/socket-helper');
   await PokerSocketEmitter.emitTimerCleared();
 
   return updatedGame.toObject();
 }
 
-/**
- * Pause the action timer
- */
 export async function pauseActionTimer(gameId: string) {
   return withRetry(async () => {
     const game = await PokerGame.findById(gameId);
@@ -244,7 +216,6 @@ export async function pauseActionTimer(gameId: string) {
     game.actionTimer.isPaused = true;
     await game.save();
 
-    // Emit timer paused event
     const { PokerSocketEmitter } = await import('@/app/games/lib/utils/socket-helper');
     await PokerSocketEmitter.emitTimerPaused({
       pausedAt: new Date().toISOString(),
@@ -255,9 +226,6 @@ export async function pauseActionTimer(gameId: string) {
   }, POKER_RETRY_CONFIG);
 }
 
-/**
- * Resume the action timer
- */
 export async function resumeActionTimer(gameId: string) {
   return withRetry(async () => {
     const game = await PokerGame.findById(gameId);
@@ -271,13 +239,11 @@ export async function resumeActionTimer(gameId: string) {
     // Capture resume time once so startTime, emit, and setTimeout all use the same epoch
     const resumeTime = new Date();
 
-    // Reset timer with remaining time
     game.actionTimer.startTime = resumeTime;
     game.actionTimer.duration = remainingSeconds;
     game.actionTimer.isPaused = false;
     await game.save();
 
-    // Cancel any existing timer before creating new one
     const existingTimer = activeTimers.get(gameId);
     if (existingTimer) {
       clearTimeout(existingTimer);
@@ -300,7 +266,6 @@ export async function resumeActionTimer(gameId: string) {
 
     activeTimers.set(gameId, timerId);
 
-    // Emit timer resumed event
     const { PokerSocketEmitter } = await import('@/app/games/lib/utils/socket-helper');
     await PokerSocketEmitter.emitTimerResumed({
       resumedAt: resumeTime.toISOString(),
@@ -315,10 +280,6 @@ export async function resumeActionTimer(gameId: string) {
   }, POKER_RETRY_CONFIG);
 }
 
-/**
- * Restore active timers after server restart.
- * Finds games with an un-paused actionTimer in the DB and re-registers setTimeouts.
- */
 export async function restoreActiveTimers(): Promise<void> {
   try {
     const { connectToDatabase } = await import('@/app/lib/mongoose');
@@ -354,9 +315,6 @@ export async function restoreActiveTimers(): Promise<void> {
   }
 }
 
-/**
- * Set the action to be taken when timer expires
- */
 export async function setTurnTimerAction(
   gameId: string,
   playerId: string,
@@ -370,17 +328,14 @@ export async function setTurnTimerAction(
   const playerInGame = game.players.some((p: { id: string }) => p.id === playerId);
   if (!playerInGame) return null;
 
-  // Prepare update object
   const updateObj: Record<string, unknown> = {
     'actionTimer.selectedAction': action
   };
 
-  // If bet amount is provided, store it
   if (betAmount !== undefined) {
     updateObj['actionTimer.selectedBetAmount'] = betAmount;
   }
 
-  // Use atomic update to avoid version conflicts
   const updatedGame = await PokerGame.findOneAndUpdate(
     {
       _id: gameId,

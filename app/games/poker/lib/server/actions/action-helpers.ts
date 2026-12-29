@@ -1,15 +1,8 @@
-// app/games/poker/lib/server/actions/action-helpers.ts
-// Shared action finalization logic for player actions (bet, fold, etc.)
-
 import { POKER_TIMERS } from '@/app/games/poker/lib/config/poker-constants';
 import { PokerSocketEmitter } from '@/app/games/lib/utils/socket-helper';
 import type { PokerGameDocument } from '@/app/games/poker/lib/models/poker-game';
 
-/**
- * Clear action timer from game object and cancel server-side setTimeout.
- * Uses clearActionTimer for an atomic DB $unset so a stale setTimeout callback
- * that fires before game.save() completes sees no timer and returns early.
- */
+// Uses clearActionTimer for an atomic DB $unset so a stale setTimeout callback that fires before game.save() sees no timer.
 export async function clearGameTimer(game: PokerGameDocument, gameId: string): Promise<void> {
   // Clear on the in-memory doc so the subsequent game.save() doesn't re-write it
   game.actionTimer = undefined;
@@ -20,10 +13,6 @@ export async function clearGameTimer(game: PokerGameDocument, gameId: string): P
   await clearActionTimer(gameId);
 }
 
-/**
- * Finalize player action: clear timer, save game, emit state update
- * Used by bet and fold handlers when game continues (not ending)
- */
 export async function finalizeActionAndContinue(
   game: PokerGameDocument,
   gameId: string,
@@ -67,11 +56,6 @@ export async function finalizeActionAndContinue(
   }, POKER_TIMERS.PLAYER_ACTION_NOTIFICATION_DURATION_MS);
 }
 
-/**
- * Finalize action when game ends: save balances, clear timer, save game
- * Used by fold handler when a winner is determined
- * Caller is responsible for the final state update emit.
- */
 export async function finalizeActionAndEndGame(
   game: PokerGameDocument,
   gameId: string

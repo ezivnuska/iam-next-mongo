@@ -1,13 +1,7 @@
-// app/lib/definitions/poker.ts
-
 import type { GameActionType } from './game-actions';
 
 export type Suit = 'hearts' | 'clubs' | 'diamonds' | 'spades';
 
-/**
- * Player component orientation for strategic table positioning
- * Controls the layout direction of avatar and hand
- */
 export type PlayerOrientation = 'ltr' | 'rtl' | 'ttb' | 'btt';
 // ltr: left-to-right (avatar left, hand right)
 // rtl: right-to-left (hand left, avatar right)
@@ -38,18 +32,15 @@ export interface Chip {
 }
 
 export interface Bet {
-  player: string;   // username (for display)
-  playerId?: string; // player ID (for logic — avoids username-collision bugs)
+  player: string;
+  playerId?: string;
   chipCount: number;
 }
 
-/**
- * Represents a pot (main or side) with eligible players
- */
 export interface PotInfo {
-  amount: number;                    // Total chips in this pot
-  eligiblePlayers: string[];         // Player IDs who can win this pot
-  contributions: {                    // Track each player's contribution to this pot
+  amount: number;
+  eligiblePlayers: string[];
+  contributions: {
     [playerId: string]: number;
   };
 }
@@ -60,52 +51,42 @@ export interface Player {
   hand: Card[];
   chipCount: number;
   folded?: boolean;
-  isAllIn?: boolean;        // Player has bet all their chips
-  allInAmount?: number;     // Total amount player went all-in for (in chip count)
-  isAI?: boolean;           // Whether this is an AI player
-  isAway?: boolean;         // Player has navigated away from the /poker route
-  isGuest?: boolean;        // Whether this is a guest (unauthenticated) player
+  isAllIn?: boolean;
+  allInAmount?: number;
+  isAI?: boolean;
+  isAway?: boolean;
+  isGuest?: boolean;
 }
 
 export enum GameStage {
-  Preflop = 0,    // Post blinds, deal hole cards, first betting round
-  Flop = 1,       // Deal 3 community cards, betting round
-  Turn = 2,       // Deal 1 community card, betting round
-  River = 3,      // Deal 1 community card, betting round
-  Showdown = 4,   // Determine winner
-  End = 5,        // Game over
+  Preflop = 0,
+  Flop = 1,
+  Turn = 2,
+  River = 3,
+  Showdown = 4,
+  End = 5,
 }
 
-/**
- * Stage lifecycle status - tracks where we are in the stage flow
- * Prevents stages from advancing before completing current stage
- */
 export enum StageStatus {
-  NOT_STARTED = 'not_started',   // Stage hasn't begun yet
-  ENTERING = 'entering',          // Dealing cards, sending notifications
-  ACTIVE = 'active',              // Betting in progress
-  COMPLETING = 'completing',      // Round complete, finalizing
-  COMPLETE = 'complete'           // Ready to advance to next stage
+  NOT_STARTED = 'not_started',
+  ENTERING = 'entering',
+  ACTIVE = 'active',
+  COMPLETING = 'completing',
+  COMPLETE = 'complete',
 }
 
-/**
- * Information about the game winner
- */
 export interface WinnerInfo {
   winnerId: string;
   winnerName: string;
   handRank: string;
   isTie: boolean;
   tiedPlayers?: string[];
-  potWinnings?: {              // NEW: Track winnings from each pot
+  potWinnings?: {
     potIndex: number;
     amount: number;
   }[];
 }
 
-/**
- * Action timer state for tracking turn timers
- */
 export interface ActionTimer {
   startTime: Date;
   duration: number;
@@ -117,51 +98,39 @@ export interface ActionTimer {
   selectedAction?: 'fold' | 'call' | 'check' | 'bet' | 'raise';
 }
 
-/**
- * Serialized action timer for API/socket transmission
- */
 export interface SerializedActionTimer extends Omit<ActionTimer, 'startTime' | 'actionType'> {
   startTime: string; // ISO string
   actionType: string; // String representation
   selectedBetAmount?: number;
 }
 
-/**
- * Complete poker game document (MongoDB model)
- */
 export interface PokerGameDocument {
   _id: string;
   code: string;
   players: Player[];
   deck: Card[];
   communalCards: Card[];
-  pot: Bet[];                       // Legacy single pot (for backward compatibility)
-  pots?: PotInfo[];                 // NEW: Multiple pots for all-in scenarios
+  pot: Bet[];
+  pots?: PotInfo[];
   stage: number;
-  stageStatus?: StageStatus;        // NEW: Track stage lifecycle position
+  stageStatus?: StageStatus;
   locked: boolean;
   lockTime?: Date;
-  processing: boolean; // Distributed lock for concurrent operations
+  processing: boolean;
   currentPlayerIndex: number;
   playerBets: number[];
   stages: GameStageProps[];
   winner?: WinnerInfo;
   actionTimer?: ActionTimer;
-
-  // NEW: Track what needs to happen before advancing
   stageCompletionChecks?: {
     bettingComplete: boolean;
     cardsDealt: boolean;
     notificationsSent: boolean;
   };
-
   createdAt: Date;
   updatedAt: Date;
 }
 
-/**
- * Serialized game state for API responses and socket events
- */
 export interface SerializedGameState extends Omit<PokerGameDocument, 'lockTime' | 'createdAt' | 'updatedAt' | 'actionTimer'> {
   lockTime?: string;
   createdAt: string;
@@ -169,16 +138,13 @@ export interface SerializedGameState extends Omit<PokerGameDocument, 'lockTime' 
   actionTimer?: SerializedActionTimer;
 }
 
-/**
- * Basic game state (for client-side state management)
- */
 export interface GameState {
   players: Player[];
   deck: Card[];
   communalCards: Card[];
   pot: Bet[];
   stage: number;
-  stageStatus?: StageStatus;  // NEW: Track stage lifecycle
+  stageStatus?: StageStatus;
   stages: GameStageProps[];
   locked: boolean;
   playerBets: number[];

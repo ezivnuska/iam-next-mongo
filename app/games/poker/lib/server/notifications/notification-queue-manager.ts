@@ -1,16 +1,3 @@
-// app/poker/lib/server/notification-queue-manager.ts
-
-/**
- * Notification Queue Manager
- *
- * Handles sequential processing of game notifications:
- * - Player joined notifications (2s each)
- * - Game starting countdown (10s)
- * - Card dealing notifications (2s each)
- *
- * Ensures proper ordering and cancellation when new players join during countdown
- */
-
 import { PokerSocketEmitter } from '@/app/games/lib/utils/socket-helper';
 import { POKER_GAME_CONFIG } from '../../config/poker-constants';
 import { scheduleGameLock, cancelGameLock } from '../locking/game-lock-manager';
@@ -21,17 +8,10 @@ interface NotificationQueueItem {
   durationSeconds?: number;
 }
 
-// Store queue per game
 const gameQueues = new Map<string, NotificationQueueItem[]>();
 const processingGames = new Set<string>();
-
-// Track currently displaying notification and its cancellation
 const activeNotifications = new Map<string, { cancelFn?: () => void }>();
 
-/**
- * Shared: cancel any active game_starting notification, reset lock timers,
- * and push a fresh game_starting item onto the queue.
- */
 async function resetGameStartingNotification(gameId: string, durationSeconds: number = POKER_GAME_CONFIG.AUTO_LOCK_DELAY_SECONDS): Promise<void> {
   if (!gameQueues.has(gameId)) {
     gameQueues.set(gameId, []);
@@ -69,26 +49,16 @@ async function resetGameStartingNotification(gameId: string, durationSeconds: nu
   }
 }
 
-/**
- * Add a player joined notification to the queue
- */
 export async function queuePlayerJoinedNotification(
   gameId: string
 ): Promise<void> {
   await resetGameStartingNotification(gameId);
 }
 
-/**
- * Reset the game starting timer when a player leaves
- */
 export async function resetGameStartingOnPlayerLeave(gameId: string): Promise<void> {
   await resetGameStartingNotification(gameId);
 }
 
-/**
- * Add game starting notification to queue
- * This is called automatically after player joined notifications
- */
 export async function queueGameStartingNotification(gameId: string): Promise<void> {
 
   if (!gameQueues.has(gameId)) {
@@ -97,7 +67,6 @@ export async function queueGameStartingNotification(gameId: string): Promise<voi
 
   const queue = gameQueues.get(gameId)!;
 
-  // Only add if not already in queue
   if (!queue.some(item => item.type === 'game_starting')) {
     queue.push({
       type: 'game_starting',
@@ -105,15 +74,11 @@ export async function queueGameStartingNotification(gameId: string): Promise<voi
     });
   }
 
-  // Start processing if not already processing
   if (!processingGames.has(gameId)) {
     processQueue(gameId);
   }
 }
 
-/**
- * Process the notification queue for a game
- */
 async function processQueue(gameId: string): Promise<void> {
   if (processingGames.has(gameId)) {
     return;
@@ -131,7 +96,6 @@ async function processQueue(gameId: string): Promise<void> {
     const item = queue.shift()!;
 
     if (item.type === 'game_starting') {
-      // Setup cancellation
       let cancelled = false;
       let timeoutId: NodeJS.Timeout;
       let resolvePromise: (() => void) | null = null;
@@ -147,19 +111,16 @@ async function processQueue(gameId: string): Promise<void> {
         }
       };
 
-      // Track active notification with cancel function
       activeNotifications.set(gameId, { cancelFn });
 
       const durationSec = item.durationSeconds ?? POKER_GAME_CONFIG.AUTO_LOCK_DELAY_SECONDS;
 
-      // Emit game starting notification
       await PokerSocketEmitter.emitNotification({
         notificationType: 'game_starting',
         category: 'info',
         countdownSeconds: durationSec,
       });
 
-      // Wait for countdown to complete, but allow cancellation
       await new Promise<void>(resolve => {
         resolvePromise = resolve;
         timeoutId = setTimeout(() => {
@@ -169,7 +130,6 @@ async function processQueue(gameId: string): Promise<void> {
         }, durationSec * 1000);
       });
 
-      // Clear active notification
       activeNotifications.delete(gameId);
 
       // If cancelled, skip the game lock scheduling and continue to next notification
@@ -183,7 +143,6 @@ async function processQueue(gameId: string): Promise<void> {
         continue;
       }
 
-      // After countdown completes, schedule the actual game lock
       const { PokerGame } = await import('../../models/poker-game');
       const game = await PokerGame.findById(gameId);
 
@@ -206,11 +165,7 @@ async function processQueue(gameId: string): Promise<void> {
   }
 }
 
-/**
- * Clear queue for a game (called when game starts or is deleted)
- */
 export function clearQueue(gameId: string): void {
-  // Cancel any active notification
   const activeNotification = activeNotifications.get(gameId);
   if (activeNotification?.cancelFn) {
     activeNotification.cancelFn();

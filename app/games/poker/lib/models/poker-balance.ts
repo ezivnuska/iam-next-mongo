@@ -1,5 +1,3 @@
-// app/lib/models/poker-balance.ts
-
 import mongoose, { Schema, model, models, Document } from 'mongoose';
 
 export interface PokerBalanceDocument extends Document {

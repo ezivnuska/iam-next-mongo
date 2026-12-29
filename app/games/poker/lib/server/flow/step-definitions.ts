@@ -1,12 +1,3 @@
-// app/poker/lib/server/step-definitions.ts
-
-/**
- * Step-Based Game Flow System
- *
- * Defines all stages and steps for the poker game flow.
- * Each stage consists of sequential steps with completion requirements.
- */
-
 export enum StepType {
   POST_SMALL_BLIND = 'post_small_blind',
   POST_BIG_BLIND = 'post_big_blind',
@@ -52,9 +43,6 @@ import { POKER_GAME_CONFIG, POKER_TIMERS } from '../../config/poker-constants';
 const ACTION_NOTIFICATION_DURATION = POKER_TIMERS.NOTIFICATION_DURATION_MS;
 const WINNER_NOTIFICATION_DURATION = POKER_GAME_CONFIG.WINNER_NOTIFICATION_DURATION_MS;
 
-/**
- * Complete stage definitions for poker game flow
- */
 export const GAME_STAGES: GameStage[] = [
   // STAGE 0: PRE-FLOP
   {
@@ -221,16 +209,10 @@ export const GAME_STAGES: GameStage[] = [
   }
 ];
 
-/**
- * Get stage definition by stage number
- */
 export function getStageDefinition(stageNumber: number): GameStage | undefined {
   return GAME_STAGES.find(stage => stage.stageNumber === stageNumber);
 }
 
-/**
- * Get step definition by stepId
- */
 export function getStepDefinition(stepId: string): GameStep | undefined {
   for (const stage of GAME_STAGES) {
     const step = stage.steps.find(s => s.stepId === stepId);
@@ -239,23 +221,16 @@ export function getStepDefinition(stepId: string): GameStep | undefined {
   return undefined;
 }
 
-/**
- * Get current step from stage and step number
- */
 export function getCurrentStep(stageNumber: number, stepNumber: number): GameStep | undefined {
   const stage = getStageDefinition(stageNumber);
   if (!stage) return undefined;
   return stage.steps.find(s => s.stepNumber === stepNumber);
 }
 
-/**
- * Get next step in sequence
- */
 export function getNextStep(currentStageNumber: number, currentStepNumber: number): { stage: number; step: number; stepId: string } | null {
   const currentStage = getStageDefinition(currentStageNumber);
   if (!currentStage) return null;
 
-  // Check if there's another step in current stage
   const nextStepInStage = currentStage.steps.find(s => s.stepNumber === currentStepNumber + 1);
   if (nextStepInStage) {
     return {
@@ -265,7 +240,6 @@ export function getNextStep(currentStageNumber: number, currentStepNumber: numbe
     };
   }
 
-  // Move to next stage, step 1
   const nextStage = getStageDefinition(currentStageNumber + 1);
   if (nextStage && nextStage.steps.length > 0) {
     return {
@@ -278,9 +252,6 @@ export function getNextStep(currentStageNumber: number, currentStepNumber: numbe
   return null; // No more steps
 }
 
-/**
- * Check if this is the last step in a stage
- */
 export function isLastStepInStage(stageNumber: number, stepNumber: number): boolean {
   const stage = getStageDefinition(stageNumber);
   if (!stage) return false;

@@ -1,17 +1,11 @@
-// app/poker/lib/server/lock-game-internal.ts
-
 import { PokerGame } from '@/app/games/poker/lib/models/poker-game';
 import { initializeBets } from '@/app/games/poker/lib/utils/betting-helpers';
 import { ActionHistoryType } from '@/app/games/poker/lib/definitions/action-history';
 import { randomBytes } from 'crypto';
 import { PokerSocketEmitter } from '@/app/games/lib/utils/socket-helper';
 import { withRetry } from '@/app/games/lib/utils/retry';
-import { POKER_TIMERS } from '@/app/games/poker/lib/config/poker-constants';
+import { POKER_RETRY_CONFIG } from '@/app/games/poker/lib/config/poker-constants';
 
-/**
- * Internal lock function that can be called server-side without auth
- * Used by server-driven restart flow
- */
 export async function lockGameInternal(gameId: string) {
 
   return await withRetry(async () => {
@@ -36,7 +30,6 @@ export async function lockGameInternal(gameId: string) {
     if (!game) throw new Error('Game not found after lock acquisition');
 
     try {
-      // Check if game is already locked
       if (game.locked) {
         game.processing = false;
         await game.save();
@@ -50,13 +43,11 @@ export async function lockGameInternal(gameId: string) {
         game.lockTime = undefined; // Clear lock time
         await game.save();
 
-        // Emit state update to sync clients
         await PokerSocketEmitter.emitStateUpdate(game);
 
         return { success: false, message: 'Insufficient players to start game' };
       }
 
-      // Lock the game
       game.lockTime = undefined;
       game.locked = true;
       game.lockedAt = new Date();
@@ -92,11 +83,8 @@ export async function lockGameInternal(gameId: string) {
       game.processing = false;
       await game.save();
 
-      // Validate chips before placing blinds
       const { getBlindConfig } = await import('../actions/blinds-manager');
       const { smallBlind, bigBlind } = getBlindConfig();
-
-      // Blind positions already calculated above (smallBlindPos, bigBlindPos)
 
       const smallBlindPlayerChips = game.players[smallBlindPos]?.chipCount || 0;
       const bigBlindPlayerChips = game.players[bigBlindPos]?.chipCount || 0;
@@ -135,16 +123,5 @@ export async function lockGameInternal(gameId: string) {
       }
       throw error;
     }
-  }, {
-    maxRetries: 8,
-    baseDelay: 50,
-    isRetryable: (error: unknown) => {
-      const err = error instanceof Error ? error : null;
-      return err?.message?.includes('No matching document found') ||
-             err?.message?.includes('version') ||
-             err?.name === 'VersionError' ||
-             err?.message?.includes('currently being processed') ||
-             false;
-    }
-  });
+  }, POKER_RETRY_CONFIG);
 }

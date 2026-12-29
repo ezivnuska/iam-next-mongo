@@ -1,33 +1,28 @@
-// app/lib/models/poker-game.ts
-
 import mongoose, { Schema, model, models, Document } from 'mongoose';
 import type { Card, Bet, Player, GameStageProps, PotInfo } from '@/app/games/poker/lib/definitions/poker';
 import { GameStage, StageStatus } from '@/app/games/poker/lib/definitions/poker';
 import type { GameActionHistory } from '@/app/games/poker/lib/definitions/action-history';
 
-/**
- * PokerGame Schema
- */
 export interface PokerGameDocument extends Document {
   code: string;
   players: Player[];
   deck: Card[];
   communalCards: Card[];
-  pot: Bet[];                   // Legacy single pot (for backward compatibility)
-  pots?: PotInfo[];             // NEW: Multiple pots for all-in scenarios
-  stage: GameStage | number; // Stored as number in DB
-  stageStatus?: StageStatus;    // NEW: Track stage lifecycle position
-  locked: boolean; // Whether game is in progress (locked from new joins)
-  lockedAt?: Date; // When the current round was locked (stamped at lock time)
-  lockTime?: Date; // When game will auto-lock
-  queuedPlayers?: Array<{ id: string; username: string }>; // Players waiting to join when game unlocks
-  processing: boolean; // Distributed lock for concurrent operations
-  processingStartedAt?: Date; // Timestamp when processing lock was acquired
-  currentPlayerIndex: number; // Index of current player in players array
-  dealerButtonPosition: number; // Index of player with dealer button (rotates each hand)
-  playerBets: number[]; // Each player's total bet in current round
-  stages: GameStageProps[]; // History of completed betting rounds
-  actionHistory: GameActionHistory[]; // Sequential log of all game actions
+  pot: Bet[];
+  pots?: PotInfo[];
+  stage: GameStage | number;
+  stageStatus?: StageStatus;
+  locked: boolean;
+  lockedAt?: Date;
+  lockTime?: Date;
+  queuedPlayers?: Array<{ id: string; username: string }>;
+  processing: boolean;
+  processingStartedAt?: Date;
+  currentPlayerIndex: number;
+  dealerButtonPosition: number;
+  playerBets: number[];
+  stages: GameStageProps[];
+  actionHistory: GameActionHistory[];
   winner?: {
     winnerId: string;
     winnerName: string;
@@ -35,33 +30,29 @@ export interface PokerGameDocument extends Document {
     isTie: boolean;
     tiedPlayers?: string[];
   };
-  // NEW: Step-based flow tracking
   currentStep?: {
     stageNumber: number;
     stepNumber: number;
     stepId: string;
     startedAt: Date;
-    completedRequirements: string[];  // Array of completed requirement types
+    completedRequirements: string[];
   };
-  // Server-side timer state (timestamp-based for client synchronization)
   actionTimer?: {
-    startTime: Date;           // When current action started
-    duration: number;          // Action duration in seconds
+    startTime: Date;
+    duration: number;
     currentActionIndex: number;
     totalActions: number;
-    actionType: string;        // Type of current action (e.g., 'PLAYER_BET', 'DEAL_CARDS')
-    targetPlayerId?: string;   // Player whose turn it is (for bet actions)
+    actionType: string;
+    targetPlayerId?: string;
     isPaused: boolean;
-    selectedAction?: 'fold' | 'call' | 'check' | 'bet' | 'raise'; // Player's pre-selected action on timer expiry
-    selectedBetAmount?: number; // Player's selected bet amount for bet/raise actions
+    selectedAction?: 'fold' | 'call' | 'check' | 'bet' | 'raise';
+    selectedBetAmount?: number;
   };
-  // NEW: Track what needs to happen before advancing
   stageCompletionChecks?: {
     bettingComplete: boolean;
     cardsDealt: boolean;
     notificationsSent: boolean;
   };
-  // NEW: Track if game is in auto-advance mode (all players all-in)
   autoAdvanceMode?: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -150,16 +141,13 @@ const PokerGameSchema = new Schema<PokerGameDocument>(
     deck: { type: [CardSchema], default: [] },
     communalCards: { type: [CardSchema], default: [] },
     pot: { type: [BetSchema], default: [] },
-    pots: { type: [PotInfoSchema], required: false }, // NEW: Multiple pots for all-in scenarios
-
-    // Store as Number (0, 1, 2, 3, 4, 5) to match GameStage enum values
+    pots: { type: [PotInfoSchema], required: false },
     stage: {
       type: Number,
       enum: [GameStage.Preflop, GameStage.Flop, GameStage.Turn, GameStage.River, GameStage.Showdown, GameStage.End],
       default: GameStage.Preflop, // Games start at Preflop stage (0)
     },
 
-    // NEW: Track stage lifecycle position
     stageStatus: {
       type: String,
       enum: [
@@ -173,7 +161,6 @@ const PokerGameSchema = new Schema<PokerGameDocument>(
       required: false,
     },
 
-    // NEW: Track what needs to happen before advancing
     stageCompletionChecks: {
       type: {
         bettingComplete: { type: Boolean, default: false },
@@ -183,7 +170,6 @@ const PokerGameSchema = new Schema<PokerGameDocument>(
       required: false,
     },
 
-    // NEW: Track if game is in auto-advance mode (all players all-in)
     autoAdvanceMode: { type: Boolean, default: false, required: false },
 
     locked: { type: Boolean, default: false },
@@ -196,11 +182,11 @@ const PokerGameSchema = new Schema<PokerGameDocument>(
       }],
       default: [],
       required: false
-    }, // Players waiting to join when game unlocks
-    processing: { type: Boolean, default: false }, // Distributed lock for concurrent operations
-    processingStartedAt: { type: Date, required: false }, // Timestamp when processing lock was acquired
+    },
+    processing: { type: Boolean, default: false },
+    processingStartedAt: { type: Date, required: false },
     currentPlayerIndex: { type: Number, default: 0 },
-    dealerButtonPosition: { type: Number, default: 0 }, // Rotates each hand
+    dealerButtonPosition: { type: Number, default: 0 },
     playerBets: { type: [Number], default: [] },
     stages: { type: [GameStagePropsSchema], default: [] },
     actionHistory: { type: [ActionHistorySchema], default: [] },

@@ -1,16 +1,3 @@
-// app/lib/server/poker/index.ts
-
-/**
- * Poker Server Module - Barrel Export
- *
- * This module provides all poker game server-side functionality:
- *
- * - Dealer: Card/deck operations (dealing, shuffling, collection)
- * - Game Flow: Round progression, pot management, stage advancement
- * - Timer Management: Action timers, auto-bet, pause/resume
- * - Main Controller: All game actions and lifecycle management
- */
-
 // Export dealer functions
 export {
   initializeDeck,

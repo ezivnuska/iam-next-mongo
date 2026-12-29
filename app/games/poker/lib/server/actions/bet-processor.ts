@@ -1,21 +1,12 @@
-// app/lib/server/poker/bet-processor.ts
-
 import type { Player, Bet } from '@/app/games/poker/lib/definitions/poker';
 import type { PokerGameDocument } from '@/app/games/poker/lib/models/poker-game';
 import { initializeBets } from '@/app/games/poker/lib/utils/betting-helpers';
-/**
- * Initialize player bets array if not properly set
- */
 export function ensurePlayerBetsInitialized(game: PokerGameDocument): void {
   if (game.playerBets.length !== game.players.length) {
     game.playerBets = initializeBets(game.players.length);
   }
 }
 
-/**
- * Process a bet by removing chips from player and adding to pot
- * Handles all-in scenarios automatically
- */
 export function processBetTransaction(
   player: Player,
   chipCount: number
@@ -50,11 +41,6 @@ export function processBetTransaction(
   };
 }
 
-/**
- * Update game state after a bet is placed (WITHOUT advancing player)
- * Player advancement should only happen if betting continues
- * @param actualChipCount - The actual number of chips bet (may differ from requested if all-in)
- */
 export function updateGameAfterBet(
   game: PokerGameDocument,
   playerIndex: number,
@@ -82,10 +68,6 @@ export function updateGameAfterBet(
 
 }
 
-/**
- * Advance to next active player (skip all-in and folded players)
- * Should only be called when betting continues (not when round completes)
- */
 export function advanceToNextPlayer(game: PokerGameDocument, currentPlayerIndex: number): void {
   let nextIndex = (currentPlayerIndex + 1) % game.players.length;
   let foundValidPlayer = false;

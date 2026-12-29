@@ -1,6 +1,3 @@
-// app/games/poker/lib/server/actions/bet-handler.ts
-// Complete bet action flow
-
 import type { Player } from '@/app/games/poker/lib/definitions/poker';
 import type { PokerGameDocument } from '@/app/games/poker/lib/models/poker-game';
 import { ActionHistoryType } from '@/app/games/poker/lib/definitions/action-history';
@@ -14,10 +11,6 @@ import { acquireGameLock, releaseGameLock } from '../locking/game-lock-utils';
 import { TurnManager } from '../turn/turn-manager';
 import { finalizeActionAndContinue } from './action-helpers';
 
-/**
- * Validates that a bet request is valid
- * @returns Object with validation status and context data
- */
 async function validateBetRequest(
   game: PokerGameDocument,
   playerId: string,
@@ -100,9 +93,6 @@ async function validateBetRequest(
   };
 }
 
-/**
- * Process the actual bet amount and update game state
- */
 function processBetAmountAndUpdateState(
   game: PokerGameDocument,
   playerIndex: number,
@@ -121,10 +111,6 @@ function processBetAmountAndUpdateState(
   return { wentAllIn, actualChipCount };
 }
 
-/**
- * Emit bet notification to all players
- * @returns true if notification was emitted, false if duplicate was detected
- */
 async function emitBetNotification(
   game: PokerGameDocument,
   playerId: string,
@@ -201,9 +187,6 @@ async function emitBetNotification(
   return true;
 }
 
-/**
- * Place a bet action
- */
 export async function placeBet(gameId: string, playerId: string, chipCount = 1, timerTriggered = false) {
   // Retry with fresh state fetch on each attempt to avoid double-betting
   return withRetry(async () => {

@@ -1,5 +1,3 @@
-// app/poker/lib/server/stage-manager.ts
-
 import type { PokerGameDocument } from '../../models/poker-game';
 import { PokerGame } from '../../models/poker-game';
 import { GameStage, StageStatus, type Player } from '../../definitions/poker';
@@ -53,21 +51,7 @@ function markRoundResetModified(game: PokerGameDocument, full = false): void {
   }
 }
 
-/**
- * StageManager - Single source of truth for stage lifecycle
- *
- * Responsibilities:
- * - Track stage status (NOT_STARTED, ENTERING, ACTIVE, COMPLETING, COMPLETE)
- * - Enforce stage completion before advancement
- * - Coordinate server/client timing
- * - Handle auto-advancement for all-in scenarios
- * - Validate stage transitions
- */
 export class StageManager {
-  /**
-   * Validate that current stage can be exited
-   * Logs validation errors and warnings
-   */
   static validateStageExit(game: PokerGameDocument): ValidationResult {
     const validation = StageValidators.validateCanExitStage(game);
 
@@ -82,10 +66,6 @@ export class StageManager {
     return validation;
   }
 
-  /**
-   * Validate that target stage can be entered
-   * Logs validation errors and warnings
-   */
   static validateStageEntry(game: PokerGameDocument, targetStage: number): ValidationResult {
     const validation = StageValidators.validateCanEnterStage(game, targetStage);
 
@@ -100,9 +80,6 @@ export class StageManager {
     return validation;
   }
 
-  /**
-   * Validate betting round completion using TurnManager
-   */
   static validateBettingRound(game: PokerGameDocument): ValidationResult {
     const validation = TurnManager.validateBettingRoundComplete(game);
 
@@ -113,9 +90,6 @@ export class StageManager {
     return validation;
   }
 
-  /**
-   * Initialize stage completion tracking
-   */
   static initStageTracking(game: PokerGameDocument): void {
     if (!game.stageStatus) {
       game.stageStatus = StageStatus.ACTIVE;
@@ -131,21 +105,14 @@ export class StageManager {
     game.markModified('stageCompletionChecks');
   }
 
-  /**
-   * Check if current stage betting round is complete
-   */
   static isBettingComplete(game: PokerGameDocument): boolean {
     const activePlayers = getActivePlayers(game.players);
-
-    // Get players who can still act (not folded, not all-in)
     const playersWhoCanAct = getPlayersWhoCanAct(game.players);
 
-    // If no one can act, betting is complete
     if (playersWhoCanAct.length === 0) {
       return true;
     }
 
-    // If only one player can act, check if all bets are equal
     if (playersWhoCanAct.length === 1) {
       const activePlayerBets = activePlayers.map((p: Player) => {
         const idx = game.players.findIndex((player: Player) => player.id === p.id);
@@ -167,10 +134,6 @@ export class StageManager {
     return false;
   }
 
-  /**
-   * Mark current stage as complete
-   * Sets stage status to COMPLETING and tracks completion checks
-   */
   static completeStage(game: PokerGameDocument): void {
 
     this.initStageTracking(game);
@@ -184,9 +147,6 @@ export class StageManager {
     game.markModified('stageCompletionChecks');
   }
 
-  /**
-   * Check if stage is fully complete and ready to advance
-   */
   static isStageReadyToAdvance(game: PokerGameDocument): boolean {
     if (!game.stageCompletionChecks) {
       return false;
@@ -194,41 +154,29 @@ export class StageManager {
 
     const { bettingComplete, cardsDealt, notificationsSent } = game.stageCompletionChecks;
 
-    // All checks must be complete
     return bettingComplete && cardsDealt && notificationsSent;
   }
 
-  /**
-   * Determine what should happen next based on game state
-   */
   static getNextAction(game: PokerGameDocument): 'advance' | 'auto-advance' | 'end-game' | 'continue-betting' {
-    // If stage isn't complete, continue betting
     if (game.stageStatus !== StageStatus.COMPLETING && game.stageStatus !== StageStatus.COMPLETE) {
       return 'continue-betting';
     }
 
-    // If at Showdown, game should end (after showdown completes)
     if (game.stage === GameStage.Showdown) {
       return 'end-game';
     }
 
-    // If at River, advance to Showdown
     if (game.stage === GameStage.River) {
       return 'advance';
     }
 
-    // Check if we should auto-advance (all players all-in)
     if (this.shouldAutoAdvance(game)) {
       return 'auto-advance';
     }
 
-    // Normal advancement to next stage
     return 'advance';
   }
 
-  /**
-   * Check if we should auto-advance (all active players are all-in)
-   */
   static shouldAutoAdvance(game: PokerGameDocument): boolean {
     const activePlayers = getActivePlayers(game.players);
     const playersWithChips = activePlayers.filter((p: Player) => !p.isAllIn && p.chipCount > 0);
@@ -238,14 +186,10 @@ export class StageManager {
     return shouldAuto;
   }
 
-  /**
-   * End the game and determine winner
-   */
   static async endGame(game: PokerGameDocument): Promise<void> {
 
     const { PokerSocketEmitter } = await import('@/app/games/lib/utils/socket-helper');
 
-    // Determine winner from active players only (exclude folded players)
     const activePlayers = getActivePlayers(game.players);
 
     // Ensure we have all 5 communal cards for Showdown.
@@ -273,13 +217,11 @@ export class StageManager {
     awardPotToWinners(game, winnerInfo);
     game.markModified('players'); // Mark players array as modified so Mongoose saves chip count changes
 
-    // Clear pot after distribution
     game.pot = [];
     game.pots = [];
     game.markModified('pot');
     game.markModified('pots');
 
-    // Save player balances
     await savePlayerBalances(game.players);
 
     // Clear currentPlayerIndex to remove white border (round is complete, no more turns)
@@ -307,7 +249,6 @@ export class StageManager {
     await PokerSocketEmitter.emitStateUpdate(game);
 
 
-    // Emit winner notification (event-based)
     // Note: This is called after Showdown stage notification completes,
     // ensuring all previous action notifications have finished displaying
     if (winnerInfo.isTie) {
@@ -361,10 +302,6 @@ export class StageManager {
     pendingResetTimers.set(gameId, timerId);
   }
 
-  /**
-   * Reset game state after End stage
-   * All cleanup and reset logic lives here
-   */
   static async resetGameForNextRound(game: PokerGameDocument): Promise<void> {
     const gameId = String(game._id);
     if (resetInProgress.has(gameId)) return;
@@ -397,7 +334,6 @@ export class StageManager {
       // Don't fail game completion if queue processing fails
     }
 
-    // Clear any existing action timer (game ended)
     try {
       const { clearActionTimer } = await import('../timers/poker-timer-controller');
       const gameId = String(game._id);
@@ -414,7 +350,6 @@ export class StageManager {
       // can display them until the winner message dismisses. They're cleared in initializeGameAtLock.
       applyRoundResetFields(gameToReset, false);
 
-      // Remove players with insufficient balance or who are away
       const { BIG_BLIND } = POKER_GAME_CONFIG;
       const playersBeforeRemoval = gameToReset.players.length;
 
@@ -453,11 +388,9 @@ export class StageManager {
           gameToReset.markModified('dealerButtonPosition');
         }
 
-        // Save and emit granular player_left events so clients see removed players immediately
         gameToReset.markModified('players');
         await gameToReset.save();
 
-        // Emit player_left for each removed player (granular update)
         for (let i = 0; i < playersBeforeRemoval; i++) {
           const removedPlayer = game.players[i];
           const stillInGame = gameToReset.players.some((p: Player) => p.id === removedPlayer.id);
@@ -479,10 +412,8 @@ export class StageManager {
         dealerButtonPosition: gameToReset.dealerButtonPosition,
       });
 
-      // Check if we have enough players to continue (need at least 2)
       if (gameToReset.players.length < 2) {
 
-        // Reset AI player chip count to 100 when all other players leave
         gameToReset.players = gameToReset.players.map((p: Player) => {
           if (p.isAI) {
             return {
@@ -493,11 +424,9 @@ export class StageManager {
           return p;
         });
 
-        // Reset dealer button to 0 when only AI remains
         gameToReset.dealerButtonPosition = 0;
         gameToReset.markModified('dealerButtonPosition');
 
-        // Unlock the game and save
         gameToReset.locked = false;
 
         markRoundResetModified(gameToReset);
@@ -512,7 +441,6 @@ export class StageManager {
           // Don't fail game completion if queue processing fails
         }
 
-        // Cancel any pending notifications on clients
         await PokerSocketEmitter.emitNotificationCanceled();
 
         // Emit full state update to sync all reset fields (communalCards, pot, hands, etc.)
@@ -550,7 +478,6 @@ export class StageManager {
 
       markRoundResetModified(gameToReset, true);
 
-      // Retry save with version conflict handling
       let saveAttempts = 0;
       const MAX_SAVE_ATTEMPTS = 3;
       let savedGame = null;

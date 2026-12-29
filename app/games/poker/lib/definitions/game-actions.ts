@@ -1,5 +1,3 @@
-// app/lib/definitions/game-actions.ts
-
 export enum GameActionType {
   DEAL_CARDS = 'DEAL_CARDS',
   PLAYER_BET = 'PLAYER_BET',
@@ -8,8 +6,8 @@ export enum GameActionType {
 
 export interface GameAction {
   type: GameActionType;
-  playerId?: string; // For PLAYER_BET actions
-  playerIndex?: number; // For PLAYER_BET actions
+  playerId?: string;
+  playerIndex?: number;
   timestamp: number;
 }
 

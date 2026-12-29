@@ -1,15 +1,3 @@
-// app/games/poker/lib/utils/betting-round-helpers.ts
-
-/**
- * Betting Round Helper Functions
- * Utilities for calculating turn order and betting round logic
- */
-
-/**
- * Helper function to calculate the first player to act for current betting round
- * Works for both pre-flop and post-flop stages
- * Skips folded and all-in players to find first active player
- */
 import type { PokerGameDocument } from '@/app/games/poker/lib/models/poker-game';
 
 export function calculateFirstToActForBettingRound(game: PokerGameDocument): number {
