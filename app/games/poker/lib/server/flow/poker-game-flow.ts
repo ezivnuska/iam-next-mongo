@@ -3,7 +3,7 @@ import type { Bet, Player, WinnerInfo } from '@/app/games/poker/lib/definitions/
 import { GameStage } from '@/app/games/poker/lib/definitions/poker';
 import { PokerBalance } from '@/app/games/poker/lib/models/poker-balance';
 import { findPlayerByUsername } from '@/app/games/poker/lib/utils/player-helpers';
-import { dealPlayerCards, dealCommunalCardsByStage as dealCommunalCardsFromDealer, ensureCommunalCardsComplete } from './poker-dealer';
+import { dealPlayerCards, dealCommunalCardsByStage as dealCommunalCardsFromDealer } from './poker-dealer';
 import { ActionHistoryType, type GameActionHistory } from '@/app/games/poker/lib/definitions/action-history';
 import { randomBytes } from 'crypto';
 import { calculateSidePots } from '@/app/games/poker/lib/utils/side-pot-calculator';

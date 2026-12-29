@@ -71,7 +71,6 @@ export function ensureCommunalCardsComplete(
   }
 
   const needed = requiredCount - currentCount;
-  console.error(`[Dealer] Missing communal cards: ${currentCount} / ${requiredCount} - dealing ${needed} more`);
 
   if (deck.length >= needed) {
     communalCards.push(...deck.splice(0, needed));
