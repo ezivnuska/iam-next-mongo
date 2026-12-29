@@ -1,5 +1,3 @@
-// app/poker/lib/hooks/use-stage-coordinator.ts
-
 'use client';
 
 import { useCallback, useRef, useEffect } from 'react';
@@ -43,7 +41,7 @@ function commitStage(
 
 export function useStageCoordinator(playSound?: PlaySoundFn) {
   const { isActionNotificationActive, currentNotification } = useNotifications();
-  const currentStageRef = useRef<number>(0);
+  const currentStageRef = useRef(0);
   const pendingStageUpdateRef = useRef<{ data: StageUpdateData; callbacks: StageCallbacks } | null>(null);
 
   const applyStageUpdate = useCallback((
