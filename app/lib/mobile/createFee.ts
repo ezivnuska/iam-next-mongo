@@ -1,4 +1,3 @@
-// Creates the non-refundable issue creation fee and authorizes a Stripe PaymentIntent.
 // The fee is captured to the platform account on issue completion or deletion.
 
 import stripe from '@/app/lib/stripe'

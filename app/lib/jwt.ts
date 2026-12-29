@@ -1,5 +1,3 @@
-// Centralized JWT helpers — single place for all secret access and token ops.
-
 import { SignJWT, jwtVerify } from 'jose'
 
 function requireSecret(value: string | undefined, name: string): Uint8Array {

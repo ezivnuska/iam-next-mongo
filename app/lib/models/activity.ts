@@ -34,7 +34,6 @@ const activitySchema = new Schema<IActivity>(
   }
 );
 
-// Compound indexes for common queries
 activitySchema.index({ user: 1, createdAt: -1 });
 activitySchema.index({ entityType: 1, createdAt: -1 });
 activitySchema.index({ action: 1, createdAt: -1 });

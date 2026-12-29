@@ -1,21 +1,18 @@
 
 import type { ActivityAction, ActivityEntityType } from "@/app/lib/definitions/activity";
 
-// Icon mapping for different actions
 export const actionIcons: Record<ActivityAction, string> = {
   create: "➕",
   update: "✏️",
   delete: "🗑️"
 };
 
-// Color mapping for different actions
 export const actionColors: Record<ActivityAction, string> = {
   create: "text-green-600",
   update: "text-blue-600",
   delete: "text-red-600"
 };
 
-// Label mapping for entity types
 export const entityTypeLabels: Record<ActivityEntityType, string> = {
   entry: "Entry",
   memory: "Memory",
@@ -28,7 +25,6 @@ export const entityTypeLabels: Record<ActivityEntityType, string> = {
   pledge: "Pledge",
 };
 
-// Filter configurations for activity feed
 export const ACTION_FILTERS = [
   { value: 'all' as const, label: 'All' },
   { value: 'create' as const, label: 'Created' },

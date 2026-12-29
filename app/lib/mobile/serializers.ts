@@ -133,7 +133,6 @@ export function serializeIssue(n: LeanDoc) {
   return result;
 }
 
-// For routes that build a friendship map keyed by the other user's ID
 export function serializeFriendshipEntry(
   entry: { id: string; status: string; role: "requester" | "recipient" } | undefined
 ): { id: string; status: string } | null {
@@ -145,7 +144,6 @@ export function serializeFriendshipEntry(
   return null; // rejected
 }
 
-// For routes that fetch a single friendship document
 export function serializeFriendship(
   friendship: LeanDoc | null,
   currentUserId: string
