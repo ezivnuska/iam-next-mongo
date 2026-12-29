@@ -48,7 +48,7 @@ export default function PokerTableList({
     theme,
 }: PokerTableListProps) {
     const { players } = usePlayers();
-    const { locked, dealerButtonPosition, winner, communalCards, actionTimer, leaveAfterRound } = useGameState();
+    const { locked, dealerButtonPosition, winner, communalCards, actionTimer, leaveAfterRound, currentPlayerIndex } = useGameState();
     const { currentNotification } = useNotifications();
 
     const winningIds = useMemo(() => {
@@ -179,8 +179,24 @@ export default function PokerTableList({
         const actionEntry = isCurrentUser || slot.player.isAllIn
             ? undefined
             : ACTION_MAP[getPlayerNotification(slot.player.id)?.message ?? ''];
+        const hasActiveTurn = locked && currentPlayerIndex >= 0 && currentPlayerIndex < players.length;
+        const isCurrentTurn = locked && currentPlayerIndex === slot.slotIndex;
+        const slotScale = isCurrentTurn ? 1.15 : hasActiveTurn ? 0.85 : 1.0;
+        // Visual order: humans left-to-right, AI always on the right (ml-auto).
+        // Derive left/center/right origin from visual rank among non-AI slots.
+        const humanSlots = slots.filter(s => s.type === 'player' && !s.player.isAI);
+        const humanRank = humanSlots.findIndex(s => s.type === 'player' && s.player.id === slot.player.id);
+        const slotOrigin = slot.player.isAI
+            ? 'right top'
+            : humanRank === 0 ? 'left top'
+            : humanRank === humanSlots.length - 1 ? 'right top'
+            : 'center top';
         return (
-            <div key={slot.player.id} className={clsx('w-[30%] min-w-0 flex flex-col items-center justify-start', { 'ml-auto': slot.player.isAI })}>
+            <div
+                key={slot.player.id}
+                className={clsx('w-[30%] min-w-0 flex flex-col items-center justify-start transition-transform duration-300', { 'ml-auto': slot.player.isAI })}
+                style={{ transform: `scale(${slotScale})`, transformOrigin: slotOrigin }}
+            >
                 <PlayerRow
                     player={slot.player}
                     isCurrentUser={isCurrentUser}
@@ -201,7 +217,7 @@ export default function PokerTableList({
                 </div>
             </div>
         );
-    }), [slots, user?.id, dealerButtonPosition, winningIds, cardsDealt, getPlayerNotification, winnerMessage]);
+    }), [slots, user?.id, dealerButtonPosition, winningIds, cardsDealt, getPlayerNotification, winnerMessage, locked, currentPlayerIndex, players.length]);
 
     return (
         <div
