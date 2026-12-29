@@ -188,8 +188,6 @@ export const TileProvider: React.FC<TileProviderProps> = ({ children }) => {
         }
     }, [state.tiles])
 
-    // ------------------ EmptySpace ------------------
-
     const getEmptyRow = (tiles: TileType[]) => {
         if (tiles) {
             for (let r = 0; r < state.level; r++) {
@@ -213,8 +211,6 @@ export const TileProvider: React.FC<TileProviderProps> = ({ children }) => {
         const row = getEmptyRow(tiles)
         return { col, row } as EmptyPosition
     }
-
-    // ------------------ Tiles ------------------
 
     const initTiles = () => {
         const initialTiles: TileType[] = []
@@ -288,8 +284,6 @@ export const TileProvider: React.FC<TileProviderProps> = ({ children }) => {
     const setStatus = (payload: GameStatus) => {
         dispatch({ type: 'SET_STATUS', payload })
     }
-
-    // ------------------ Ticker ------------------
 
     const tick = () => dispatch({ type: 'TICK' })
 

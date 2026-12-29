@@ -127,10 +127,6 @@ export class StageManager {
       }
     }
 
-    // Check if we've wrapped around to the betting start position
-    // This will be expanded with proper betting round tracking
-    // For now, rely on the calling code to determine this
-
     return false;
   }
 

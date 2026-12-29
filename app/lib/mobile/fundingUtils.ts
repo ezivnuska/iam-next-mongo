@@ -1,22 +1,14 @@
-// Shared utilities for pledge-based funding calculations.
-
 import Rating from '@/app/lib/models/rating'
 
 type PledgeDoc = { amount: number; applicantId?: { toString(): string } }
 type CandidateDoc = { _id: unknown; userId: { toString(): string }; rate?: number; createdAt: string | Date }
 
-/** Effective funding for an applicant = their directed pledges + all blanket pledges. */
 export function effectiveFunding(allPledges: PledgeDoc[], applicantId: string): number {
   const blanket  = allPledges.filter((p) => !p.applicantId).reduce((s, p) => s + p.amount, 0)
   const directed = allPledges.filter((p) => p.applicantId?.toString() === applicantId).reduce((s, p) => s + p.amount, 0)
   return blanket + directed
 }
 
-/**
- * From a list of pending bidders, find the one whose bid is covered by the current
- * pledge pool and who ranks highest by reputation then earliest application date.
- * Returns null if no bidder is sufficiently funded.
- */
 export async function selectFundedWinner(
   candidates: CandidateDoc[],
   allPledges: PledgeDoc[],

@@ -7,8 +7,6 @@ function requireSecret(value: string | undefined, name: string): Uint8Array {
   return new TextEncoder().encode(value)
 }
 
-// ---- Mobile / NextAuth JWT (NEXTAUTH_SECRET) ----
-
 export function getMobileSecret(): Uint8Array {
   return requireSecret(process.env.NEXTAUTH_SECRET, 'NEXTAUTH_SECRET')
 }

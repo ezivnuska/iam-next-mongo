@@ -16,9 +16,7 @@ export interface SignalBody {
     isAway?: boolean
 }
 
-// ---------------------------------------------------------------------------
 // Shared helpers
-// ---------------------------------------------------------------------------
 
 async function validateUserId(userId: string): Promise<{ valid: boolean; error?: string }> {
     if (isGuestId(userId)) return { valid: true }
@@ -43,9 +41,7 @@ function rateLimited(resetTime: number, message: string): NextResponse {
     )
 }
 
-// ---------------------------------------------------------------------------
 // Signal handlers
-// ---------------------------------------------------------------------------
 
 export async function handleJoinGame(body: SignalBody): Promise<NextResponse> {
     const { gameId, userId, username } = body
@@ -356,9 +352,7 @@ export async function handleStartGame(body: SignalBody): Promise<NextResponse> {
     return NextResponse.json({ success: true })
 }
 
-// ---------------------------------------------------------------------------
 // Dispatch table
-// ---------------------------------------------------------------------------
 
 export const SIGNAL_HANDLERS: Record<string, (body: SignalBody) => Promise<NextResponse>> = {
     'poker:join_game':                    handleJoinGame,
