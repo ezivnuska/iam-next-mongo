@@ -21,220 +21,213 @@ const ACTION_TYPES = new Set(Object.keys(ACTION_BADGE_MAP));
 const MAX_SLOTS = 5;
 
 interface PokerTableListProps {
-    showPlayerControls: boolean;
-    onActionTaken: () => void;
-    showStaleModal: boolean;
-    onStaleReset: () => void;
-    canJoin: boolean;
-    theme?: 'default' | 'neumorph';
+  showPlayerControls: boolean;
+  onActionTaken: () => void;
+  showStaleModal: boolean;
+  onStaleReset: () => void;
+  canJoin: boolean;
+  theme?: 'default' | 'neumorph';
 }
 
 export default function PokerTableList({
-    showPlayerControls,
-    onActionTaken,
-    showStaleModal,
-    onStaleReset,
-    canJoin,
-    theme,
+  showPlayerControls,
+  onActionTaken,
+  showStaleModal,
+  onStaleReset,
+  canJoin,
+  theme,
 }: PokerTableListProps) {
-    const { players } = usePlayers();
-    const { locked, dealerButtonPosition, winner, communalCards, actionTimer, leaveAfterRound, currentPlayerIndex, stage } = useGameState();
-    const { currentNotification } = useNotifications();
+  const { players } = usePlayers();
+  const { locked, dealerButtonPosition, winner, communalCards, actionTimer, leaveAfterRound, currentPlayerIndex, stage } = useGameState();
+  const { currentNotification } = useNotifications();
 
-    const winningIds = useMemo(() => {
-        if (!winner || winner.isTie || communalCards.length === 0) return undefined;
-        const winnerPlayer = players.find(p => p.id === winner.winnerId);
-        if (!winnerPlayer || winnerPlayer.hand.length === 0) return undefined;
-        const bestHand = evaluateHand([...winnerPlayer.hand, ...communalCards]);
-        return new Set(bestHand.cards.map(c => `${c.type}-${c.suit}`));
-    }, [winner, players, communalCards]);
-    const { gameId } = useViewers();
-    usePokerEventHandler(gameId);
-    const { user } = useUser();
-    const { playSound } = usePokerActions();
+  const winningIds = useMemo(() => {
+    if (!winner || winner.isTie || communalCards.length === 0) return undefined;
+    const winnerPlayer = players.find(p => p.id === winner.winnerId);
+    if (!winnerPlayer || winnerPlayer.hand.length === 0) return undefined;
+    const bestHand = evaluateHand([...winnerPlayer.hand, ...communalCards]);
+    return new Set(bestHand.cards.map(c => `${c.type}-${c.suit}`));
+  }, [winner, players, communalCards]);
 
-const isLandscape = useScreenOrientation() === 'landscape';
-    const { showPlayerNotification, getPlayerNotification, clearAllPlayerNotifications } = usePlayerNotifications();
+  const { gameId } = useViewers();
+  usePokerEventHandler(gameId);
+  const { user } = useUser();
+  const { playSound } = usePokerActions();
 
-    useEffect(() => {
-        clearAllPlayerNotifications();
-    }, [stage, clearAllPlayerNotifications]);
+  const isLandscape = useScreenOrientation() === 'landscape';
+  const { showPlayerNotification, getPlayerNotification, clearAllPlayerNotifications } = usePlayerNotifications();
 
-    // Bridge: sync action notifications to per-player state (stores event key for ACTION_MAP lookup)
-    useEffect(() => {
-        if (!currentNotification) return;
-        const { type, metadata } = currentNotification;
-        if (type === 'action' && metadata?.playerId) {
-            if (ACTION_TYPES.has(metadata.notificationType)) {
-                showPlayerNotification({ playerId: metadata.playerId, message: metadata.notificationType, timestamp: Date.now() });
-            } else if (process.env.NODE_ENV !== 'production') {
-                console.warn('[Poker] Unknown action notification type:', metadata.notificationType);
-            }
-        }
-    }, [currentNotification?.id, showPlayerNotification]);
+  useEffect(() => {
+    clearAllPlayerNotifications();
+  }, [stage, clearAllPlayerNotifications]);
 
-    const isCountingDown = !winner && !locked &&
-      currentNotification?.metadata?.notificationType === 'game_starting';
-
-    // Only show the winner overlay when a live POKER_NOTIFICATION for the winner
-    // has actually arrived.  On page refresh the game state may have winner set
-    // but no notification fires — without this gate the overlay would render
-    // indefinitely with no dismiss path.
-    const [winnerNotificationSeen, setWinnerNotificationSeen] = useState(false);
-    useEffect(() => {
-      setWinnerNotificationSeen(false);
-    }, [winner?.winnerId]);
-    useEffect(() => {
-      const type = currentNotification?.metadata?.notificationType;
-      if (type === 'winner_determined' || type === 'game_tied') {
-        setWinnerNotificationSeen(true);
-        playSound('winner');
+  // Bridge: sync action notifications to per-player state (stores event key for ACTION_MAP lookup)
+  useEffect(() => {
+    if (!currentNotification) return;
+    const { type, metadata } = currentNotification;
+    if (type === 'action' && metadata?.playerId) {
+      if (ACTION_TYPES.has(metadata.notificationType)) {
+        showPlayerNotification({ playerId: metadata.playerId, message: metadata.notificationType, timestamp: Date.now() });
+      } else if (process.env.NODE_ENV !== 'production') {
+        console.warn('[Poker] Unknown action notification type:', metadata.notificationType);
       }
-    }, [currentNotification?.id, playSound]);
+    }
+  }, [currentNotification?.id, showPlayerNotification]);
 
-    // Track that a winner was seen so the Play Again button can appear after game reset
-    // even if the waiting_for_start notification hasn't yet reached currentNotification.
-    const [hadWinner, setHadWinner] = useState(false);
-    useEffect(() => {
-      if (locked && !winner) setHadWinner(false);
-      else if (winnerNotificationSeen) setHadWinner(true);
-    }, [winnerNotificationSeen, locked, winner]);
+  const isCountingDown = !winner && !locked &&
+    currentNotification?.metadata?.notificationType === 'game_starting';
 
-    const isWaitingForStart = !winner && !locked && !isCountingDown && (
-      currentNotification?.metadata?.notificationType === 'waiting_for_start' ||
-      hadWinner
-    );
+  // Only show the winner overlay when a live POKER_NOTIFICATION for the winner
+  // has actually arrived.  On page refresh the game state may have winner set
+  // but no notification fires — without this gate the overlay would render
+  // indefinitely with no dismiss path.
+  const [winnerNotificationSeen, setWinnerNotificationSeen] = useState(false);
+  useEffect(() => {
+    setWinnerNotificationSeen(false);
+  }, [winner?.winnerId]);
+  useEffect(() => {
+    const type = currentNotification?.metadata?.notificationType;
+    if (type === 'winner_determined' || type === 'game_tied') {
+      setWinnerNotificationSeen(true);
+      playSound('winner');
+    }
+  }, [currentNotification?.id, playSound]);
 
-    // Keep winner message alive through the game_starting countdown — server clears `winner`
-    // before the countdown finishes, so we pin the text until hadWinner resets (new round locked).
-    const [winnerMessage, setWinnerMessage] = useState<string | null>(null);
-    useEffect(() => {
-      if (leaveAfterRound) { setWinnerMessage(null); return; }
-      if (locked && !winner) {
-        const t = setTimeout(() => setWinnerMessage(null), 300);
-        return () => clearTimeout(t);
-      }
-      if (winner && winnerNotificationSeen) {
-        setWinnerMessage(winner.handRank
-          ? `${winner.winnerName} wins with ${winner.handRank}!`
-          : `${winner.winnerName} wins!`
-        );
-      }
-    }, [winner, winnerNotificationSeen, leaveAfterRound, locked]);
+  // Track that a winner was seen so the Play Again button can appear after game reset
+  // even if the waiting_for_start notification hasn't yet reached currentNotification.
+  const [hadWinner, setHadWinner] = useState(false);
+  useEffect(() => {
+    if (locked && !winner) setHadWinner(false);
+    else if (winnerNotificationSeen) setHadWinner(true);
+  }, [winnerNotificationSeen, locked, winner]);
 
-    useEffect(() => {
-      if (!winnerMessage) return;
-      const t = setTimeout(() => setWinnerMessage(null), 3000);
+  const isWaitingForStart = !winner && !locked && !isCountingDown && (
+    currentNotification?.metadata?.notificationType === 'waiting_for_start' ||
+    hadWinner
+  );
+
+  // Keep winner message alive through the game_starting countdown — server clears `winner`
+  // before the countdown finishes, so we pin the text until hadWinner resets (new round locked).
+  const [winnerMessage, setWinnerMessage] = useState<string | null>(null);
+  useEffect(() => {
+    if (leaveAfterRound) { setWinnerMessage(null); return; }
+    if (locked && !winner) {
+      const t = setTimeout(() => setWinnerMessage(null), 300);
       return () => clearTimeout(t);
-    }, [winnerMessage]);
+    }
+    if (winner && winnerNotificationSeen) {
+      setWinnerMessage(winner.handRank
+        ? `${winner.winnerName} wins with ${winner.handRank}!`
+        : `${winner.winnerName} wins!`
+      );
+    }
+  }, [winner, winnerNotificationSeen, leaveAfterRound, locked]);
 
-    const [blindMessage, setBlindMessage] = useState<string | null>(null);
-    useEffect(() => {
-      if (currentNotification?.metadata?.notificationType !== 'blind_posted') return;
-      const { blindType, chipAmount } = currentNotification.metadata;
-      const label = blindType === 'small' ? 'Small blind' : 'Big blind';
-      setBlindMessage(chipAmount != null ? `${label}: $${chipAmount}` : label);
-    }, [currentNotification?.id]);
-    useEffect(() => {
-      if (!blindMessage) return;
-      const t = setTimeout(() => setBlindMessage(null), 2000);
-      return () => clearTimeout(t);
-    }, [blindMessage]);
+  useEffect(() => {
+    if (!winnerMessage) return;
+    const t = setTimeout(() => setWinnerMessage(null), 3000);
+    return () => clearTimeout(t);
+  }, [winnerMessage]);
 
+  const [blindMessage, setBlindMessage] = useState<string | null>(null);
+  useEffect(() => {
+    if (currentNotification?.metadata?.notificationType !== 'blind_posted') return;
+    const { blindType, chipAmount } = currentNotification.metadata;
+    const label = blindType === 'small' ? 'Small blind' : 'Big blind';
+    setBlindMessage(chipAmount != null ? `${label}: $${chipAmount}` : label);
+  }, [currentNotification?.id]);
+  useEffect(() => {
+    if (!blindMessage) return;
+    const t = setTimeout(() => setBlindMessage(null), 2000);
+    return () => clearTimeout(t);
+  }, [blindMessage]);
 
-    const cardsDealt = useMemo(
-        () => players.some(p => p.hand.length > 0),
-        [players]
+  const cardsDealt = useMemo(
+    () => players.some(p => p.hand.length > 0),
+    [players]
+  );
+
+  // Play one sound per card in seat-order, matching the deal animation timing.
+  // 2 rounds × players.length cards, interleaved: seat 0 card 0, seat 1 card 0, seat 0 card 1, ...
+  useEffect(() => {
+    if (!cardsDealt) return;
+    const numPlayers = players.length;
+    const timers = Array.from({ length: 2 * numPlayers }, (_, i) =>
+      setTimeout(() => playSound('single-card'), i * DEAL_INTERVAL_MS)
     );
+    return () => timers.forEach(clearTimeout);
+  }, [cardsDealt, players.length, playSound]);
 
-    // Play one sound per card in seat-order, matching the deal animation timing.
-    // 2 rounds × players.length cards, interleaved: seat 0 card 0, seat 1 card 0, seat 0 card 1, ...
-    useEffect(() => {
-        if (!cardsDealt) return;
-        const numPlayers = players.length;
-        const timers = Array.from({ length: 2 * numPlayers }, (_, i) =>
-            setTimeout(() => playSound('single-card'), i * DEAL_INTERVAL_MS)
-        );
-        return () => timers.forEach(clearTimeout);
-    }, [cardsDealt, players.length, playSound]);
+  const slots = useMemo(() => Array.from({ length: MAX_SLOTS }, (_, i) => {
+    const player = players[i];
+    if (!player) return { type: 'empty' as const, slotIndex: i };
+    return { type: 'player' as const, slotIndex: i, player };
+  }), [players]);
 
-    const slots = useMemo(() => Array.from({ length: MAX_SLOTS }, (_, i) => {
-        const player = players[i];
-        if (!player) return { type: 'empty' as const, slotIndex: i };
-        return { type: 'player' as const, slotIndex: i, player };
-    }), [players]);
+  const humanSlots = useMemo(
+    () => slots.filter(s => s.type === 'player' && !s.player.isAI),
+    [slots]
+  );
 
-    const humanSlots = useMemo(
-        () => slots.filter(s => s.type === 'player' && !s.player.isAI),
-        [slots]
-    );
-
-    const slotElements = useMemo(() => slots.map(slot => {
-        if (slot.type === 'empty') return null;
-        const isCurrentUser = user?.id === slot.player.id;
-        const stateClasses = clsx({ 'opacity-50': slot.player.isAway || slot.player.folded });
-        const actionType = slot.player.isAllIn
-            ? null
-            : getPlayerNotification(slot.player.id)?.message ?? null;
-        const hasActiveTurn = locked && currentPlayerIndex >= 0 && currentPlayerIndex < players.length;
-        const isCurrentTurn = locked && currentPlayerIndex === slot.slotIndex;
-        const slotScale = isCurrentTurn ? 1.15 : 1.0;
-        // Visual order: humans left-to-right, AI always on the right (ml-auto).
-        // Derive left/center/right origin from visual rank among non-AI slots.
-        const humanRank = humanSlots.findIndex(s => s.type === 'player' && s.player.id === slot.player.id);
-        const slotAlign = slot.player.isAI ? 'right' : humanRank === 0 ? 'left' : humanRank === humanSlots.length - 1 ? 'right' : 'center';
-        const slotOrigin = slotAlign === 'left' ? 'left top' : slotAlign === 'right' ? 'right top' : 'center top';
-        return (
-            <div
-                key={slot.player.id}
-                className={clsx('w-[30%] min-w-0 flex flex-col items-center justify-center transition-transform duration-300 px-2 outline outline-1 outline-red-500', { 'ml-auto': slot.player.isAI })}
-                style={{ transform: `scale(${slotScale})`, transformOrigin: slotOrigin }}
-            >
-                <PlayerRow
-                    player={slot.player}
-                    isCurrentUser={isCurrentUser}
-                    isDealer={slot.slotIndex === dealerButtonPosition}
-                    className={stateClasses}
-                    align={slotAlign}
-                    actionType={actionType}
-                    reverse={slot.player.isAI || (players.length === 5 && slot.slotIndex === 4)}
-                    winningIds={winningIds}
-                    cardsDealt={cardsDealt}
-                    seatIndex={slot.slotIndex}
-                    showResult={!!winnerMessage}
-                />
-            </div>
-        );
-    }), [slots, humanSlots, user?.id, dealerButtonPosition, winningIds, cardsDealt, getPlayerNotification, winnerMessage, locked, currentPlayerIndex, players.length]);
-
+  const slotElements = useMemo(() => slots.map(slot => {
+    if (slot.type === 'empty') return null;
+    const isCurrentUser = user?.id === slot.player.id;
+    const stateClasses = clsx({ 'opacity-50': slot.player.isAway || slot.player.folded });
+    const actionType = slot.player.isAllIn
+      ? null
+      : getPlayerNotification(slot.player.id)?.message ?? null;
+    const isCurrentTurn = locked && currentPlayerIndex === slot.slotIndex;
+    const humanRank = humanSlots.findIndex(s => s.type === 'player' && s.player.id === slot.player.id);
+    const slotAlign = slot.player.isAI ? 'right' : humanRank === 0 ? 'left' : humanRank === humanSlots.length - 1 ? 'right' : 'center';
+    const slotOrigin = slotAlign === 'left' ? 'left top' : slotAlign === 'right' ? 'right top' : 'center top';
     return (
-        <div
-            data-poker-theme={theme === 'neumorph' ? 'neumorph' : undefined}
-            className='relative flex flex-col flex-1 min-h-0'
-        >
-            {/* Player list */}
-            {(players.length > 0 || (!locked && canJoin)) && (
-                <div className={clsx('flex items-start mt-2 gap-2 outline outline-1 outline-blue-500', isLandscape ? 'justify-evenly' : 'justify-between')}>
-                    {!locked && canJoin && !isWaitingForStart && <PreJoinPlayerRow />}
-                    {slotElements}
-                </div>
-            )}
-
-            {/* Game area */}
-            <div className='flex flex-1 min-h-0 items-end justify-center px-0 pb-4 outline outline-1 outline-green-500'>
-                <CommunalCards winningIds={winningIds} showWinnerCards={!!winnerMessage} />
-            </div>
-
-
-            <PokerCenterOverlay
-              winnerMessage={winnerMessage}
-              blindMessage={blindMessage}
-              showPlayerControls={showPlayerControls}
-              isWaitingForStart={isWaitingForStart}
-              onActionTaken={onActionTaken}
-            />
-
-            {showStaleModal && <StaleGameModal onResetTriggered={onStaleReset} />}
-        </div>
+      <div
+        key={slot.player.id}
+        className={clsx('w-[30%] min-w-0 flex flex-col items-center justify-center transition-transform duration-300 px-2 outline outline-1 outline-red-500', { 'ml-auto': slot.player.isAI })}
+        style={isCurrentTurn ? { transform: 'scale(1.15)', transformOrigin: slotOrigin } : undefined}
+      >
+        <PlayerRow
+          player={slot.player}
+          isCurrentUser={isCurrentUser}
+          isDealer={slot.slotIndex === dealerButtonPosition}
+          className={stateClasses}
+          align={slotAlign}
+          actionType={actionType}
+          reverse={slot.player.isAI || (players.length === 5 && slot.slotIndex === 4)}
+          winningIds={winningIds}
+          cardsDealt={cardsDealt}
+          seatIndex={slot.slotIndex}
+          showResult={!!winnerMessage}
+        />
+      </div>
     );
+  }), [slots, humanSlots, user?.id, dealerButtonPosition, winningIds, cardsDealt, getPlayerNotification, winnerMessage, locked, currentPlayerIndex, players.length]);
+
+  return (
+    <div
+      data-poker-theme={theme === 'neumorph' ? 'neumorph' : undefined}
+      className='relative flex flex-col flex-1 min-h-0'
+    >
+      {(players.length > 0 || (!locked && canJoin)) && (
+        <div className={clsx('flex items-start mt-2 gap-2 outline outline-1 outline-blue-500', isLandscape ? 'justify-evenly' : 'justify-between')}>
+          {!locked && canJoin && !isWaitingForStart && <PreJoinPlayerRow />}
+          {slotElements}
+        </div>
+      )}
+
+      <div className='flex flex-1 min-h-0 items-end justify-center px-0 pb-4 outline outline-1 outline-green-500'>
+        <CommunalCards winningIds={winningIds} showWinnerCards={!!winnerMessage} />
+      </div>
+
+      <PokerCenterOverlay
+        winnerMessage={winnerMessage}
+        blindMessage={blindMessage}
+        showPlayerControls={showPlayerControls}
+        isWaitingForStart={isWaitingForStart}
+        onActionTaken={onActionTaken}
+      />
+
+      {showStaleModal && <StaleGameModal onResetTriggered={onStaleReset} />}
+    </div>
+  );
 }
