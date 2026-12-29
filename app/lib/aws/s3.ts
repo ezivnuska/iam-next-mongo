@@ -66,7 +66,6 @@ export async function deleteS3File(key: string) {
           Key: key,
         })
       );
-      console.log(`Deleted S3 object: ${key}`);
     } catch (err) {
       console.error(`Failed to delete S3 object: ${key}`, err);
     }

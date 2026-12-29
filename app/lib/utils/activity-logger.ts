@@ -36,7 +36,6 @@ export async function logActivity({
       entityData,
       metadata
     });
-    console.log(`Activity logged: ${action} ${entityType} by user ${userId}`);
 
     try {
       await emitActivityCreated({
