@@ -68,7 +68,7 @@ export default function PlayerRow({
   const faceUp = isCurrentUser || revealHand;
   const hasRealCards = player.hand.length > 0;
 
-  const showHand = (isCurrentUser && cardsDealt && hasRealCards && (!winner || showResult))
+  const showHand = (isCurrentUser && locked && cardsDealt && hasRealCards && (!winner || showResult))
     || (!isCurrentUser && locked && cardsDealt)
     || (revealHand && hasRealCards);
 

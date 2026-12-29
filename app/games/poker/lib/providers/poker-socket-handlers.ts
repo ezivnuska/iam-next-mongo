@@ -188,7 +188,9 @@ export const createGameLockedHandler = (
   setCommunalCards: (cards: Card[]) => void,
 ) => {
   return (payload: PokerGameLockedPayload) => {
-    updatePlayers(payload.players);
+    // Clear stale hands so cardsDealt resets false→true when POKER_CARDS_DEALT fires,
+    // ensuring the deal animation and sounds replay each round.
+    updatePlayers(payload.players.map(p => ({ ...p, hand: [] })));
     updateGameStatus(true);
     setCommunalCards([]);
 

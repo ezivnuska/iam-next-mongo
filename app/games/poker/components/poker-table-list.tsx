@@ -153,13 +153,20 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
   // Keep winner message alive through the game_starting countdown — server clears `winner`
   // before the countdown finishes, so we pin the text until hadWinner resets (new round locked).
   const [winnerMessage, setWinnerMessage] = useState<string | null>(null);
+  // Guard: only set the winner message once per winner. The round-reset state update re-sends
+  // the same winner (new object reference) which would restart the 3s display without this.
+  const winnerMessageCommittedRef = useRef(false);
+  useEffect(() => {
+    winnerMessageCommittedRef.current = false;
+  }, [winner?.winnerId]);
   useEffect(() => {
     if (leaveAfterRound) { setWinnerMessage(null); return; }
     if (locked && !winner) {
       const t = setTimeout(() => setWinnerMessage(null), 300);
       return () => clearTimeout(t);
     }
-    if (winner && winnerNotificationSeen) {
+    if (winner && winnerNotificationSeen && !winnerMessageCommittedRef.current) {
+      winnerMessageCommittedRef.current = true;
       setWinnerMessage(winner.handRank
         ? `${winner.winnerName} wins with ${winner.handRank}!`
         : `${winner.winnerName} wins!`
