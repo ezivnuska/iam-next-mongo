@@ -178,7 +178,7 @@ const isLandscape = useScreenOrientation() === 'landscape';
             : getPlayerNotification(slot.player.id)?.message ?? null;
         const hasActiveTurn = locked && currentPlayerIndex >= 0 && currentPlayerIndex < players.length;
         const isCurrentTurn = locked && currentPlayerIndex === slot.slotIndex;
-        const slotScale = isCurrentTurn ? 1.15 : hasActiveTurn ? 0.85 : 1.0;
+        const slotScale = isCurrentTurn ? 1.15 : 1.0;
         // Visual order: humans left-to-right, AI always on the right (ml-auto).
         // Derive left/center/right origin from visual rank among non-AI slots.
         const humanRank = humanSlots.findIndex(s => s.type === 'player' && s.player.id === slot.player.id);
