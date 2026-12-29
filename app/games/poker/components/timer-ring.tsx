@@ -7,7 +7,7 @@ const STROKE = 7;
 const RADIUS = (CIRCLE_SIZE - STROKE) / 2;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 const CENTER = CIRCLE_SIZE / 2;
-export const CIRCLE_INNER = CIRCLE_SIZE - STROKE * 2; // 88 px
+export const CIRCLE_INNER = CIRCLE_SIZE - STROKE * 2;
 
 interface TimerRingProps {
   timerPercent?: number;
@@ -16,7 +16,6 @@ interface TimerRingProps {
 }
 
 function TimerRing({ timerPercent = 0, onClick, children }: TimerRingProps) {
-
   return (
     <div className='relative flex items-center justify-center' style={{ width: CIRCLE_SIZE, height: CIRCLE_SIZE }}>
       <svg width={CIRCLE_SIZE} height={CIRCLE_SIZE} className='absolute -rotate-90 pointer-events-none'>
