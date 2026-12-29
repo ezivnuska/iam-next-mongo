@@ -68,7 +68,6 @@ async function initializeGameAtLock(gameId: string): Promise<void> {
 
         // Players start with empty hands - cards will be dealt after first blind betting round
 
-        // Release lock before save
         gameToLock.processing = false;
         await gameToLock.save();
 

@@ -83,7 +83,6 @@ export class TurnManager {
     const startingPlayerIndex = calculateFirstToActForBettingRound(game);
 
 
-    // Get all VOLUNTARY actions in current stage
     // IMPORTANT: Blinds are FORCED bets, not voluntary actions
     // For betting completion, only count voluntary actions (bet/call/raise/check/fold)
     // This ensures the big blind player gets "option" after action comes back to them

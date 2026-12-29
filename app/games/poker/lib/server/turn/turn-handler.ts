@@ -75,7 +75,6 @@ export async function handleReadyForNextTurn(gameId: string, lockedGame?: PokerG
     const { advanceToNextPlayer } = await import('../actions/bet-processor');
     advanceToNextPlayer(game, previousPlayerIndex);
 
-    // Release lock and save
     game.processing = false;
     const saved = await saveGameSafe(game, 'turn advancement');
     if (!saved) return;
