@@ -183,7 +183,7 @@ export default function PokerTableList({
     return (
       <div
         key={slot.player.id}
-        className={clsx('w-[30%] min-w-0 flex flex-col items-center justify-center transition-transform duration-300 px-2 outline outline-1 outline-red-500', { 'ml-auto': slot.player.isAI })}
+        className={clsx('w-[30%] min-w-0 flex flex-col items-center justify-center transition-transform duration-300 px-2', { 'ml-auto': slot.player.isAI })}
         style={isCurrentTurn ? { transform: 'scale(1.15)', transformOrigin: slotOrigin } : undefined}
       >
         <PlayerRow
@@ -209,13 +209,13 @@ export default function PokerTableList({
       className='relative flex flex-col flex-1 min-h-0'
     >
       {(players.length > 0 || (!locked && canJoin)) && (
-        <div className={clsx('flex items-start mt-2 gap-2 outline outline-1 outline-blue-500', isLandscape ? 'justify-evenly' : 'justify-between')}>
+        <div className={clsx('flex items-start mt-2 gap-2', isLandscape ? 'justify-evenly' : 'justify-between')}>
           {!locked && canJoin && !isWaitingForStart && <PreJoinPlayerRow />}
           {slotElements}
         </div>
       )}
 
-      <div className='flex flex-1 min-h-0 items-end justify-center pb-4 outline outline-1 outline-green-500'>
+      <div className='flex flex-1 min-h-0 items-end justify-center pb-4'>
         <CommunalCards winningIds={winningIds} showWinnerCards={!!winnerMessage} />
       </div>
 
