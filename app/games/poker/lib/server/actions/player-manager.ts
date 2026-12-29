@@ -373,7 +373,6 @@ export async function setPlayerPresence(
   const actualPlayerId = game.players[playerIndex].id;
 
   // Use atomic update to avoid race conditions with concurrent operations
-  // This updates only the specific player's isAway field without overwriting other changes
   await PokerGame.findOneAndUpdate(
     {
       _id: gameId,
@@ -387,7 +386,6 @@ export async function setPlayerPresence(
     }
   );
 
-  // Emit presence update to all clients with the actual player ID
   await PokerSocketEmitter.emitPlayerPresenceUpdated({
     playerId: actualPlayerId,
     isAway,
