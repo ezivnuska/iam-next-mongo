@@ -8,7 +8,6 @@ import type { PokerStateUpdatePayload, PokerWinner } from '@/app/lib/socket/even
 export interface StateSetters {
   setGameId: (id: string | null) => void;
   setPlayers: (players: Player[]) => void;
-  setDeck: (deck: Card[]) => void;
   setCommunalCards: (cards: Card[]) => void;
   setPot: (pot: Bet[]) => void;
   setStage: (stage: number) => void;
@@ -26,7 +25,6 @@ export const createResetGameState = (setters: StateSetters) => {
   return () => {
     setters.setGameId(null);
     setters.setPlayers([]);
-    setters.setDeck([]);
     setters.setCommunalCards([]);
     setters.setPot([]);
     setters.setStage(0);
@@ -59,7 +57,7 @@ export const createUpdateGameState = (
   updateGameId: (id: string) => void,
   updatePlayers: (players: Player[]) => void,
   updateBettingState: (pot: Bet[], playerBets: number[], currentPlayerIndex: number) => void,
-  updateStageState: (stage: number, communalCards: Card[], deck: Card[], stages?: GameStageProps[]) => void,
+  updateStageState: (stage: number, communalCards: Card[], stages?: GameStageProps[]) => void,
   updateGameStatus: (locked: boolean, lockTime?: string, winner?: PokerWinner) => void,
   setActionHistory: (history: unknown[]) => void,
   setActionTimer: (timer?: SerializedActionTimer) => void,
@@ -72,7 +70,7 @@ export const createUpdateGameState = (
     }
     updatePlayers(state.players);
     updateBettingState(state.pot, state.playerBets || [], state.currentPlayerIndex || 0);
-    updateStageState(state.stage, state.communalCards, state.deck, state.stages as GameStageProps[] | undefined);
+    updateStageState(state.stage, state.communalCards, state.stages as GameStageProps[] | undefined);
     updateGameStatus(state.locked, state.lockTime, state.winner);
     if (state.actionHistory) {
       setActionHistory(state.actionHistory);

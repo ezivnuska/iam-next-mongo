@@ -56,7 +56,6 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
   // --- Game state (synced from server) ---
   const [gameId, setGameId] = useState<string | null>(null);
   const [players, setPlayers] = useState<Player[]>([]);
-  const [deck, setDeck] = useState<Card[]>([]);
   const [communalCards, setCommunalCards] = useState<Card[]>([]);
   const [pot, setPot] = useState<Bet[]>([]);
   const [stage, setStage] = useState(0);
@@ -92,9 +91,6 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     playerId: string;
   } | null>(null);
 
-  // --- Client-side action state (for display purposes) ---
-  const [selectedAction, setSelectedAction] = useState<'bet' | 'call' | 'raise' | 'fold' | 'check' | 'allin' | null>(null);
-
   // --- Computed values ---
   // Calculate how much the current player needs to bet to call
   const currentBet = useMemo(() => {
@@ -124,10 +120,9 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     communalCards,
     locked,
     winner,
-    gameId
+    gameId,
   });
 
-  // Update refs when state changes
   useEffect(() => {
     stateRef.current = {
       players,
@@ -138,7 +133,7 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
       communalCards,
       locked,
       winner,
-      gameId
+      gameId,
     };
   }, [players, pot, playerBets, currentPlayerIndex, stage, communalCards, locked, winner, gameId]);
 
@@ -149,7 +144,6 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     createResetGameState({
       setGameId,
       setPlayers,
-      setDeck,
       setCommunalCards,
       setPot,
       setStage,
@@ -168,9 +162,6 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     resetCoordinator();
   }, [resetNotifications, resetCoordinator]);
 
-  const updateGameId = useCallback((id: string) => setGameId(id), []);
-  const updatePlayers = useCallback((newPlayers: Player[]) => setPlayers(newPlayers), []);
-
   // Coordinated betting state updater - uses turn coordinator for currentPlayerIndex
   const updateBettingState = useCallback((
     pot: Bet[],
@@ -187,7 +178,6 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
   const updateStageState = useCallback((
     stage: number,
     communalCards: Card[],
-    deck: Card[],
     stages?: GameStageProps[]
   ) => {
     // Clear player action notifications before ALL stage advancements
@@ -199,8 +189,6 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
       clearAllPlayerNotifications();
     }
 
-    // Always update deck and game stages immediately
-    setDeck(deck);
     if (stages) setGameStages(stages);
 
     // Use stage coordinator for stage and communalCards updates
@@ -219,8 +207,8 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
   const updateGameState = useCallback(
     (state: PokerStateUpdatePayload) => {
       createUpdateGameState(
-        updateGameId,
-        updatePlayers,
+        setGameId,
+        setPlayers,
         updateBettingState,
         updateStageState,
         updateGameStatus,
@@ -229,7 +217,7 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
         setDealerButtonPosition
       )(state);
     },
-    [updateGameId, updatePlayers, updateBettingState, updateStageState, updateGameStatus]
+    [updateBettingState, updateStageState, updateGameStatus]
   );
 
   // --- Create API actions ---
@@ -254,22 +242,14 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
       return;
     }
 
-    // Determine action message (without player name - will show on their card)
-    let actionMessage = '';
-    if (chipCount === 0) {
-      actionMessage = 'Checked';
-    } else if (actionType === 'bet') {
-      actionMessage = `Bet $${chipCount}`;
-    } else if (actionType === 'raise') {
-      actionMessage = `Raised to $${chipCount}`;
-    } else if (actionType === 'call') {
-      actionMessage = 'Called';
-    }
-
-    // Show notification on player card immediately (optimistically)
+    // Show badge on player card immediately (optimistically) using ACTION_BADGE_MAP key format
+    const notificationType = chipCount === 0 ? 'player_check'
+      : actionType === 'raise' ? 'player_raise'
+      : actionType === 'bet' ? 'player_bet'
+      : 'player_call';
     showPlayerNotification({
       playerId: user.id,
-      message: actionMessage,
+      message: notificationType,
       timestamp: Date.now(),
     });
 
@@ -353,10 +333,9 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
       return;
     }
 
-    // Show notification on player card immediately (optimistically)
     showPlayerNotification({
       playerId: user.id,
-      message: 'Folded',
+      message: 'player_fold',
       timestamp: Date.now(),
     });
 
@@ -493,12 +472,12 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
 
   // Memoize updaters object to prevent socket handlers from re-registering on every render
   const updaters = useMemo(() => ({
-    updateGameId,
-    updatePlayers,
+    updateGameId: setGameId,
+    updatePlayers: setPlayers,
     updateBettingState,
     updateStageState,
     updateGameStatus,
-  }), [updateGameId, updatePlayers, updateBettingState, updateStageState, updateGameStatus]);
+  }), [updateBettingState, updateStageState, updateGameStatus]);
 
   // Socket event handlers
   usePokerSocketEffects({
@@ -530,36 +509,24 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     currentBet,
     playerBets,
     communalCards,
-    deck,
     winner,
     actionTimer,
     actionHistory,
     isLoading,
-    selectedAction,
-    setSelectedAction,
     canPlayerAct,
     leaveAfterRound,
-  }), [stage, gameStages, locked, currentPlayerIndex, dealerButtonPosition, currentBet, playerBets, communalCards, deck, winner, actionTimer, actionHistory, isLoading, selectedAction, canPlayerAct, leaveAfterRound]);
+  }), [stage, gameStages, locked, currentPlayerIndex, dealerButtonPosition, currentBet, playerBets, communalCards, winner, actionTimer, actionHistory, isLoading, canPlayerAct, leaveAfterRound]);
 
   const potValue = useMemo(() => {
-    // Calculate total pot value
-    const potTotal = pot.reduce((total, bet: Bet) => {
-      return total + bet.chipCount;
-    }, 0);
-
-    // Calculate each player's contribution
-    const playerContributions: Record<string, number> = {};
-    pot.forEach((bet: Bet) => {
-      const playerName = bet.player;
-      const betValue = bet.chipCount;
-      playerContributions[playerName] = (playerContributions[playerName] || 0) + betValue;
-    });
-
-    return {
-      pot,
-      potTotal,
-      playerContributions,
-    };
+    const { potTotal, playerContributions } = pot.reduce(
+      (acc, bet: Bet) => {
+        acc.potTotal += bet.chipCount;
+        acc.playerContributions[bet.player] = (acc.playerContributions[bet.player] || 0) + bet.chipCount;
+        return acc;
+      },
+      { potTotal: 0, playerContributions: {} as Record<string, number> }
+    );
+    return { pot, potTotal, playerContributions };
   }, [pot]);
 
   const playersValue = useMemo(() => ({
