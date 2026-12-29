@@ -17,6 +17,8 @@ function GameStatusCircle({ onClick }: { onClick?: () => void }) {
   const timerPercent = useActionTimerPercentage(actionTimer);
 
   const isUserInGame = players.some(p => p.id === user?.id);
+  const winner = useGameState().winner;
+  const isMidHand = locked && !winner;
   const isCountdown = !locked && currentNotification?.metadata?.notificationType === 'game_starting';
   const countdownPercent = useCountdownPercentage(
     isCountdown ? currentNotification!.duration : undefined,
@@ -25,12 +27,12 @@ function GameStatusCircle({ onClick }: { onClick?: () => void }) {
   const activePercent = isCountdown ? countdownPercent : timerPercent;
 
   return (
-    <TimerRing timerPercent={activePercent} onClick={isCountdown ? undefined : onClick}>
-      {isCountdown && isUserInGame ? (
+    <TimerRing timerPercent={activePercent} onClick={isMidHand ? onClick : undefined}>
+      {isUserInGame && !isMidHand ? (
         <button onClick={leaveGame} className='text-xs text-white/70 hover:text-white transition-colors font-medium'>
           Leave
         </button>
-      ) : !isCountdown && potTotal > 0 ? (
+      ) : isMidHand && potTotal > 0 ? (
         <span className='text-2xl font-bold text-white'>${potTotal}</span>
       ) : null}
     </TimerRing>
