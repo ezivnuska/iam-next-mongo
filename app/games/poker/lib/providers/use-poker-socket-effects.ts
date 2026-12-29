@@ -1,5 +1,3 @@
-// app/lib/providers/poker/use-poker-socket-effects.ts
-
 'use client';
 
 import { useEffect } from 'react';
@@ -32,9 +30,6 @@ import {
   type StateUpdaters,
 } from './poker-socket-handlers';
 
-/**
- * Dependencies required for socket effects
- */
 export interface PokerSocketEffectsDeps {
   socket: Socket | null;
   gameId: string | null;
@@ -77,7 +72,6 @@ export function usePokerSocketEffects(deps: PokerSocketEffectsDeps) {
   useEffect(() => {
     if (!socket) return;
 
-    // Create all socket event handlers
     const handleStateUpdate = createStateUpdateHandler({
       stateRef,
       updaters,
@@ -106,7 +100,6 @@ export function usePokerSocketEffects(deps: PokerSocketEffectsDeps) {
     const handleTimerResumed = createTimerResumedHandler(setActionTimer);
     const handleTimerCleared = createTimerClearedHandler(setActionTimer);
 
-    // Register all socket handlers
     const cleanup = registerSocketHandlers(
       socket,
       {
