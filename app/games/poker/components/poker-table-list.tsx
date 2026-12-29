@@ -43,7 +43,7 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
   const { showPlayerNotification, getPlayerNotification, clearAllPlayerNotifications } = usePlayerNotifications();
 
   const isUserInGame = useMemo(() => players.some(p => p.id === user?.id), [players, user?.id]);
-  const canJoin = !isUserInGame && !!gameId && players.length < 5 && isConnected && !locked;
+  const canJoin = !isUserInGame && !!gameId && players.length < 5;
 
   // ── Action tracking ──────────────────────────────────────────────────────
   const [actionTriggered, setActionTriggered] = useState(false);
@@ -210,11 +210,15 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
     return () => timers.forEach(clearTimeout);
   }, [cardsDealt, players.length, playSound]);
 
-  const slots = useMemo(() => Array.from({ length: MAX_SLOTS }, (_, i) => {
-    const player = players[i];
-    if (!player) return { type: 'empty' as const, slotIndex: i };
-    return { type: 'player' as const, slotIndex: i, player };
-  }), [players]);
+  const slots = useMemo(() => {
+    const base = Array.from({ length: MAX_SLOTS }, (_, i) => {
+      const player = players[i];
+      if (!player) return { type: 'empty' as const, slotIndex: i };
+      return { type: 'player' as const, slotIndex: i, player };
+    });
+    if (canJoin) return [{ type: 'prejoin' as const }, ...base];
+    return base;
+  }, [players, canJoin]);
 
   const humanSlots = useMemo(
     () => slots.filter(s => s.type === 'player' && !s.player.isAI),
@@ -222,6 +226,7 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
   );
 
   const slotElements = useMemo(() => slots.map(slot => {
+    if (slot.type === 'prejoin') return <PreJoinPlayerRow key='prejoin' />;
     if (slot.type === 'empty') return null;
     const isCurrentUser = user?.id === slot.player.id;
     const stateClasses = clsx({ 'opacity-50': slot.player.isAway || slot.player.folded });
@@ -260,9 +265,8 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
       data-poker-theme={theme === 'neumorph' ? 'neumorph' : undefined}
       className='relative flex flex-col flex-1 min-h-0'
     >
-      {(players.length > 0 || (!locked && canJoin)) && (
+      {(players.length > 0 || canJoin) && (
         <div className={clsx('flex items-start mt-2 gap-2', isLandscape ? 'justify-evenly' : 'justify-between')}>
-          {canJoin && <PreJoinPlayerRow />}
           {slotElements}
         </div>
       )}

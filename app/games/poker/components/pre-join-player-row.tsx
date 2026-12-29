@@ -47,19 +47,19 @@ export default function PreJoinPlayerRow() {
     setShowGuestModal(false);
   }, [gameId, setUser, joinGame]);
 
-  if (!user) return null;
-
   return (
     <div className='poker-player-row flex flex-col w-[30%] min-w-0 px-2'>
-      <div className={clsx(
-        'pb-1 min-w-0 w-full gap-1',
-        isLandscape
-          ? 'flex items-center justify-between'
-          : 'flex flex-col items-start',
-      )}>
-        <span className='text-sm font-semibold text-white truncate min-w-0'>{user.username}</span>
-        <span className='text-sm font-bold text-yellow-400'>{chipCount ?? '…'}</span>
-      </div>
+      {user && (
+        <div className={clsx(
+          'pb-1 min-w-0 w-full gap-1',
+          isLandscape
+            ? 'flex items-center justify-between'
+            : 'flex flex-col items-start',
+        )}>
+          <span className='text-sm font-semibold text-white truncate min-w-0'>{user.username}</span>
+          <span className='text-sm font-bold text-yellow-400'>{chipCount ?? '…'}</span>
+        </div>
+      )}
 
       {canJoinNow ? (
         <TimerRing onClick={handleJoin}>
