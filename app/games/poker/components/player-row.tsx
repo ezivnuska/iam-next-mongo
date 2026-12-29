@@ -92,6 +92,11 @@ export default function PlayerRow({
 
     const handCards = faceUp || isCurrentUser ? player.hand : HIDDEN_HAND;
 
+    const actionBadge = actionType ? ACTION_BADGE_MAP[actionType] ?? null : null;
+    const actionBadgePos = align === 'left' ? 'bottom-0 right-0'
+        : align === 'right' ? 'bottom-0 left-0'
+        : 'bottom-0 left-1/2 -translate-x-1/2';
+
     const dealDelays = useMemo(() => {
         if (!cardsDealt || revealHand) return undefined;
         return [0, 1].map(i => (i * players.length + seatIndex) * DEAL_INTERVAL_MS);
@@ -110,7 +115,11 @@ export default function PlayerRow({
                     : clsx('flex flex-col', align === 'left' ? 'items-start' : align === 'right' ? 'items-end' : 'items-center'),
             )}>
                 <span className='text-sm font-semibold text-white truncate min-w-0'>{player.username}</span>
-                <div className={clsx('flex flex-1 items-center gap-1', !reverse && 'flex-row-reverse', isDealer && locked ? 'justify-between' : 'justify-end')}>
+                <div className={clsx(
+                        'flex items-center gap-1',
+                        isLandscape ? ['flex-1', !reverse && 'flex-row-reverse'] : 'w-full',
+                        isDealer && locked ? 'justify-between' : 'justify-end',
+                    )}>
                     {isDealer && locked && (
                         <span className='w-7 h-7 rounded-full bg-orange-500 text-black text-sm font-bold flex items-center justify-center leading-none'>D</span>
                     )}
@@ -121,7 +130,7 @@ export default function PlayerRow({
                     )}
                 </div>
             </div>
-            {/* Row 2: hand + absolutely positioned dealer badge */}
+            {/* Row 2: hand + absolutely positioned action badge */}
             <div className={clsx(
                 'relative flex items-center justify-center transition-opacity duration-300',
                 locked ? 'opacity-100' : 'opacity-60',
@@ -141,17 +150,11 @@ export default function PlayerRow({
                     )}
                 </div>
 
-                {actionType && ACTION_BADGE_MAP[actionType] && (() => {
-                    const { icon: Icon, badge } = ACTION_BADGE_MAP[actionType];
-                    const pos = align === 'left' ? 'bottom-0 right-0'
-                        : align === 'right' ? 'bottom-0 left-0'
-                        : 'bottom-0 left-1/2 -translate-x-1/2';
-                    return (
-                        <span className={clsx('absolute w-9 h-9 rounded-full ring-1 flex items-center justify-center', pos, badge)}>
-                            <Icon className='size-5' />
-                        </span>
-                    );
-                })()}
+                {actionBadge && (
+                    <span className={clsx('absolute w-9 h-9 rounded-full ring-1 flex items-center justify-center', actionBadgePos, actionBadge.badge)}>
+                        <actionBadge.icon className='size-5' />
+                    </span>
+                )}
             </div>
             {isCurrentUser && (
                 <button
