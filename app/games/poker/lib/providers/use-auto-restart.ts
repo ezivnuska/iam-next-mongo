@@ -31,31 +31,24 @@ export function useAutoRestart({
         return;
       }
 
-      // Check if winner is still in the game (handle both single winner and tie)
       let winnerStillInGame: boolean;
       if (winner.isTie && winner.tiedPlayers) {
-        // For ties, check if at least one tied player is still in the game
         winnerStillInGame = winner.tiedPlayers.some(username =>
           players.some(p => p.username === username)
         );
       } else {
-        // For single winner, check if winner is still in the game
         winnerStillInGame = players.some(p => p.id === winner.winnerId);
       }
 
       if (!winnerStillInGame) {
-        // Winner has left - cancel auto-restart
         setCountdown(null);
         return;
       }
 
-      // Track all timers for cleanup
       let countdownInterval: NodeJS.Timeout | null = null;
       let restartTimeout: NodeJS.Timeout | null = null;
 
-      // Delay starting the countdown by initialDelay milliseconds
       const initialDelayTimeout = setTimeout(() => {
-        // Start countdown from duration in seconds
         const countdownSeconds = duration / 1000;
         let currentCountdown = countdownSeconds;
         setCountdown(currentCountdown);
@@ -66,7 +59,6 @@ export function useAutoRestart({
         // Special case: If winner is AI, first human player triggers restart
         let shouldTriggerRestart: boolean;
 
-        // Check if winner is AI
         const winnerPlayer = players.find(p => p.id === winner.winnerId);
         const isAIWinner = winnerPlayer?.isAI === true;
 
@@ -86,7 +78,6 @@ export function useAutoRestart({
           shouldTriggerRestart = currentUserId === winner.winnerId;
         }
 
-        // Countdown timer - decrement every second and check game state
         countdownInterval = setInterval(() => {
           // Check if there are still enough players
           if (players.length < 2) {

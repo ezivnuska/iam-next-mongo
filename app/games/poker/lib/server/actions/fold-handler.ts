@@ -161,18 +161,10 @@ export async function fold(gameId: string, playerId: string, timerTriggered = fa
       if (activePlayers.length === 1) {
         const winner = activePlayers[0];
 
-        // Process fold and determine winner
         const winnerInfo = processFoldAndDetermineWinner(game, winner, foldingPlayer);
-
-        // Emit fold and winner notifications with proper timing
         await emitFoldNotifications(playerId, foldingPlayer, winner, winnerInfo, timerTriggered);
-
-        // Finalize fold action and trigger restart flow
         await finalizeFoldAndTriggerRestart(game, gameId, playerId, foldingPlayer, winner, winnerInfo);
       } else {
-        // Multiple active players remain - game continues
-
-        // Emit fold notification (event-based)
         await PokerSocketEmitter.emitNotification({
           notificationType: 'player_fold',
           category: 'action',
@@ -182,10 +174,7 @@ export async function fold(gameId: string, playerId: string, timerTriggered = fa
           timerTriggered,
         });
 
-        // Log fold action
         logFoldAction(game, playerId, foldingPlayer.username);
-
-        // Finalize and continue the game (advance to next player)
         await finalizeActionAndContinue(game, gameId, playerId, 'fold');
       }
 
