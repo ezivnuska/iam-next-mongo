@@ -215,7 +215,7 @@ export default function PokerTableList({
         </div>
       )}
 
-      <div className='flex flex-1 min-h-0 items-end justify-center px-0 pb-4 outline outline-1 outline-green-500'>
+      <div className='flex flex-1 min-h-0 items-end justify-center pb-4 outline outline-1 outline-green-500'>
         <CommunalCards winningIds={winningIds} showWinnerCards={!!winnerMessage} />
       </div>
 
