@@ -1,15 +1,10 @@
-// @iam/shared-types
 // Wire-format types shared between iam-next-mongo and iam-games.
 // No mongoose, no Next.js — pure TypeScript interfaces safe for any runtime.
 //
 // These are hand-written interfaces that mirror the shapes produced by the
 // Zod schemas in api/lib/schemas/. Keep them in sync when schemas change.
 
-// API contract — membership
-
 export type MembershipTier = 'free' | 'basic' | 'pro';
-
-// Shared primitives — image variant and avatar
 
 export interface ImageVariant {
   size: string;
@@ -23,8 +18,6 @@ export interface ApiAvatar {
   id: string;
   variants: ImageVariant[];
 }
-
-// Image
 
 export interface ImageUsage {
   type: 'post' | 'memory';
@@ -65,8 +58,6 @@ export interface UploadedImage {
   updatedAt: string;
 }
 
-
-// User
 
 export enum UserRole {
   User = 'user',
@@ -109,8 +100,6 @@ export interface Author {
   avatar?: Image;
 }
 
-
-// Friendship
 
 export type FriendshipStatus = 'pending' | 'accepted' | 'rejected';
 
@@ -163,8 +152,6 @@ export interface Friend {
   friendsSince: string;
 }
 
-// Tiles / game
-
 export enum Direction {
   UP = 'up',
   DOWN = 'down',
@@ -200,25 +187,15 @@ export interface Score {
   createdAt: string;
 }
 
-// Image utilities
-
-// Auth constants
-
 // Accounts created on or after this date must verify their email before signing in.
 export const VERIFICATION_CUTOFF = new Date('2026-10-24T00:00:00.000Z');
-
-// Rate limiting
 
 export * from './rate-limiter';
 export { socketEmit } from './socket-emit';
 
-// Validation utilities
-
 export function isValidObjectId(id: string): boolean {
   return /^[a-f\d]{24}$/i.test(id)
 }
-
-// Image utilities
 
 export function getBestVariant(
   image: Image | null | undefined,
@@ -250,8 +227,6 @@ export const IMAGE_SIZES = {
   CONTENT: 800,
   FULL: 1200,
 } as const;
-
-// Messaging
 
 export interface MessageParticipant {
   id: string;
@@ -317,8 +292,6 @@ export interface PokerWinner {
 	tiedPlayers?: string[]
 }
 
-// Poker socket payloads
-
 export interface PokerStateUpdatePayload {
 	_id?: string
 	players: PokerPlayer[]
@@ -343,7 +316,6 @@ export interface PokerGameDeletedPayload {
 	gameId: string
 }
 
-// Player management event payloads
 export interface PokerJoinGamePayload {
 	gameId: string
 	username?: string
@@ -398,7 +370,6 @@ export interface PokerGameLockedPayload {
 	actionHistory?: unknown[]
 }
 
-// Granular event payloads
 export interface PokerBetPlacedPayload {
 	playerIndex: number
 	chipCount: number
@@ -423,7 +394,6 @@ export interface PokerRoundCompletePayload {
 	players: PokerPlayer[]
 }
 
-// Timer event payloads
 export interface PokerActionTimerStartedPayload {
 	startTime: string          // ISO timestamp when action started
 	duration: number           // Duration in seconds
@@ -452,7 +422,6 @@ export interface PokerActionTimerActionSetPayload {
 	action: 'fold' | 'call' | 'check' | 'bet' | 'raise'  // Selected action
 }
 
-// Game action payloads (Client -> Server)
 export interface PokerBetPayload {
 	gameId: string
 	chipCount: number
@@ -468,7 +437,6 @@ export interface PokerSetTimerActionPayload {
 	betAmount?: number
 }
 
-// Game action success payloads (Server -> Client)
 export interface PokerBetSuccessPayload {
 	success: true
 }
@@ -481,7 +449,6 @@ export interface PokerTimerSuccessPayload {
 	success: true
 }
 
-// Game action error payloads (Server -> Client)
 export interface PokerBetErrorPayload {
 	error: string
 }
@@ -523,30 +490,24 @@ export interface PokerNotificationPayload {
 	notificationType: PokerNotificationType;
 	category: 'action' | 'info' | 'blind' | 'deal';
 
-	// Player action notifications
 	playerId?: string;
 	playerName?: string;
 	chipAmount?: number;
 	isAI?: boolean;  // Indicates if the action was taken by an AI player
 	timerTriggered?: boolean;  // Indicates if the action was triggered by timer expiration
 
-	// Blind notifications
 	blindType?: 'small' | 'big';
 
-	// Winner notifications
 	winnerId?: string;
 	winnerName?: string;
 	handRank?: string;
 
-	// Tie notifications
 	isTie?: boolean;
 	tiedPlayers?: string[];
 
-	// Stage notifications
 	stage?: number;
 	stageName?: string;
 
-	// Game starting countdown
 	countdownSeconds?: number;
 
 	// Pot synchronization data (included with betting actions and blinds)
@@ -554,8 +515,6 @@ export interface PokerNotificationPayload {
 	playerBets?: number[];
 	currentPlayerIndex?: number;
 }
-
-// Commerce — Product
 
 export interface ApiProduct {
   id: string;
@@ -570,8 +529,6 @@ export interface ApiProduct {
   updatedAt: string;
 }
 
-
-// Commerce — Order
 
 export interface OrderAddress {
   address1: string;
@@ -608,8 +565,6 @@ export interface ApiOrder {
   updatedAt: string;
 }
 
-
-// Commerce — utilities
 
 export function getOrderTotal(items: Array<{ product: { price: number }; quantity: number }>): number {
   return items.reduce((sum, { product, quantity }) => sum + product.price * quantity, 0)

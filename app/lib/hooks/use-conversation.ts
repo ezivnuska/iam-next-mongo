@@ -49,7 +49,6 @@ export function useConversation({ threadId, onRead, onSent }: UseConversationOpt
     }
   }, [threadId])
 
-  // Reset and reload when thread changes
   useEffect(() => {
     setMessages([])
     setLoaded(false)
@@ -57,7 +56,6 @@ export function useConversation({ threadId, onRead, onSent }: UseConversationOpt
     load()
   }, [threadId, load])
 
-  // Auto-mark unread messages as read once after initial load
   useEffect(() => {
     if (!loaded || !user?.id || markedReadRef.current) return
     markedReadRef.current = true
@@ -97,7 +95,6 @@ export function useConversation({ threadId, onRead, onSent }: UseConversationOpt
     load()
   })
 
-  // Message deleted by the other participant
   useSocketListener<MessageDeletedPayload>(socket, SOCKET_EVENTS.MESSAGE_DELETED, (payload) => {
     if (payload.threadId !== threadIdRef.current) return
     setMessages((prev) => prev.filter((m) => m.id !== payload.messageId))

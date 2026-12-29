@@ -35,7 +35,6 @@ export function SocketProvider({ children }: { children: ReactNode }) {
 	// Use ref to track current user for event handlers without triggering socket reconnection
 	const userRef = useRef(user)
 
-	// Update ref when user changes
 	useEffect(() => {
 		userRef.current = user
 	}, [user])
@@ -67,7 +66,6 @@ export function SocketProvider({ children }: { children: ReactNode }) {
 			setIsRegistered(true)
 		})
 
-		// Listen for user online/offline events
 		socketInstance.on(SOCKET_EVENTS.USER_ONLINE, ({ userId }: { userId: string }) => {
 			setOnlineUsers((prev) => {
 				const newSet = new Set(prev)

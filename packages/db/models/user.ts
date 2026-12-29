@@ -32,7 +32,6 @@ export interface UserDocument extends Document {
   stripeAccountId?: string
   stripeAccountEnabled?: boolean
   expoPushToken?: string
-  // Commerce fields
   deposit?: number
   wages?: number
   available?: boolean
