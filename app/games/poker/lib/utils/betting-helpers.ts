@@ -1,21 +1,7 @@
-// app/lib/utils/betting-helpers.ts
-
-/**
- * Initialize an array of player bets set to zero
- * @param playerCount - Number of players in the game
- * @returns Array of zeros with length equal to playerCount
- */
 export function initializeBets(playerCount: number): number[] {
   return new Array(playerCount).fill(0);
 }
 
-/**
- * Calculate how much the current player needs to bet to call
- * @param playerBets - Array of bet amounts from each player
- * @param currentPlayerIndex - Index of the current player
- * @param players - Optional array of players to check for all-in scenarios
- * @returns The amount current player needs to add to match highest bet
- */
 export function getMaxBet(playerBets: number[]): number {
   return playerBets.length > 0 ? Math.max(0, ...playerBets) : 0;
 }
@@ -37,7 +23,6 @@ export function calculateCurrentBet(
     const opponentBet = playerBets[opponentIndex] || 0;
 
     if (opponent?.isAllIn) {
-      // In heads-up, when opponent is all-in, you can only match their total bet
       maxBet = Math.min(maxBet, opponentBet);
     }
   }
