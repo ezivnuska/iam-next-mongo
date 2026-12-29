@@ -143,8 +143,8 @@ const isLandscape = useScreenOrientation() === 'landscape';
 
 
     const cardsDealt = useMemo(
-        () => (players.find(p => p.id === user?.id)?.hand.length ?? 0) > 0,
-        [players, user?.id]
+        () => players.some(p => p.hand.length > 0),
+        [players]
     );
 
     // Play one sound per card in seat-order, matching the deal animation timing.
@@ -187,7 +187,7 @@ const isLandscape = useScreenOrientation() === 'landscape';
         return (
             <div
                 key={slot.player.id}
-                className={clsx('w-[30%] min-w-0 flex flex-col items-center justify-center transition-transform duration-300 px-2', { 'ml-auto': slot.player.isAI })}
+                className={clsx('w-[30%] min-w-0 flex flex-col items-center justify-center transition-transform duration-300 px-2 outline outline-1 outline-red-500', { 'ml-auto': slot.player.isAI })}
                 style={{ transform: `scale(${slotScale})`, transformOrigin: slotOrigin }}
             >
                 <PlayerRow
@@ -214,14 +214,14 @@ const isLandscape = useScreenOrientation() === 'landscape';
         >
             {/* Player list */}
             {(players.length > 0 || (!locked && canJoin)) && (
-                <div className={clsx('flex items-start mt-2 gap-2', isLandscape ? 'justify-evenly' : 'justify-between')}>
+                <div className={clsx('flex items-start mt-2 gap-2 outline outline-1 outline-blue-500', isLandscape ? 'justify-evenly' : 'justify-between')}>
                     {!locked && canJoin && !isWaitingForStart && <PreJoinPlayerRow />}
                     {slotElements}
                 </div>
             )}
 
             {/* Game area */}
-            <div className='flex flex-1 min-h-0 items-end justify-center px-0 pb-4'>
+            <div className='flex flex-1 min-h-0 items-end justify-center px-0 pb-4 outline outline-1 outline-green-500'>
                 <CommunalCards winningIds={winningIds} showWinnerCards={!!winnerMessage} />
             </div>
 
