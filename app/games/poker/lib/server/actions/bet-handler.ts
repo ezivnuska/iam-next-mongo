@@ -8,7 +8,6 @@ import { POKER_TIMERS, POKER_RETRY_CONFIG } from '@/app/games/poker/lib/config/p
 import { PokerSocketEmitter } from '@/app/games/lib/utils/socket-helper';
 import { withRetry } from '@/app/games/lib/utils/retry';
 import { validatePlayerExists } from '@/app/games/poker/lib/utils/player-helpers';
-import { getPlayerChipCount } from '@/app/games/poker/lib/utils/side-pot-calculator';
 import { ensurePlayerBetsInitialized, processBetTransaction, updateGameAfterBet } from './bet-processor';
 import { logBetAction } from '@/app/games/poker/lib/utils/action-history-helpers';
 import { acquireGameLock, releaseGameLock } from '../locking/game-lock-utils';
@@ -62,7 +61,7 @@ async function validateBetRequest(
   const betToCall = calculateCurrentBet(game.playerBets, playerIndex, game.players);
 
   // Validate bet amount
-  const playerChipCount = getPlayerChipCount(player);
+  const playerChipCount = player.chipCount;
 
   // If checking (chipCount = 0), validate there's no bet to call
   if (chipCount === 0 && betToCall > 0) {

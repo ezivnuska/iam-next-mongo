@@ -3,8 +3,6 @@
 import type { Player, Bet } from '@/app/games/poker/lib/definitions/poker';
 import type { PokerGameDocument } from '@/app/games/poker/lib/models/poker-game';
 import { initializeBets } from '@/app/games/poker/lib/utils/betting-helpers';
-import { getPlayerChipCount } from '@/app/games/poker/lib/utils/side-pot-calculator';
-
 /**
  * Initialize player bets array if not properly set
  */
@@ -22,7 +20,7 @@ export function processBetTransaction(
   player: Player,
   chipCount: number
 ): { player: Player; chipsToAdd: Bet; actualChipCount: number; wentAllIn: boolean } {
-  const availableChips = getPlayerChipCount(player);
+  const availableChips = player.chipCount;
 
 
   // Determine actual bet amount (may be less if all-in)

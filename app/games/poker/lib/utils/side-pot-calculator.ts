@@ -1,11 +1,6 @@
-// app/poker/lib/utils/side-pot-calculator.ts
-
 import type { Player, PotInfo } from '../definitions/poker';
 import { getActivePlayers } from './player-helpers';
 
-/**
- * Player contribution for pot calculation
- */
 interface PlayerContribution {
   playerId: string;
   username: string;
@@ -37,7 +32,6 @@ export function calculateSidePots(
   players: Player[],
   playerBets: number[]
 ): PotInfo[] {
-  // Build player contributions array
   const contributions: PlayerContribution[] = players.map((player, index) => ({
     playerId: player.id,
     username: player.username,
@@ -46,14 +40,12 @@ export function calculateSidePots(
     isFolded: player.folded || false,
   }));
 
-  // Filter out players with zero contribution
   const activeContributions = contributions.filter(c => c.amount > 0);
 
   if (activeContributions.length === 0) {
     return [];
   }
 
-  // If no all-ins, return single pot with all players
   const hasAllIn = activeContributions.some(c => c.isAllIn);
   if (!hasAllIn) {
     const totalPot = activeContributions.reduce((sum, c) => sum + c.amount, 0);
@@ -61,7 +53,7 @@ export function calculateSidePots(
       .filter(c => !c.isFolded)
       .map(c => c.playerId);
 
-    const contributionMap: { [key: string]: number } = {};
+    const contributionMap: Record<string, number> = {};
     activeContributions.forEach(c => {
       contributionMap[c.playerId] = c.amount;
     });
@@ -73,27 +65,23 @@ export function calculateSidePots(
     }];
   }
 
-  // Sort contributions by amount (ascending)
   const sortedContributions = [...activeContributions].sort((a, b) => a.amount - b.amount);
 
   const pots: PotInfo[] = [];
   let remainingContributions = [...sortedContributions];
   let previousLevel = 0;
 
-  // Find all unique all-in levels
   const allInLevels = sortedContributions
     .filter(c => c.isAllIn)
     .map(c => c.amount)
     .filter((value, index, self) => self.indexOf(value) === index)
     .sort((a, b) => a - b);
 
-  // Create a pot for each all-in level
   for (const allInLevel of allInLevels) {
     const potSize = allInLevel - previousLevel;
 
     if (potSize > 0) {
-      // Calculate contributions for this pot level
-      const potContributions: { [key: string]: number } = {};
+      const potContributions: Record<string, number> = {};
       let potTotal = 0;
 
       remainingContributions.forEach(c => {
@@ -104,7 +92,6 @@ export function calculateSidePots(
         }
       });
 
-      // Eligible players are those who contributed and haven't folded
       const eligiblePlayers = remainingContributions
         .filter(c => c.amount >= allInLevel && !c.isFolded)
         .map(c => c.playerId);
@@ -115,16 +102,14 @@ export function calculateSidePots(
         contributions: potContributions,
       });
 
-      // Remove players who are at this all-in level
       remainingContributions = remainingContributions.filter(c => c.amount > allInLevel);
     }
 
     previousLevel = allInLevel;
   }
 
-  // Handle remaining chips (final pot for non-all-in players)
   if (remainingContributions.length > 0) {
-    const potContributions: { [key: string]: number } = {};
+    const potContributions: Record<string, number> = {};
     let potTotal = 0;
 
     remainingContributions.forEach(c => {
@@ -152,21 +137,9 @@ export function calculateSidePots(
   return pots;
 }
 
-/**
- * Check if a player has enough chips to make a bet
- */
-export function getPlayerChipCount(player: Player): number {
-  return player.chipCount;
-}
-
-/**
- * Check if all active players are all-in (no more betting possible)
- */
 export function areAllPlayersAllInOrFolded(players: Player[]): boolean {
   const activePlayers = getActivePlayers(players);
-  const playersWithChips = activePlayers.filter(p => getPlayerChipCount(p) > 0);
-
+  const playersWithChips = activePlayers.filter(p => p.chipCount > 0);
   // If 0 or 1 player has chips, no more betting
   return playersWithChips.length <= 1;
 }
-
