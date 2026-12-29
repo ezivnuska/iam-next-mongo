@@ -94,7 +94,6 @@ export const SOCKET_EVENTS = {
 
 export type SocketEventType = typeof SOCKET_EVENTS[keyof typeof SOCKET_EVENTS]
 
-// Event payload types
 export interface FriendRequestPayload {
 	friendshipId: string
 	requester: {

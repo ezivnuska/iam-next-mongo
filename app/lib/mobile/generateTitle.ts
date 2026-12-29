@@ -1,5 +1,3 @@
-// Generates a "Street & Cross-Street" title from coordinates using OSM APIs.
-
 const NOMINATIM_URL = 'https://nominatim.openstreetmap.org/reverse'
 const OVERPASS_URL  = 'https://overpass-api.de/api/interpreter'
 const USER_AGENT    = 'iameric-app/1.0'

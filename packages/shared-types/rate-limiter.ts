@@ -1,4 +1,3 @@
-// Pure token-bucket rate limiting — no framework dependencies.
 // withRateLimit (which needs auth context) lives per-app.
 
 export interface RateLimitConfig {

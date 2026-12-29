@@ -1,4 +1,3 @@
-// Server-side socket emit utility shared across all three apps.
 // Prefers a direct global.io call when available (same process as server.ts)
 // and falls back to the HTTP bridge otherwise.
 
