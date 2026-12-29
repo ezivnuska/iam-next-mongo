@@ -13,7 +13,7 @@ export interface Notification {
   message: string;
   type: NotificationType;
   timestamp: number;
-  duration: number; // Duration in ms (default 5000)
+  duration: number; // Duration in ms
   metadata?: PokerNotificationPayload;
   onComplete?: () => void; // Callback when notification timer completes
 }
@@ -59,7 +59,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         try {
           nextNotification.onComplete();
         } catch (error) {
-          console.error('[NotificationProvider] ❌ onComplete callback error:', error);
+          console.error('[NotificationProvider] onComplete callback error:', error);
         }
       }
 
@@ -81,7 +81,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       ...notification,
       id: `${Date.now()}-${Math.random()}`,
       timestamp: Date.now(),
-      duration: notification.duration ?? 5000, // Default 5 seconds
+      duration: notification.duration,
     };
 
     // Add to queue
@@ -151,7 +151,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     clearNotification,
     resetNotifications,
     isActionNotificationActive,
-  }), [currentNotification, showNotification, clearNotification, resetNotifications]);
+  }), [currentNotification, showNotification, clearNotification, resetNotifications, isActionNotificationActive]);
 
   return (
     <NotificationContext.Provider value={value}>
