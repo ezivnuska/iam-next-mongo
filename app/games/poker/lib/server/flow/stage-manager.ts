@@ -282,10 +282,11 @@ export class StageManager {
       try {
         const freshGame = await PokerGame.findById(gameId);
         if (!freshGame?.winner) return; // already reset by client signal
-        if (freshGame.players.length >= 2) {
+        const totalWithQueued = freshGame.players.length + (freshGame.queuedPlayers?.length ?? 0);
+        if (totalWithQueued >= 2) {
           await StageManager.resetGameForNextRound(freshGame);
         } else {
-          // Fewer than 2 players remain — reset cleanly without StaleGameModal
+          // Fewer than 2 players even counting queue — reset cleanly without StaleGameModal
           const { resetSingletonGame } = await import('../game/singleton-game');
           const { PokerSocketEmitter } = await import('@/app/games/lib/utils/socket-helper');
           const resetGame = await resetSingletonGame(gameId);
