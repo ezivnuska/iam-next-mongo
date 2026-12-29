@@ -1,5 +1,3 @@
-// app/lib/providers/poker-provider.tsx
-
 'use client';
 
 import { useState, useCallback, ReactNode, useEffect, useMemo, useRef } from 'react';
@@ -10,7 +8,6 @@ import { SOCKET_EVENTS } from '@/app/lib/socket/events';
 import type { PokerStateUpdatePayload } from '@/app/lib/socket/events';
 import { calculateCurrentBet } from '@/app/games/poker/lib/utils/betting-helpers';
 
-// Import modularized code
 import {
   GameStateContext,
   PotContext,
@@ -38,14 +35,11 @@ import {
   initializeGames,
 } from './poker-api-actions';
 
-// Import custom hooks
 import { usePokerSocketEffects } from './use-poker-socket-effects';
 import { usePokerSounds } from '../hooks/use-poker-sounds';
 import { NotificationProvider, useNotifications } from './notification-provider';
 import { PlayerNotificationProvider, usePlayerNotifications } from './player-notification-provider';
 import { useStageCoordinator } from '../hooks/use-stage-coordinator';
-
-// ============= Inner Provider Component (with NotificationProvider access) =============
 
 function PokerProviderInner({ children }: { children: ReactNode }) {
   const { socket, isConnected } = useSocket();
@@ -53,7 +47,6 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
   const { playSound, initSounds } = usePokerSounds();
   const { isActionNotificationActive, currentNotification } = useNotifications();
 
-  // --- Game state (synced from server) ---
   const [gameId, setGameId] = useState<string | null>(null);
   const [players, setPlayers] = useState<Player[]>([]);
   const [communalCards, setCommunalCards] = useState<Card[]>([]);
@@ -79,25 +72,20 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
   const { resetNotifications, showNotification } = useNotifications();
   const { showPlayerNotification, clearAllPlayerNotifications } = usePlayerNotifications();
 
-  // --- Server-synced timer state ---
   const [actionTimer, setActionTimer] = useState<SerializedActionTimer | undefined>();
   const [actionHistory, setActionHistory] = useState<unknown[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  // --- Action processing state ---
   const [isActionProcessing, setIsActionProcessing] = useState(false);
   const [pendingAction, setPendingAction] = useState<{
     type: 'bet' | 'fold' | 'call' | 'raise';
     playerId: string;
   } | null>(null);
 
-  // --- Computed values ---
-  // Calculate how much the current player needs to bet to call
   const currentBet = useMemo(() => {
     return calculateCurrentBet(playerBets, currentPlayerIndex, players);
   }, [playerBets, currentPlayerIndex, players]);
 
-  // Determine if the current user can act (it's their turn AND notifications are complete AND cards dealt)
   const canPlayerAct = useMemo(() => {
     if (!user) return false;
     const currentPlayer = players[currentPlayerIndex];
@@ -137,10 +125,7 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     };
   }, [players, pot, playerBets, currentPlayerIndex, stage, communalCards, locked, winner, gameId]);
 
-  // --- Create state updater functions ---
   const resetGameState = useCallback(() => {
-
-    // Reset all game state
     createResetGameState({
       setGameId,
       setPlayers,
@@ -156,49 +141,41 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
       setActionHistory,
       setActionTimer,
     })();
-
-    // Reset notifications and coordinator state
     resetNotifications();
     resetCoordinator();
   }, [resetNotifications, resetCoordinator]);
 
-  // Coordinated betting state updater - uses turn coordinator for currentPlayerIndex
   const updateBettingState = useCallback((
     pot: Bet[],
     playerBets: number[],
     currentPlayerIndex: number
   ) => {
-    // Always update pot, playerBets, and currentPlayerIndex immediately
     setPot(pot);
     setPlayerBets(playerBets);
     setCurrentPlayerIndex(currentPlayerIndex);
   }, []);
 
-  // Coordinated stage updater - uses stage coordinator to delay updates until notifications complete
   const updateStageState = useCallback((
     stage: number,
     communalCards: Card[],
     stages?: GameStageProps[]
   ) => {
-    // Clear player action notifications before ALL stage advancements
-    // This ensures notifications don't persist across betting rounds
     const currentStage = stateRef.current.stage;
     const isStageAdvancing = stage > currentStage;
 
-    if (isStageAdvancing && stage > 0) { // Clear for all stage advancements (Flop, Turn, River, Showdown)
+    if (isStageAdvancing && stage > 0) {
       clearAllPlayerNotifications();
     }
 
     if (stages) setGameStages(stages);
 
-    // Use stage coordinator for stage and communalCards updates
-    // This delays the update until the notification completes
     applyStageUpdate(
       { stage, communalCards },
       setStage,
       setCommunalCards,
     );
   }, [applyStageUpdate, clearAllPlayerNotifications]);
+
   const updateGameStatus = useCallback(
     createUpdateGameStatus(setLocked, setWinner),
     []
@@ -220,14 +197,12 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     [updateBettingState, updateStageState, updateGameStatus]
   );
 
-  // --- Create API actions ---
   const joinGame = useCallback(
     createJoinGameAction(setGameId, socket, user?.username || user?.email, setUser),
     [socket, user, setUser]
   );
   const startGame = useCallback(createStartGameAction(gameId, socket), [gameId, socket]);
 
-  // Wrap placeBet to set processing state and update optimistically
   const placeBetOriginal = useCallback(createPlaceBetAction(gameId, socket), [gameId, socket]);
 
   const placeBet = useCallback(async (chipCount: number) => {
@@ -235,14 +210,12 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
 
     const actionType = currentBet === 0 ? 'bet' : (chipCount > currentBet ? 'raise' : 'call');
 
-    // Find current player by ID
     const currentPlayer = players.find(p => p.id === user.id);
     if (!currentPlayer) {
       console.error('Current player not found');
       return;
     }
 
-    // Show badge on player card immediately (optimistically) using ACTION_BADGE_MAP key format
     const notificationType = chipCount === 0 ? 'player_check'
       : actionType === 'raise' ? 'player_raise'
       : actionType === 'bet' ? 'player_bet'
@@ -253,24 +226,16 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
       timestamp: Date.now(),
     });
 
-    // Snapshot state before optimistic update so we can roll back on error
     const potSnapshot = stateRef.current.pot;
     const playerBetsSnapshot = stateRef.current.playerBets;
     const playersSnapshot = stateRef.current.players;
 
-    // Optimistically update pot, playerBets, and player chips IMMEDIATELY on acting client
     if (chipCount > 0) {
-
-      // Update pot
       setPot(prevPot => [
         ...prevPot,
-        {
-          player: currentPlayer.username,
-          chipCount: chipCount
-        }
+        { player: currentPlayer.username, chipCount },
       ]);
 
-      // Update playerBets to reflect this bet
       setPlayerBets(prevBets => {
         const newBets = [...prevBets];
         const playerIndex = players.findIndex(p => p.id === user.id);
@@ -280,25 +245,14 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
         return newBets;
       });
 
-      // Update player's chip count
-      setPlayers(prevPlayers => {
-        return prevPlayers.map(p => {
-          if (p.id === user.id) {
-            return {
-              ...p,
-              chipCount: p.chipCount - chipCount
-            };
-          }
-          return p;
-        });
-      });
+      setPlayers(prevPlayers =>
+        prevPlayers.map(p => p.id === user.id ? { ...p, chipCount: p.chipCount - chipCount } : p)
+      );
     }
 
-    // Execute action immediately (not waiting for notification)
     setIsActionProcessing(true);
     setPendingAction({ type: actionType, playerId: user.id });
 
-    // Set timeout to clear processing state if no response after 5 seconds
     const timeoutId = setTimeout(() => {
       setIsActionProcessing(false);
       setPendingAction(null);
@@ -321,12 +275,10 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     }
   }, [placeBetOriginal, isActionProcessing, user, currentBet, players, showPlayerNotification]);
 
-  // Wrap fold to set processing state
   const foldOriginal = useCallback(createFoldAction(gameId, socket), [gameId, socket]);
   const fold = useCallback(async () => {
     if (isActionProcessing || !user?.id) return;
 
-    // Find current player by ID
     const currentPlayer = players.find(p => p.id === user.id);
     if (!currentPlayer) {
       console.error('Current player not found');
@@ -339,11 +291,9 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
       timestamp: Date.now(),
     });
 
-    // Execute fold action immediately (not waiting for notification)
     setIsActionProcessing(true);
     setPendingAction({ type: 'fold', playerId: user.id });
 
-    // Set timeout to clear processing state if no response after 5 seconds
     const timeoutId = setTimeout(() => {
       setIsActionProcessing(false);
       setPendingAction(null);
@@ -360,6 +310,7 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
       console.error('Error folding:', error);
     }
   }, [foldOriginal, isActionProcessing, user, players, showPlayerNotification]);
+
   const leaveGame = useCallback(
     createLeaveGameAction(gameId, resetGameState, setAvailableGames, socket, user),
     [gameId, resetGameState, socket, user]
@@ -371,14 +322,12 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
   const setTurnTimerAction = useCallback(createSetTurnTimerAction(gameId, socket), [gameId, socket]);
   const setPresence = useCallback(createSetPresenceAction(gameId, socket), [gameId, socket]);
 
-  // Track if player is a human player in the game
   const isUserInGame = useMemo(() => {
     if (!user) return false;
     // Simple ID match - guest IDs are stable from creation
     return players.some(p => p.id === user.id && !p.isAI);
   }, [user, players]);
 
-  // Refs to store values for cleanup function
   const presenceRef = useRef<{ socket: typeof socket; gameId: string | null; isUserInGame: boolean; isConnected: boolean }>({
     socket: null,
     gameId: null,
@@ -386,33 +335,19 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     isConnected: false,
   });
 
-  // Keep refs updated
   useEffect(() => {
     presenceRef.current = { socket, gameId, isUserInGame: !!isUserInGame, isConnected };
   }, [socket, gameId, isUserInGame, isConnected]);
 
-  // Track player presence when navigating to/from the /poker route
   useEffect(() => {
-    if (!isUserInGame || !isConnected || !gameId) {
-      return;
-    }
+    if (!isUserInGame || !isConnected || !gameId) return;
 
-    // Mark as present when entering the route
     setPresence(false);
 
-    // Mark as away when leaving the route (cleanup)
-    // Use ref to get current values at cleanup time
     return () => {
       const { socket: currentSocket, gameId: currentGameId, isUserInGame: wasInGame } = presenceRef.current;
-
-      if (!wasInGame || !currentSocket || !currentGameId) {
-        return;
-      }
-
-      if (!currentSocket.connected) {
-        return;
-      }
-
+      if (!wasInGame || !currentSocket || !currentGameId) return;
+      if (!currentSocket.connected) return;
       try {
         currentSocket.emit('poker:set_presence', { gameId: currentGameId, isAway: true });
       } catch (error) {
@@ -421,7 +356,6 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     };
   }, [isUserInGame, isConnected, gameId, setPresence]);
 
-  // Optimistically clear timer locally without waiting for server
   const clearTimerOptimistically = useCallback(() => {
     setActionTimer(undefined);
   }, []);
@@ -443,11 +377,9 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     setLeaveAfterRound(true);
   }, []);
 
-  // Fetch existing games and restore current game on mount
   useEffect(() => {
     const initialize = async () => {
       await initializeGames(setAvailableGames, setGameId, updateGameState);
-      // Initialize sound effects
       await initSounds();
       setIsLoading(false);
     };
@@ -455,22 +387,12 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Timer expiration is now fully handled server-side via setTimeout in poker-timer-controller
-  // No client-side fallback needed - server executes action when timer expires
-
   useEffect(() => {
     // Clear winner when returning to preflop stage (game reset)
-    if (winner && stage === 0) setWinner(undefined)
+    if (winner && stage === 0) setWinner(undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stage])
+  }, [stage]);
 
-  // Auto-restart is now handled by notification system:
-  // 1. Winner notification completes (10s)
-  // 2. Server emits round_complete with winner: undefined
-  // 3. "Game starting!" notification shows (10s countdown)
-  // 4. onComplete triggers game lock via /api/poker/lock
-
-  // Memoize updaters object to prevent socket handlers from re-registering on every render
   const updaters = useMemo(() => ({
     updateGameId: setGameId,
     updatePlayers: setPlayers,
@@ -479,7 +401,6 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     updateGameStatus,
   }), [updateBettingState, updateStageState, updateGameStatus]);
 
-  // Socket event handlers
   usePokerSocketEffects({
     socket,
     gameId,
@@ -499,7 +420,6 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     setCommunalCards,
   });
 
-  // --- Memoized context values ---
   const gameStateValue = useMemo(() => ({
     stage,
     stages: gameStages,
@@ -529,14 +449,9 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     return { pot, potTotal, playerContributions };
   }, [pot]);
 
-  const playersValue = useMemo(() => ({
-    players,
-  }), [players]);
+  const playersValue = useMemo(() => ({ players }), [players]);
 
-  const viewersValue = useMemo(() => ({
-    gameId,
-    availableGames,
-  }), [gameId, availableGames]);
+  const viewersValue = useMemo(() => ({ gameId, availableGames }), [gameId, availableGames]);
 
   const actionsValue = useMemo(() => ({
     joinGame,
@@ -574,8 +489,6 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
   );
 }
 
-// ============= Outer Provider Component =============
-
 export function PokerProvider({ children }: { children: ReactNode }) {
   return (
     <NotificationProvider>
@@ -588,7 +501,6 @@ export function PokerProvider({ children }: { children: ReactNode }) {
   );
 }
 
-// Re-export hooks for convenience
 export {
   useGameState,
   usePot,
