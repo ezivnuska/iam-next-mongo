@@ -47,7 +47,6 @@ export function useComments({
   // Store callback in ref to avoid dependency issues
   const onCommentCountChangeRef = useRef(onCommentCountChange);
 
-  // Load comments from server
   const loadComments = useCallback(async () => {
     if (!itemId) return;
     setLoadingComments(true);
@@ -140,25 +139,20 @@ export function useComments({
     }
   });
 
-  // Keep callback ref up to date
   useEffect(() => {
     onCommentCountChangeRef.current = onCommentCountChange;
   }, [onCommentCountChange]);
 
-  // Notify parent of comment count changes (after render)
   useEffect(() => {
     onCommentCountChangeRef.current?.(commentCount);
   }, [commentCount]);
 
-  // Sync comment count when initialCommentCount prop changes
-  // This ensures the count updates when parent component fetches fresh data
   useEffect(() => {
     if (!commentsLoaded) {
       setCommentCount(initialCommentCount);
     }
   }, [initialCommentCount, commentsLoaded]);
 
-  // Auto-load on mount if requested
   useEffect(() => {
     if (autoLoad) {
       loadComments();

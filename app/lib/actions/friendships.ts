@@ -41,7 +41,6 @@ export async function sendFriendRequest(recipientId: string) {
 
 	await connectToDatabase()
 
-	// Check if friendship already exists
 	const existing = await Friendship.findOne({
 		$or: [
 			{ requester: user.id, recipient: recipientId },
@@ -87,7 +86,6 @@ export async function sendFriendRequest(recipientId: string) {
 		status: 'pending',
 	})
 
-	// Log activity
 	await logActivity({
 		userId: user.id,
 		action: 'create',
@@ -129,7 +127,6 @@ export async function acceptFriendRequest(friendshipId: string) {
 		throw new Error("Friend request not found")
 	}
 
-	// Only the recipient can accept
 	if (friendship.recipient.toString() !== user.id) {
 		throw new Error("Unauthorized to accept this request")
 	}
@@ -141,7 +138,6 @@ export async function acceptFriendRequest(friendshipId: string) {
 	friendship.status = 'accepted'
 	await friendship.save()
 
-	// Log activity
 	await logActivity({
 		userId: user.id,
 		action: 'update',
@@ -153,7 +149,6 @@ export async function acceptFriendRequest(friendshipId: string) {
 		}
 	})
 
-	// Emit socket event to requester (they need to know their request was accepted)
 	try {
 		await emitFriendRequestAccepted({
 			friendshipId: friendship._id.toString(),
@@ -178,7 +173,6 @@ export async function rejectFriendRequest(friendshipId: string) {
 		throw new Error("Friend request not found")
 	}
 
-	// Only the recipient can reject
 	if (friendship.recipient.toString() !== user.id) {
 		throw new Error("Unauthorized to reject this request")
 	}
@@ -186,7 +180,6 @@ export async function rejectFriendRequest(friendshipId: string) {
 	friendship.status = 'rejected'
 	await friendship.save()
 
-	// Log activity
 	await logActivity({
 		userId: user.id,
 		action: 'update',
@@ -198,7 +191,6 @@ export async function rejectFriendRequest(friendshipId: string) {
 		}
 	})
 
-	// Emit socket event to requester
 	try {
 		await emitFriendRequestRejected({
 			friendshipId: friendship._id.toString(),
@@ -223,7 +215,6 @@ export async function removeFriend(friendshipId: string) {
 		throw new Error("Friendship not found")
 	}
 
-	// Either party can remove the friendship
 	const isRequester = friendship.requester.toString() === user.id
 	const isRecipient = friendship.recipient.toString() === user.id
 
@@ -231,7 +222,6 @@ export async function removeFriend(friendshipId: string) {
 		throw new Error("Unauthorized to remove this friendship")
 	}
 
-	// Determine the other user to notify
 	const otherUserId = isRequester ? friendship.recipient.toString() : friendship.requester.toString()
 
 	// Save friendship data before deletion for activity log
@@ -243,7 +233,6 @@ export async function removeFriend(friendshipId: string) {
 
 	await Friendship.findByIdAndDelete(friendshipId)
 
-	// Log activity
 	await logActivity({
 		userId: user.id,
 		action: 'delete',
@@ -252,7 +241,6 @@ export async function removeFriend(friendshipId: string) {
 		entityData: friendshipData
 	})
 
-	// Emit socket event to the other user
 	try {
 		await emitFriendshipRemoved({
 			friendshipId: friendshipId,

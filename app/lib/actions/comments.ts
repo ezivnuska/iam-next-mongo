@@ -24,12 +24,10 @@ export async function createComment(
 		throw new Error("Missing required fields");
 	}
 
-	// Validate content length (reasonable limit for comments)
 	if (content.length > 2000) {
 		throw new Error("Comment must be 2000 characters or less");
 	}
 
-	// Validate refId is a valid MongoDB ObjectId
 	if (!isValidObjectId(refId)) {
 		throw new Error("Invalid reference ID format");
 	}
@@ -43,7 +41,6 @@ export async function createComment(
 		content: trimmedContent,
 	});
 
-	// Log activity
 	await logActivity({
 		userId,
 		action: 'create',
@@ -88,7 +85,6 @@ export async function createComment(
 		createdAt: populatedComment.createdAt?.toISOString() ?? new Date().toISOString(),
 	};
 
-	// Emit socket event with full comment data
 	await emitCommentAdded({
 		commentId: commentData.id,
 		refId: commentData.refId,
@@ -165,7 +161,6 @@ export async function getComments(refId: string, refType: CommentRefType) {
 export async function deleteComment(commentId: string) {
 	const user = await requireAuth();
 
-	// Validate commentId format
 	if (!isValidObjectId(commentId)) {
 		throw new Error("Invalid comment ID format");
 	}
@@ -177,7 +172,6 @@ export async function deleteComment(commentId: string) {
 		throw new Error("Comment not found");
 	}
 
-	// Only allow author or admin to delete comment
 	const isAuthor = comment.author.toString() === user.id;
 	const isAdmin = user.role === 'admin';
 

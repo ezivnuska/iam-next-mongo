@@ -108,10 +108,6 @@ export async function emitIssuePledgeRemoved(payload: IssuePledgeRemovedPayload)
 	await emitViaAPI(SOCKET_EVENTS.ISSUE_PLEDGE_REMOVED, payload, undefined, payload.actorId)
 }
 
-// Note: Poker events are now handled by PokerSocketEmitter in socket-helper.ts
-
-// ─── Message events ───────────────────────────────────────────────────────────
-
 export async function emitMessageSent(payload: MessageSentPayload): Promise<void> {
 	await emitViaAPI(SOCKET_EVENTS.MESSAGE_SENT, payload, `user:${payload.toId}`)
 }

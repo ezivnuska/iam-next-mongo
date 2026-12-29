@@ -45,7 +45,6 @@ export function useCarousel<T>({
   const canGoPrevious = currentIndex > 0;
   const currentItem = items[currentIndex];
 
-  // Sync currentIndex with initialIndex when it changes
   useEffect(() => {
     if (enabled && initialIndex >= 0 && initialIndex < items.length) {
       setCurrentIndex(initialIndex);
@@ -85,7 +84,6 @@ export function useCarousel<T>({
     }
   }, [items, onIndexChange]);
 
-  // Keyboard navigation
   useEffect(() => {
     if (!enabled) return;
 
@@ -106,7 +104,6 @@ export function useCarousel<T>({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [enabled, goToNext, goToPrevious, onClose]);
 
-  // Touch handlers for swipe gestures
   const onTouchStart = useCallback((e: React.TouchEvent) => {
     setTouchEnd(null);
     setTouchStart(e.targetTouches[0].clientX);

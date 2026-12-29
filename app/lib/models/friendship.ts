@@ -37,7 +37,6 @@ const friendshipSchema = new Schema({
 // Compound index to prevent duplicate friendships
 friendshipSchema.index({ requester: 1, recipient: 1 }, { unique: true })
 
-// Index for querying friendships by user
 friendshipSchema.index({ requester: 1, status: 1 })
 friendshipSchema.index({ recipient: 1, status: 1 })
 

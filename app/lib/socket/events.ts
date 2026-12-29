@@ -2,36 +2,28 @@
 import type { ImageVariant } from '@iam/shared-types'
 
 export const SOCKET_EVENTS = {
-	// Connection events
 	CONNECTION: 'connection',
 	DISCONNECT: 'disconnect',
 
-	// User events
 	USER_ONLINE: 'user:online',
 	USER_OFFLINE: 'user:offline',
 
-	// Friendship events
 	FRIEND_REQUEST_SENT: 'friendship:request_sent',
 	FRIEND_REQUEST_ACCEPTED: 'friendship:request_accepted',
 	FRIEND_REQUEST_REJECTED: 'friendship:request_rejected',
 	FRIENDSHIP_REMOVED: 'friendship:removed',
 
-	// Comment events
 	COMMENT_ADDED: 'comment:added',
 	COMMENT_DELETED: 'comment:deleted',
 
-	// Like events
 	LIKE_ADDED: 'like:added',
 	LIKE_REMOVED: 'like:removed',
 
-	// Activity events
 	ACTIVITY_CREATED: 'activity:created',
 
-	// Message events
 	MESSAGE_SENT: 'message:sent',
 	MESSAGE_DELETED: 'message:deleted',
 
-	// Issue events
 	ISSUE_CREATED: 'issue:created',
 	ISSUE_APPLICANT_ADDED: 'issue:applicant_added',
 	ISSUE_APPLICANT_REMOVED: 'issue:applicant_removed',
@@ -41,13 +33,11 @@ export const SOCKET_EVENTS = {
 	ISSUE_PLEDGE_ADDED: 'issue:pledge_added',
 	ISSUE_PLEDGE_REMOVED: 'issue:pledge_removed',
 
-	// Poker events - Core state management
 	POKER_STATE_UPDATE: 'poker:state_update', // Full state sync (restart, initial load)
 	POKER_GAME_CREATED: 'poker:game_created',
 	POKER_GAME_DELETED: 'poker:game_deleted',
 	POKER_GAME_STALE_RESET: 'poker:game_stale_reset', // Server -> Clients: Game was reset due to staleness
 
-	// Poker events - Player management
 	POKER_JOIN_GAME: 'poker:join_game', // Client -> Server: Request to join game
 	POKER_JOIN_SUCCESS: 'poker:join_success', // Server -> Client: Join succeeded
 	POKER_JOIN_ERROR: 'poker:join_error', // Server -> Client: Join failed
@@ -61,7 +51,6 @@ export const SOCKET_EVENTS = {
 	POKER_SET_PRESENCE: 'poker:set_presence', // Client -> Server: Set player presence (away/present)
 	POKER_PLAYER_PRESENCE_UPDATED: 'poker:player_presence_updated', // Server -> Clients: Player presence changed
 
-	// Poker events - Game actions (Client -> Server)
 	POKER_BET: 'poker:bet', // Client -> Server: Place bet
 	POKER_BET_SUCCESS: 'poker:bet_success', // Server -> Client: Bet succeeded
 	POKER_BET_ERROR: 'poker:bet_error', // Server -> Client: Bet failed
@@ -72,23 +61,20 @@ export const SOCKET_EVENTS = {
 	POKER_TIMER_SUCCESS: 'poker:timer_success', // Server -> Client: Timer action set succeeded
 	POKER_TIMER_ERROR: 'poker:timer_error', // Server -> Client: Timer action set failed
 
-	// Poker events - Granular gameplay updates
 	POKER_BET_PLACED: 'poker:bet_placed',
 	POKER_CARDS_DEALT: 'poker:cards_dealt',
 	POKER_ROUND_COMPLETE: 'poker:round_complete',
 	POKER_DEALER_BUTTON_MOVED: 'poker:dealer_button_moved',
 
-	// Poker events - Action timer
 	POKER_ACTION_TIMER_STARTED: 'poker:action_timer_started',
 	POKER_ACTION_TIMER_PAUSED: 'poker:action_timer_paused',
 	POKER_ACTION_TIMER_RESUMED: 'poker:action_timer_resumed',
 	POKER_ACTION_TIMER_CLEARED: 'poker:action_timer_cleared',
-	// Poker events - Notification events (new event-based system)
+
 	POKER_NOTIFICATION: 'poker:notification', // Generic notification event
 	POKER_NOTIFICATION_CANCELED: 'poker:notification_canceled', // Cancel active notification
 	POKER_WINNER_NOTIFICATION_COMPLETE: 'poker:winner_notification_complete', // Client -> Server: Winner notification finished displaying
 
-	// Poker events - Watchers
 	POKER_WATCHER_COUNT: 'poker:watcher_count',
 } as const
 

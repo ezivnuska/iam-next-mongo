@@ -24,7 +24,6 @@ async function deleteUserData(userId: string) {
     if (!isValidObjectId(userId)) throw new Error('Invalid user ID');
     const oid = new Types.ObjectId(userId);
 
-    // --- Images: delete S3 variants then documents ---
     const images = await ImageModel.find({ userId: oid }).lean<{ _id: Types.ObjectId; variants: { url: string }[] }[]>();
     const imageIds = images.map(img => img._id);
 
@@ -36,7 +35,6 @@ async function deleteUserData(userId: string) {
     }
     await ImageModel.deleteMany({ userId: oid });
 
-    // --- Entries: collect IDs, delete comments on them, then delete entries ---
     const entries = await EntryModel.find({ author: oid }).select('_id').lean<{ _id: Types.ObjectId }[]>();
     const entryIds = entries.map(e => e._id);
 
@@ -47,34 +45,26 @@ async function deleteUserData(userId: string) {
 
     await EntryModel.deleteMany({ author: oid });
 
-    // --- Comments the user left on other content ---
     await Comment.deleteMany({ author: oid });
 
-    // --- Remove user from likes arrays on others' entries/images ---
     await EntryModel.updateMany({ likes: oid }, { $pull: { likes: oid } });
     await ImageModel.updateMany({ likes: oid }, { $pull: { likes: oid } });
 
-    // --- Friendships ---
     await Friendship.deleteMany({ $or: [{ requester: oid }, { recipient: oid }] });
 
-    // --- Activity logs ---
     await Activity.deleteMany({ user: oid });
 
-    // --- Game scores ---
     await GameScoreModel.deleteMany({ userId: oid });
     await TetrisScoreModel.deleteMany({ userId });
     await TileScoreModel.deleteMany({ userId });
 
-    // --- Membership / billing ---
     await MembershipModel.deleteMany({ userId: oid });
     await AllocationModel.deleteMany({ userId: oid });
     await Pledge.deleteMany({ userId: oid });
     await Fee.deleteMany({ userId: oid });
 
-    // --- Messages ---
     await MessageModel.deleteMany({ $or: [{ from: oid }, { to: oid }] });
 
-    // --- Finally, delete the user ---
     await UserModel.findByIdAndDelete(oid);
 }
 

@@ -1,5 +1,3 @@
-//app/lib/definitions/user.ts
-
 // Wire-format types live in @iam/shared-types — re-export them so existing
 // imports of '@/app/lib/definitions/user' continue to work unchanged.
 export {
