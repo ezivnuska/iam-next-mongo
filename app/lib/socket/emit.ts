@@ -1,4 +1,3 @@
-// app/lib/socket/emit.ts
 
 import { emitViaAPI } from '@/app/api/socket/io'
 import { SOCKET_EVENTS } from './events'

@@ -1,4 +1,3 @@
-// app/lib/definitions/entry.ts
 
 import type { PartialUser } from './user'
 import type { Image } from './image'

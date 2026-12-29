@@ -1,4 +1,3 @@
-// app/lib/utils/scrape-link-preview.ts
 
 if (typeof window !== 'undefined') {
   throw new Error('Server-only module');

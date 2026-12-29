@@ -1,4 +1,3 @@
-// app/lib/mobile/fundingUtils.ts
 // Shared utilities for pledge-based funding calculations.
 
 import Rating from '@/app/lib/models/rating'

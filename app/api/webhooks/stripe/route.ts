@@ -1,4 +1,3 @@
-// app/api/webhooks/stripe/route.ts
 // Stripe webhook handler
 
 import { NextRequest, NextResponse } from 'next/server'

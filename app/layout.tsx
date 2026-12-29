@@ -1,4 +1,3 @@
-// app/layout.tsx
 
 import '@/app/ui/global.css';
 import { ubuntu } from '@iam/ui';

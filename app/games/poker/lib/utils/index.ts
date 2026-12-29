@@ -1,4 +1,3 @@
-// app/games/poker/lib/utils/index.ts
 // Barrel export for poker utility functions
 
 export * from './action-history-helpers';

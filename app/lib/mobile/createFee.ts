@@ -1,4 +1,3 @@
-// app/lib/mobile/createFee.ts
 // Creates the non-refundable issue creation fee and authorizes a Stripe PaymentIntent.
 // The fee is captured to the platform account on issue completion or deletion.
 

@@ -1,4 +1,3 @@
-// app/lib/definitions/issue.ts
 
 import { PartialUser } from './user'
 import type { Image } from './image'

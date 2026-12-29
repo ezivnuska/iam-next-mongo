@@ -1,16 +1,12 @@
-// app/lib/actions/users.ts
 
 "use server";
 
 import { connectToDatabase } from "@/app/lib/mongoose";
 import UserModel from "../models/user";
-import "@/app/lib/models/image"; // Required for populate("avatar")
+import "@/app/lib/models/image";
 import { normalizeUser, normalizeUsers, normalizePublicUser } from '@iam/db';
 import { requireAuth } from "@/app/lib/utils/auth";
 
-// ------------------------------
-// Server-side: fetch all users
-// ------------------------------
 export async function getUsers() {
     const { id: currentUserId } = await requireAuth();
     try {

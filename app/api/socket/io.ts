@@ -1,4 +1,3 @@
-// app/api/socket/io.ts
 // Socket.IO instance and helper for server-side use
 
 import { Server as SocketIOServer } from 'socket.io'

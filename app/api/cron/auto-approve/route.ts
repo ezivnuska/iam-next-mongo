@@ -1,4 +1,3 @@
-// app/api/cron/auto-approve/route.ts
 // GET — auto-approve completion submissions whose review window has elapsed.
 // Call this on a schedule (e.g. every 10 minutes via cron or PM2).
 // Protect with CRON_SECRET env var to prevent unauthenticated calls.

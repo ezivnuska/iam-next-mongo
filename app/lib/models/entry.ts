@@ -1,4 +1,3 @@
-// app/lib/models/entry.ts
 
 if (typeof window !== 'undefined') {
   throw new Error('Server-only module')

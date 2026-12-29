@@ -1,4 +1,3 @@
-// app/lib/definitions/activity.ts
 
 import { PartialUser } from "./user";
 import type { Types, Document } from 'mongoose';

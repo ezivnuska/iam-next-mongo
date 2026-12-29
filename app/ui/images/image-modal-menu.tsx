@@ -1,4 +1,3 @@
-// app/ui/image-modal-menu.tsx
 
 'use client'
 

@@ -1,4 +1,3 @@
-// app/lib/mobile/pledgePayments.ts
 // Stripe PaymentIntent lifecycle for pledge holds.
 //
 // Design: pledges are held (manual-capture PI) when an applicant is accepted,

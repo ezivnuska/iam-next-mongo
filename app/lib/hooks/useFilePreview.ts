@@ -1,4 +1,3 @@
-// app/lib/hooks/useFilePreview.ts
 
 "use client";
 

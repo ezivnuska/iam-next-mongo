@@ -1,4 +1,3 @@
-// app/lib/mobile/createPledge.ts
 // Records a pledge commitment. No Stripe charge is created here — pledges are
 // charged immediately when the applicant accepts the work offer.
 

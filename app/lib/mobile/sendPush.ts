@@ -1,4 +1,3 @@
-// app/lib/mobile/sendPush.ts
 // Fire-and-forget push notification helper. Always call with .catch() at the
 // call site — failures should never block a response.
 

@@ -1,4 +1,3 @@
-// app/lib/hooks/use-comments.ts
 
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { getComments, deleteComment as deleteCommentAction, createComment as createCommentAction } from '@/app/lib/actions/comments';

@@ -1,4 +1,3 @@
-// app/lib/socket/events.ts
 
 import type { ImageVariant } from '@iam/shared-types'
 

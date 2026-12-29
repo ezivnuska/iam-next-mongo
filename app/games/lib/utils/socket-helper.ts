@@ -1,4 +1,3 @@
-// app/lib/utils/socket-helper.ts
 
 import { emitViaAPI, getIO } from '@/app/api/socket/io';
 import { SOCKET_EVENTS } from '@/app/lib/socket/events';

@@ -1,4 +1,3 @@
-// app/ui/user/user-images-panel.tsx
 
 import { fetchUserByUsername } from '@/app/lib/actions/users';
 import ImagesClient from '@/app/ui/images/images-client';

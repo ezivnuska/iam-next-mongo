@@ -1,4 +1,3 @@
-// app/ui/user/entry-list.tsx
 
 'use client';
 

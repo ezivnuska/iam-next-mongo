@@ -1,4 +1,3 @@
-// app/lib/actions/images.ts
 
 "use server";
 
@@ -15,11 +14,6 @@ import { Types } from "mongoose";
 import { logActivity } from "@/app/lib/utils/activity-logger";
 import { getS3ImageUrl, extractS3KeyFromUrl } from "@/app/lib/utils/images";
 import { requireAuth } from "@/app/lib/utils/auth";
-/**
- * Fetch images from the database
- * @param userId Optional filter to get images for a specific user
- * @param currentUserId Optional: mark images liked by this user
- */
 export async function getImages(
   userId?: string,
   currentUserId?: string

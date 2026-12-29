@@ -1,4 +1,3 @@
-// app/lib/hooks/useFriendshipSocketEvents.ts
 
 import { useSocket } from '@/app/lib/providers/socket-provider';
 import { SOCKET_EVENTS } from '@/app/lib/socket/events';

@@ -1,4 +1,3 @@
-// app/lib/mobile/deadlines.ts
 
 export function midnightFollowingDay(from: Date = new Date()): Date {
   const d = new Date(from)

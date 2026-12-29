@@ -1,4 +1,3 @@
-// app/lib/providers/tile-provider.tsx
 
 "use client";
 
@@ -16,7 +15,6 @@ import React, {
 import { Direction, EmptyPosition, GameStatus, Score, TileType } from '@/app/lib/definitions/tiles'
 import { useUser } from '@/app/lib/providers/user-provider'
 
-// ------------------ Types ------------------
 
 export type TileState = {
     level: number
@@ -45,7 +43,6 @@ export type TileContextValue = TileState & {
     resetTicks: () => void
 }
 
-// ------------------ Initial State ------------------
 
 const initialState: TileState = {
     level: 4,
@@ -56,7 +53,6 @@ const initialState: TileState = {
 
 export const TileContext = createContext<TileContextValue>({} as TileContextValue)
 
-// ------------------ Reducer ------------------
 
 const reducer = (state: TileState, action: TileAction): TileState => {
     switch (action.type) {
@@ -73,7 +69,6 @@ const reducer = (state: TileState, action: TileAction): TileState => {
     }
 }
 
-// ------------------ Provider ------------------
 
 type TileProviderProps = {
     children: ReactNode

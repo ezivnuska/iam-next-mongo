@@ -1,4 +1,3 @@
-// app/lib/models/membership.ts
 
 import mongoose, { Schema, Model, Document } from 'mongoose'
 

@@ -1,4 +1,3 @@
-// app/lib/utils/content-helpers.ts
 
 import type { ContentItem } from '@/app/lib/definitions/content'
 import type { Entry } from '@/app/lib/definitions/entry'

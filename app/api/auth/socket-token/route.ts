@@ -1,4 +1,3 @@
-// app/api/auth/socket-token/route.ts
 // Issues a short-lived JWT for socket registration.
 // Web clients fetch this on auth so they can register with the Socket.IO server
 // using a verifiable token rather than an unverified userId.

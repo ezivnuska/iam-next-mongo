@@ -1,4 +1,3 @@
-// app/lib/models/applicant.ts
 
 if (typeof window !== 'undefined') {
   throw new Error('Server-only module')

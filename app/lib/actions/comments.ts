@@ -1,10 +1,9 @@
-// app/lib/actions/comments.ts
 
 "use server";
 
 import { connectToDatabase } from "@/app/lib/mongoose";
 import Comment from "@/app/lib/models/comment";
-import "@/app/lib/models/image"; // Required for populate("author.avatar")
+import "@/app/lib/models/image";
 import EntryModel from "@/app/lib/models/entry";
 import type { CommentRefType } from "@/app/lib/definitions/comment";
 import { Types, type HydratedDocument } from "mongoose";

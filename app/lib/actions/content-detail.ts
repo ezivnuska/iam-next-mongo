@@ -1,4 +1,3 @@
-// app/lib/actions/content-detail.ts
 
 "use server";
 

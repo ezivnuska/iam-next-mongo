@@ -1,4 +1,3 @@
-// app/lib/definitions/applicant.ts
 
 import type { Types, Document } from 'mongoose'
 

@@ -1,4 +1,3 @@
-// app/ui/like-button.tsx
 
 'use client'
 

@@ -1,4 +1,3 @@
-// app/ui/leaderboard.tsx
 
 "use client";
 

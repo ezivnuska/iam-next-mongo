@@ -1,4 +1,3 @@
-// app/api/poker/singleton/route.ts
 
 import { NextResponse } from 'next/server';
 import { getOrCreateSingletonGame } from '@/app/games/poker/lib/server/game/singleton-game';

@@ -1,4 +1,3 @@
-// app/api/users/[username]/avatar/route.ts
 
 import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/app/lib/mongoose";

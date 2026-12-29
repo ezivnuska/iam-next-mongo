@@ -1,4 +1,3 @@
-// app/ui/tile-board.tsx
 
 'use client';
 

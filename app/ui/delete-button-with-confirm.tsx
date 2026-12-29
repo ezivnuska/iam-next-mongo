@@ -1,4 +1,3 @@
-// app/ui/delete-button-with-confirm.tsx
 
 "use client";
 

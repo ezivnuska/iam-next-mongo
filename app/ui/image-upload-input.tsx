@@ -1,4 +1,3 @@
-// app/ui/image-upload-input.tsx
 
 "use client";
 

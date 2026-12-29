@@ -1,4 +1,3 @@
-// app/lib/aws/s3.ts
 
 import { S3Client, DeleteObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3"
 import { v4 as uuidv4 } from 'uuid'

@@ -1,4 +1,3 @@
-// app/lib/api/with-auth.ts
 
 import { requireAuth, type SessionUser } from '@/app/lib/utils/auth';
 

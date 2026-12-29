@@ -1,4 +1,3 @@
-// app/ui/friendship-button.tsx
 
 'use client'
 

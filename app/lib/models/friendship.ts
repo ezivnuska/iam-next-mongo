@@ -1,4 +1,3 @@
-// app/lib/models/friendship.ts
 
 // Prevent execution on client side
 if (typeof window !== 'undefined') {
@@ -26,7 +25,6 @@ const friendshipSchema = new Schema({
 }, {
 	timestamps: true,
     toJSON: {
-    //   virtuals: true,
       transform: (_doc, ret: Record<string, unknown>) => {
         ret.id = (ret._id as { toString(): string }).toString();
         delete ret._id;

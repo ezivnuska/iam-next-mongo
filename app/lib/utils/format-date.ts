@@ -1,4 +1,3 @@
-// app/lib/utils/format-date.ts
 
 export function formatRelativeTime(dateString: string): string {
 	const date = new Date(dateString)

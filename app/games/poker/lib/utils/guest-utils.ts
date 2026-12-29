@@ -1,4 +1,3 @@
-// app/games/poker/lib/utils/guest-utils.ts
 import { UserRole } from '@iam/shared-types';
 import type { User } from '@/app/lib/definitions/user';
 

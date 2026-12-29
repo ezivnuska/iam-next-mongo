@@ -1,4 +1,3 @@
-// app/lib/mobile/settleIssue.ts
 // Transfers already-captured pledge funds to the accepted applicant.
 // Pledges are charged at applicant acceptance; settlement only handles the transfers.
 

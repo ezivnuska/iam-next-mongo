@@ -1,4 +1,3 @@
-// app/users/[username]/images/page.tsx
 
 export const dynamic = 'force-dynamic';
 

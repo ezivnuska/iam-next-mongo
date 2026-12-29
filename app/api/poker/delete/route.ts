@@ -1,4 +1,3 @@
-// app/api/poker/delete/route.ts
 
 import { withAuth } from '@/app/games/lib/api/with-auth';
 import { deleteGame } from '@/app/games/poker/lib/server/actions/poker-game-controller';

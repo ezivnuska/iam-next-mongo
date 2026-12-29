@@ -1,4 +1,3 @@
-// app/ui/user/online-status-indicator.tsx
 
 "use client";
 

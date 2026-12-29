@@ -1,4 +1,3 @@
-// app/lib/utils/rate-limit.ts
 
 interface RateEntry { count: number; resetAt: number }
 

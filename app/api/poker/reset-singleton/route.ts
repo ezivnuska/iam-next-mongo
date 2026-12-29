@@ -1,4 +1,3 @@
-// app/api/poker/reset-singleton/route.ts
 
 import { withAuth } from '@/app/games/lib/api/with-auth';
 import { resetSingletonGame } from '@/app/games/poker/lib/server/game/singleton-game';

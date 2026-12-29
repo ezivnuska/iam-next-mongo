@@ -1,4 +1,3 @@
-// app/ui/flag-content-button.tsx
 
 "use client";
 

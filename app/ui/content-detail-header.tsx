@@ -1,4 +1,3 @@
-// app/ui/content-detail-header.tsx
 
 'use client';
 

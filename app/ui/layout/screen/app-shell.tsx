@@ -1,4 +1,3 @@
-// app/ui/layout/screen/app-shell.tsx
 
 'use client';
 

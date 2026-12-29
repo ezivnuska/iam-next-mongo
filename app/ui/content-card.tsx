@@ -1,4 +1,3 @@
-// app/ui/content-card.tsx
 
 'use client';
 

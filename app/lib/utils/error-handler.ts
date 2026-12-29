@@ -1,4 +1,3 @@
-// app/lib/utils/error-handler.ts
 
 export function handleError(error: unknown, defaultMessage: string): string {
     const message = error instanceof Error ? error.message : defaultMessage;

@@ -1,4 +1,3 @@
-// app/lib/actions/register.ts
 
 "use server";
 

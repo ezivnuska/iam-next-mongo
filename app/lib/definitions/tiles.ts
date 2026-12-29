@@ -1,4 +1,3 @@
-// app/lib/definitions/tiles.ts
 export {
   Direction,
   type TileType,

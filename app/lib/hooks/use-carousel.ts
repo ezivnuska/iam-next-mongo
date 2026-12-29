@@ -1,4 +1,3 @@
-// app/lib/hooks/use-carousel.ts
 
 'use client';
 

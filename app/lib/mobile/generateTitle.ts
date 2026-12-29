@@ -1,4 +1,3 @@
-// app/lib/mobile/generateTitle.ts
 // Generates a "Street & Cross-Street" title from coordinates using OSM APIs.
 
 const NOMINATIM_URL = 'https://nominatim.openstreetmap.org/reverse'

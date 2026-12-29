@@ -1,4 +1,3 @@
-// app/lib/hooks/use-responsive-square-size.ts
 
 'use client';
 

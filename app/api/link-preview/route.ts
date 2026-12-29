@@ -1,4 +1,3 @@
-// app/api/link-preview/route.ts
 
 import { NextResponse } from 'next/server';
 import { fetchLinkPreview, isSafeExternalUrl } from '@/app/lib/utils/scrape-link-preview';

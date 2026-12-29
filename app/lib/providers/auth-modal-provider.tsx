@@ -1,4 +1,3 @@
-// app/lib/providers/auth-modal-provider.tsx
 
 'use client';
 

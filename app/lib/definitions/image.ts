@@ -1,4 +1,3 @@
-// app/lib/definitions/image.ts
 
 // Wire-format types live in @iam/shared-types — re-export so existing imports work.
 export {

@@ -1,4 +1,3 @@
-// app/lib/mobile/attachIssueData.ts
 // Attaches pledges and applicants to an array of raw Issue documents.
 
 import { USER_WITH_AVATAR_POPULATE, APPLICANT_USER_POPULATE } from '@iam/db'

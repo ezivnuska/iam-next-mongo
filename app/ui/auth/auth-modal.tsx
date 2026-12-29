@@ -1,4 +1,3 @@
-// app/ui/auth/auth-modal.tsx
 "use client";
 
 import { Suspense } from 'react';

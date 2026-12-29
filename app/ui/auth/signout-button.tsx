@@ -1,4 +1,3 @@
-// app/ui/auth/signout-button.tsx
 
 "use client";
 

@@ -1,4 +1,3 @@
-// app/ui/user/unified-user-header.tsx
 
 'use client';
 

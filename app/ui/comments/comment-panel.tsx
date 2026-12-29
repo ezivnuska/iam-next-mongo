@@ -1,4 +1,3 @@
-// app/ui/comments/comment-panel.tsx
 
 'use client'
 

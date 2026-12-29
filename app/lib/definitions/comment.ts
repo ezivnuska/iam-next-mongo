@@ -1,4 +1,3 @@
-// app/lib/definitions/comment.ts
 
 export type CommentRefType = 'Memory' | 'Post' | 'Image'
 

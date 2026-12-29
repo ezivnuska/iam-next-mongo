@@ -1,4 +1,3 @@
-// app/ui/user/profile-page.tsx
 
 'use client';
 

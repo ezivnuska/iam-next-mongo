@@ -1,4 +1,3 @@
-// app/lib/utils/transformers/content.ts
 
 import { transformPopulatedImage, transformPopulatedAuthor } from '@iam/db'
 import type { Entry } from '@/app/lib/definitions/entry'

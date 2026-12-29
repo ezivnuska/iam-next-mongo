@@ -1,12 +1,11 @@
-// app/lib/actions/friendships.ts
 
 "use server"
 
 import { connectToDatabase } from "@/app/lib/mongoose"
 import Friendship from "@/app/lib/models/friendship"
 import { Types } from "mongoose"
-import "@/app/lib/models/user"; // Required for populate("requester") and populate("recipient")
-import "@/app/lib/models/image"; // Required for populate("requester.avatar") and populate("recipient.avatar")
+import "@/app/lib/models/user";
+import "@/app/lib/models/image";
 import type { Friendship as FriendshipType, Friend } from "@/app/lib/definitions/friendship"
 import type { ImageVariant } from "@iam/shared-types"
 

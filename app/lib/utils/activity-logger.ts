@@ -1,4 +1,3 @@
-// app/lib/utils/activity-logger.ts
 
 import Activity from '@/app/lib/models/activity';
 import { connectToDatabase } from '@/app/lib/mongoose';
@@ -19,9 +18,6 @@ interface LogActivityParams {
   };
 }
 
-/**
- * Logs an activity to the database
- */
 export async function logActivity({
   userId,
   action,
@@ -61,9 +57,6 @@ export async function logActivity({
   }
 }
 
-/**
- * Helper to extract request metadata (for use in API routes)
- */
 export function getRequestMetadata(request: Request) {
   return {
     ipAddress: request.headers.get('x-forwarded-for') ||

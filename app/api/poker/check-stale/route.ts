@@ -1,4 +1,3 @@
-// app/api/poker/check-stale/route.ts
 
 import { NextRequest, NextResponse } from 'next/server';
 import { timingSafeEqual } from 'crypto';

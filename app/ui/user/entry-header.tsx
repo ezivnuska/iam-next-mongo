@@ -1,4 +1,3 @@
-// app/ui/user/entry-header.tsx
 
 import { UserAvatar } from '@iam/ui';
 import { formatRelativeTime } from '@/app/lib/utils/format-date';

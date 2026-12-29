@@ -1,4 +1,3 @@
-// app/ui/icons/poker-chip-icon.tsx
 
 export default function PokerChipIcon({ className }: { className?: string }) {
     return (

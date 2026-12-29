@@ -1,4 +1,3 @@
-// app/ui/set-avatar-button.tsx
 
 "use client";
 

@@ -1,4 +1,3 @@
-// app/ui/find-or-invite-form.tsx
 
 'use client';
 

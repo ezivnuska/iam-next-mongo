@@ -1,4 +1,3 @@
-// app/lib/models/comment.ts
 
 // Prevent execution on client side
 if (typeof window !== 'undefined') {

@@ -1,4 +1,3 @@
-// app/lib/definitions/pledge.ts
 
 import type { Types, Document } from 'mongoose'
 import type { PartialUser } from './user'

@@ -1,4 +1,3 @@
-// app/api/images/[id]/route.ts
 
 import { NextResponse } from "next/server";
 import { deleteImage } from "@/app/lib/actions/images";

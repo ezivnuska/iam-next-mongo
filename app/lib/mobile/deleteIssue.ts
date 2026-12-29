@@ -1,4 +1,3 @@
-// app/lib/mobile/deleteIssue.ts
 // Shared cleanup for issue deletion: releases held pledge funds, removes all
 // related DB records, and deletes S3 assets.
 // Used by both the author/admin DELETE route and the admin flag-approval path.

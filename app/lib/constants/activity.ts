@@ -1,4 +1,3 @@
-// app/lib/constants/activity.ts
 
 import type { ActivityAction, ActivityEntityType } from "@/app/lib/definitions/activity";
 

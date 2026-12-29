@@ -1,4 +1,3 @@
-// app/lib/definitions/fee.ts
 
 import type { Types, Document } from 'mongoose'
 

@@ -1,4 +1,3 @@
-// app/lib/hooks/use-content-delete.ts
 
 'use client';
 

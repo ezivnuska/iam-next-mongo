@@ -1,4 +1,3 @@
-// app/lib/mobile/serializers.ts
 
 export type LeanDoc = { _id: { toString(): string }; [key: string]: unknown }
 type LeanVariant = { size?: string; filename?: string; width?: number; height?: number; url?: string }

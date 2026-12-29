@@ -1,4 +1,3 @@
-// app/lib/utils/db-query-config.ts
 
 /**
  * Standard populate configuration for content queries

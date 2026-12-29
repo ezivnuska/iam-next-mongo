@@ -1,4 +1,3 @@
-// app/lib/hooks/use-content-permissions.ts
 
 'use client';
 

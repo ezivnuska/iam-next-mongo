@@ -1,4 +1,3 @@
-// app/lib/jwt.ts
 // Centralized JWT helpers — single place for all secret access and token ops.
 
 import { SignJWT, jwtVerify } from 'jose'

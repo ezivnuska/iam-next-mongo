@@ -1,4 +1,3 @@
-// app/lib/utils/permissions.ts
 
 export function canDeleteComment(
 	commentAuthorId: string,

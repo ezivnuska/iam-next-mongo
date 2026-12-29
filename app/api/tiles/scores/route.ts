@@ -1,4 +1,3 @@
-// app/api/tiles/scores/route.ts
 
 import { NextResponse } from 'next/server'
 import { Types } from 'mongoose'

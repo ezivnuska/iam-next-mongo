@@ -1,4 +1,3 @@
-// app/lib/definitions/friendship.ts
 export {
   type FriendshipStatus,
   type Friendship,

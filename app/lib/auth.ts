@@ -1,4 +1,3 @@
-// app/lib/auth.ts
 
 import NextAuth, { type NextAuthConfig } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";

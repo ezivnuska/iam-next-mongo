@@ -1,4 +1,3 @@
-// app/api/poker/balance/route.ts
 
 import { NextResponse } from 'next/server';
 import { requireAuth, UnauthorizedError } from '@/app/lib/utils/auth';

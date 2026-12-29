@@ -1,4 +1,3 @@
-// app/ui/link-preview-card.tsx
 
 interface LinkPreview {
   title?: string;

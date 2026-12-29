@@ -1,4 +1,3 @@
-// app/lib/hooks/useFriendshipActions.ts
 
 import { useState } from 'react';
 import { sendFriendRequest, removeFriend, acceptFriendRequest, rejectFriendRequest } from '@/app/lib/actions/friendships';
