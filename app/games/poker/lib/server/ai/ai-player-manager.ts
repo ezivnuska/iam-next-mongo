@@ -92,7 +92,6 @@ async function executeAIAction(gameId: string): Promise<void> {
 
     await new Promise(resolve => setTimeout(resolve, POKER_TIMERS.PLAYER_ACTION_NOTIFICATION_DURATION_MS));
 
-    // Re-fetch game to ensure we have latest state after delay
     const freshGame = await PokerGame.findById(gameId);
     if (!freshGame || !freshGame.locked) return;
     if (freshGame.stage >= 4) return; // game ended during thinking delay

@@ -53,7 +53,6 @@ export function useAutoRestart({
         let currentCountdown = countdownSeconds;
         setCountdown(currentCountdown);
 
-        // Determine if current user should trigger restart
         // For ties: first tied player (alphabetically) triggers restart to avoid race conditions
         // For single winner: only the winner triggers restart
         // Special case: If winner is AI, first human player triggers restart

@@ -41,7 +41,6 @@ export async function getPlayerBalanceOrDefault(
       );
     }
   } else {
-    // Create new balance record with starting chips
     await PokerBalance.create({ userId, chipCount: playerChipCount });
   }
 
@@ -49,7 +48,6 @@ export async function getPlayerBalanceOrDefault(
   if (playerChipCount < POKER_GAME_CONFIG.BIG_BLIND) {
     playerChipCount = POKER_GAME_CONFIG.DEFAULT_STARTING_CHIPS;
 
-    // Update the balance in database
     await PokerBalance.findOneAndUpdate(
       { userId },
       { $set: { chipCount: playerChipCount } }

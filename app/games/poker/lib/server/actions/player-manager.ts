@@ -70,7 +70,6 @@ export async function addPlayer(
     const alreadyIn = game.players.some((p: Player) => p.id === user.id);
     if (alreadyIn) return game.toObject();
 
-    // Reject guest players with a username already in use in this game
     if (isGuest) {
       const usernameTaken = game.players.some(
         (p: Player) => !p.isAI && p.username.toLowerCase() === user.username.toLowerCase()
@@ -119,12 +118,10 @@ export async function processQueuedPlayers(gameId: string): Promise<void> {
     return;
   }
 
-  // No queued players to process
   if (!game.queuedPlayers || game.queuedPlayers.length === 0) {
     return;
   }
 
-  // Game is still locked, can't process queue yet
   if (game.locked) {
     console.warn('[ProcessQueuedPlayers] Game is still locked, cannot process queue');
     return;
@@ -133,7 +130,6 @@ export async function processQueuedPlayers(gameId: string): Promise<void> {
   const queuedPlayersList = [...game.queuedPlayers];
   const playersToAdd: Array<{ id: string; username: string }> = [];
 
-  // Determine how many players we can add
   const availableSlots = POKER_GAME_CONFIG.MAX_PLAYERS - game.players.length;
 
   for (let i = 0; i < Math.min(queuedPlayersList.length, availableSlots); i++) {
@@ -144,7 +140,6 @@ export async function processQueuedPlayers(gameId: string): Promise<void> {
     return;
   }
 
-  // Add players from queue
   // IMPORTANT: Skip lockTime reset so the existing game start countdown isn't reset
   for (const queuedPlayer of playersToAdd) {
     try {
@@ -162,7 +157,6 @@ export async function processQueuedPlayers(gameId: string): Promise<void> {
     }
   }
 
-  // Remove processed players from queue
   const freshGame = await PokerGame.findById(gameId);
   if (freshGame && freshGame.queuedPlayers) {
     freshGame.queuedPlayers = freshGame.queuedPlayers.filter(
@@ -180,7 +174,6 @@ export async function handlePlayerJoin(
   options: { skipLockTimeReset?: boolean } = {}
 ): Promise<{ success: boolean; gameState: unknown; error?: string }> {
   try {
-    // Add player to game
     const gameState = await addPlayer(gameId, {
       id: userId,
       username: username || 'Guest',
@@ -242,25 +235,21 @@ export async function handlePlayerLeave(
   userId: string
 ): Promise<{ success: boolean; gameState: unknown; error?: string }> {
   try {
-    // Get game state before removing to check timer
     const gameBefore = await PokerGame.findById(gameId);
     if (!gameBefore) {
       return { success: false, gameState: null, error: 'Game not found' };
     }
 
-    // Track whether the leaving player is currently the active player (holds the timer)
     const wasCurrentPlayer = gameBefore.locked && !gameBefore.winner &&
       gameBefore.players[gameBefore.currentPlayerIndex]?.id === userId;
 
     const hadTimer = !!gameBefore.actionTimer;
 
-    // Find player to get username for logging
     const player = gameBefore.players.find((p: Player) => p.id === userId);
     if (!player) {
       return { success: false, gameState: null, error: 'Player not found in game' };
     }
 
-    // Remove player from game
     const gameState = await removePlayer(gameId, {
       id: userId,
       username: player.username,
@@ -274,7 +263,6 @@ export async function handlePlayerLeave(
     const { serializeGame } = await import('@/app/games/lib/utils/game-serialization');
     const serializedState = serializeGame(gameState);
 
-    // Emit granular player left event with actionHistory
     await PokerSocketEmitter.emitPlayerLeft({
       playerId: userId,
       players: gameState.players,
@@ -283,7 +271,6 @@ export async function handlePlayerLeave(
       actionHistory: gameState.actionHistory || [],
     });
 
-    // Emit dealer button update so clients update the dealer position
     if (gameState.players.length > 0) {
       await PokerSocketEmitter.emitDealerButtonMoved({
         dealerButtonPosition: gameState.dealerButtonPosition,
