@@ -1,5 +1,3 @@
-// app/lib/providers/poker/poker-socket-handlers.ts
-
 import type { Socket } from 'socket.io-client';
 import type { MutableRefObject, Dispatch, SetStateAction } from 'react';
 import type { Player, Card, Bet, GameStageProps, SerializedActionTimer } from '@/app/games/poker/lib/definitions/poker';
@@ -18,8 +16,6 @@ import type {
   PokerActionTimerResumedPayload,
   PokerWinner,
 } from '@/app/lib/socket/events';
-
-// ============= Socket Handler Factory Functions =============
 
 // Broadcasts strip the current user's hand (unicast follows); preserve it to avoid flicker.
 function preserveUserHand(
@@ -75,7 +71,6 @@ export const createStateUpdateHandler = (deps: SocketHandlerDeps) => {
   return (payload: PokerStateUpdatePayload) => {
     const currentState = deps.stateRef.current;
 
-    // Update game ID if present
     if (payload._id && currentState.gameId !== payload._id.toString()) {
       deps.updaters.updateGameId(payload._id.toString());
     }
@@ -99,7 +94,6 @@ export const createStateUpdateHandler = (deps: SocketHandlerDeps) => {
       playersUpdate = preserveUserHand(payload.players, userId, () => deps.stateRef.current.players);
     }
 
-    // Update all state to prevent sync issues
     deps.updaters.updatePlayers(playersUpdate);
     deps.updaters.updateBettingState(payload.pot, payload.playerBets || [], payload.currentPlayerIndex || 0);
     deps.updaters.updateStageState(payload.stage, payload.communalCards, payload.stages as GameStageProps[] | undefined);
@@ -120,7 +114,7 @@ export const createStateUpdateHandler = (deps: SocketHandlerDeps) => {
 };
 
 export const createGameCreatedHandler = (
-  setAvailableGames: React.Dispatch<React.SetStateAction<Array<{ id: string; code: string; creatorId: string | null }>>>
+  setAvailableGames: Dispatch<SetStateAction<Array<{ id: string; code: string; creatorId: string | null }>>>
 ) => {
   return (payload: { gameId?: string; _id?: string; code?: string; game?: { code?: string; players?: Array<{ id: string }> }; players?: Array<{ id: string }> }) => {
     const newGame = {
@@ -129,7 +123,6 @@ export const createGameCreatedHandler = (
       creatorId: payload.game?.players?.[0]?.id || payload.players?.[0]?.id || null
     };
     setAvailableGames(prev => {
-      // Avoid duplicates
       if (prev.some(g => g.id === newGame.id)) return prev;
       return [...prev, newGame];
     });
@@ -139,7 +132,7 @@ export const createGameCreatedHandler = (
 export const createGameDeletedHandler = (
   gameId: string | null,
   resetGameState: () => void,
-  setAvailableGames: React.Dispatch<React.SetStateAction<Array<{ id: string; code: string; creatorId: string | null }>>>
+  setAvailableGames: Dispatch<SetStateAction<Array<{ id: string; code: string; creatorId: string | null }>>>
 ) => {
   return (payload: PokerGameDeletedPayload) => {
     setAvailableGames(prev => prev.filter(g => g.id !== payload.gameId));
@@ -272,14 +265,6 @@ export const createRoundCompleteHandler = (
     updatePlayers(payload.players);
 
     // NOTE: Sounds handled by notification system
-
-    // Game restart flow is now fully server-driven:
-    // 1. Server emits round_complete with winner (10s notification)
-    // 2. Server automatically resets game after notification completes
-    // 3. Server emits round_complete with winner: undefined
-    // 4. Server auto-locks game after AUTO_LOCK_DELAY_MS
-    // 5. Server emits game_locked event
-    // All timing and state transitions handled server-side to avoid client-side fetch calls
   };
 };
 
@@ -299,7 +284,6 @@ export const createPlayerPresenceUpdatedHandler = (
     const currentPlayers = getPlayers();
 
     const updatedPlayers = currentPlayers.map(p => {
-      // Match by ID first
       let isMatch = p.id === payload.playerId;
 
       // For guest players, also try username match as fallback
@@ -373,8 +357,6 @@ export const createTimerClearedHandler = (
     setActionTimer(undefined);
   };
 };
-
-// Old game notification handler removed - notifications now handled by NotificationProvider
 
 export const registerSocketHandlers = (
   socket: Socket,
