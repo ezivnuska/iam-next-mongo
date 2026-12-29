@@ -5,15 +5,11 @@
 // These are hand-written interfaces that mirror the shapes produced by the
 // Zod schemas in api/lib/schemas/. Keep them in sync when schemas change.
 
-// ---------------------------------------------------------------------------
 // API contract — membership
-// ---------------------------------------------------------------------------
 
 export type MembershipTier = 'free' | 'basic' | 'pro';
 
-// ---------------------------------------------------------------------------
 // Shared primitives — image variant and avatar
-// ---------------------------------------------------------------------------
 
 export interface ImageVariant {
   size: string;
@@ -28,9 +24,7 @@ export interface ApiAvatar {
   variants: ImageVariant[];
 }
 
-// ---------------------------------------------------------------------------
 // Image
-// ---------------------------------------------------------------------------
 
 export interface ImageUsage {
   type: 'post' | 'memory';
@@ -72,9 +66,7 @@ export interface UploadedImage {
 }
 
 
-// ---------------------------------------------------------------------------
 // User
-// ---------------------------------------------------------------------------
 
 export enum UserRole {
   User = 'user',
@@ -118,9 +110,7 @@ export interface Author {
 }
 
 
-// ---------------------------------------------------------------------------
 // Friendship
-// ---------------------------------------------------------------------------
 
 export type FriendshipStatus = 'pending' | 'accepted' | 'rejected';
 
@@ -173,9 +163,7 @@ export interface Friend {
   friendsSince: string;
 }
 
-// ---------------------------------------------------------------------------
 // Tiles / game
-// ---------------------------------------------------------------------------
 
 export enum Direction {
   UP = 'up',
@@ -212,35 +200,25 @@ export interface Score {
   createdAt: string;
 }
 
-// ---------------------------------------------------------------------------
 // Image utilities
-// ---------------------------------------------------------------------------
 
-// ---------------------------------------------------------------------------
 // Auth constants
-// ---------------------------------------------------------------------------
 
 // Accounts created on or after this date must verify their email before signing in.
 export const VERIFICATION_CUTOFF = new Date('2026-10-24T00:00:00.000Z');
 
-// ---------------------------------------------------------------------------
 // Rate limiting
-// ---------------------------------------------------------------------------
 
 export * from './rate-limiter';
 export { socketEmit } from './socket-emit';
 
-// ---------------------------------------------------------------------------
 // Validation utilities
-// ---------------------------------------------------------------------------
 
 export function isValidObjectId(id: string): boolean {
   return /^[a-f\d]{24}$/i.test(id)
 }
 
-// ---------------------------------------------------------------------------
 // Image utilities
-// ---------------------------------------------------------------------------
 
 export function getBestVariant(
   image: Image | null | undefined,
@@ -273,9 +251,7 @@ export const IMAGE_SIZES = {
   FULL: 1200,
 } as const;
 
-// ---------------------------------------------------------------------------
 // Messaging
-// ---------------------------------------------------------------------------
 
 export interface MessageParticipant {
   id: string;
@@ -301,9 +277,7 @@ export interface MessageThread {
 }
 
 
-// ---------------------------------------------------------------------------
 // Poker primitives (wire-format — no Mongoose, no game-engine deps)
-// ---------------------------------------------------------------------------
 
 export type PokerSuit = 'hearts' | 'clubs' | 'diamonds' | 'spades'
 
@@ -343,9 +317,7 @@ export interface PokerWinner {
 	tiedPlayers?: string[]
 }
 
-// ---------------------------------------------------------------------------
 // Poker socket payloads
-// ---------------------------------------------------------------------------
 
 export interface PokerStateUpdatePayload {
 	_id?: string
@@ -528,10 +500,6 @@ export interface PokerGameNotificationPayload {
 	duration?: number  // Duration in milliseconds (default 2000)
 }
 
-/**
- * New event-based notification system
- * Notifications are typed events with specific payloads
- */
 export type PokerNotificationType =
 	| 'player_bet'
 	| 'player_raise'
@@ -587,9 +555,7 @@ export interface PokerNotificationPayload {
 	currentPlayerIndex?: number;
 }
 
-// ---------------------------------------------------------------------------
 // Commerce — Product
-// ---------------------------------------------------------------------------
 
 export interface ApiProduct {
   id: string;
@@ -605,9 +571,7 @@ export interface ApiProduct {
 }
 
 
-// ---------------------------------------------------------------------------
 // Commerce — Order
-// ---------------------------------------------------------------------------
 
 export interface OrderAddress {
   address1: string;
@@ -645,9 +609,7 @@ export interface ApiOrder {
 }
 
 
-// ---------------------------------------------------------------------------
 // Commerce — utilities
-// ---------------------------------------------------------------------------
 
 export function getOrderTotal(items: Array<{ product: { price: number }; quantity: number }>): number {
   return items.reduce((sum, { product, quantity }) => sum + product.price * quantity, 0)
