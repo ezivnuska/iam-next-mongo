@@ -1,5 +1,3 @@
-// app/lib/providers/poker/poker-hooks.ts
-
 'use client';
 
 import { useContext } from 'react';
@@ -59,4 +57,3 @@ export function useProcessing() {
   }
   return context;
 }
-
