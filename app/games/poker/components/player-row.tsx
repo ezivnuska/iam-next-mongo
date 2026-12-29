@@ -107,26 +107,19 @@ export default function PlayerRow({
             'poker-player-row relative flex flex-col w-full min-w-0 overflow-hidden',
             className,
         )}>
-            {/* Row 1: username + chip count; chip count on left for AI/5th slot */}
-            <div className={clsx(
-                'pb-1 min-w-0 w-full gap-1',
-                isLandscape
-                    ? clsx('flex items-center justify-between', reverse && 'flex-row-reverse')
-                    : clsx('flex flex-col', align === 'left' ? 'items-start' : align === 'right' ? 'items-end' : 'items-center'),
-            )}>
-                <span className='text-sm font-semibold text-white truncate min-w-0'>{player.username}</span>
-                <div className={clsx(
-                        'flex items-center gap-1',
-                        isLandscape ? ['flex-1', !reverse && 'flex-row-reverse'] : 'w-full',
-                        isDealer && locked ? 'justify-between' : 'justify-end',
-                    )}>
-                    {isDealer && locked && (
-                        <span className='w-7 h-7 rounded-full bg-orange-500 text-black text-sm font-bold flex items-center justify-center leading-none'>D</span>
-                    )}
+            {/* Row 1: col 1 = username + chip-count (wrapping); col 2 = dealer badge */}
+            <div className={clsx('flex items-start gap-1 pb-1 min-w-0 w-full', reverse && 'flex-row-reverse')}>
+                <div className={clsx('flex flex-wrap items-start gap-1 min-w-0 flex-1', align === 'right' && 'flex-row-reverse')}>
+                    <span className='text-sm font-semibold text-white truncate min-w-0'>{player.username}</span>
                     {player.isAllIn && !winner ? (
                         <span className='text-white px-1 bg-red-500 rounded text-[10px] font-bold leading-tight'>ALL-IN</span>
                     ) : (
                         <span className='text-sm font-bold text-yellow-400'>{player.chipCount}</span>
+                    )}
+                </div>
+                <div className='shrink-0'>
+                    {isDealer && locked && (
+                        <span className='w-7 h-7 rounded-full bg-orange-500 text-black text-sm font-bold flex items-center justify-center leading-none'>D</span>
                     )}
                 </div>
             </div>
@@ -135,7 +128,7 @@ export default function PlayerRow({
                 'relative flex items-center justify-center transition-opacity duration-300',
                 locked ? 'opacity-100' : 'opacity-60',
             )}>
-                <div className='flex flex-1 items-center justify-center'>
+                <div className={clsx('flex flex-1 items-center', align === 'left' ? 'justify-start' : align === 'right' ? 'justify-end' : 'justify-center')}>
                     {showHand ? (
                         <div className={handScale}>
                             <Hand
