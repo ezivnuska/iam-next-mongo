@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { useUser } from '@/app/lib/providers/user-provider';
 import { usePokerBalance } from '@/app/games/poker/lib/hooks/use-poker-balance';
@@ -26,8 +26,15 @@ export default function PlayerJoinSlot() {
   const isUserInGame = players.some(p => p.id === user?.id);
   const canJoinNow = !isUserInGame && !!gameId && players.length < 5 && socketReady;
 
+  const [isQueued, setIsQueued] = useState(false);
+
+  useEffect(() => {
+    if (isUserInGame || !gameId) setIsQueued(false);
+  }, [isUserInGame, gameId]);
+
   const handleJoin = useCallback(() => {
     if (!gameId) return;
+    setIsQueued(true);
     if (!user) {
       const username = pendingUsername.current;
       const guestUser = createGuestUser();
@@ -62,7 +69,11 @@ export default function PlayerJoinSlot() {
         )}
       </div>
 
-      {canJoinNow ? (
+      {isQueued ? (
+        <TimerRing>
+          <span className='text-white/50 text-xs font-medium text-center leading-tight px-1'>Next<br/>Round</span>
+        </TimerRing>
+      ) : canJoinNow ? (
         <TimerRing onClick={handleJoin}>
           <span className='text-white text-sm font-semibold'>Play</span>
         </TimerRing>
