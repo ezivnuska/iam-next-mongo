@@ -141,7 +141,6 @@ const isLandscape = useScreenOrientation() === 'landscape';
       return () => clearTimeout(t);
     }, [blindMessage]);
 
-    const pillMessage = winnerMessage ?? blindMessage;
 
     const cardsDealt = useMemo(
         () => (players.find(p => p.id === user?.id)?.hand.length ?? 0) > 0,
@@ -228,7 +227,8 @@ const isLandscape = useScreenOrientation() === 'landscape';
 
 
             <PokerCenterOverlay
-              winnerMessage={pillMessage}
+              winnerMessage={winnerMessage}
+              blindMessage={blindMessage}
               showPlayerControls={showPlayerControls}
               isWaitingForStart={isWaitingForStart}
               onActionTaken={onActionTaken}
