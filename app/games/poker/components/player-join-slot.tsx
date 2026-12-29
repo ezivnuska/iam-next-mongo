@@ -5,7 +5,7 @@ import clsx from 'clsx';
 import { useUser } from '@/app/lib/providers/user-provider';
 import { usePokerBalance } from '@/app/games/poker/lib/hooks/use-poker-balance';
 import { useScreenOrientation } from '@/app/games/lib/hooks/use-screen-orientation';
-import { usePlayers, usePokerActions, useViewers } from '@/app/games/poker/lib/providers/poker-provider';
+import { usePlayers, useGameState, usePokerActions, useViewers } from '@/app/games/poker/lib/providers/poker-provider';
 import { useSocket } from '@/app/lib/providers/socket-provider';
 import { createGuestUser, saveGuestCredentials, generateGuestUsername } from '@/app/games/poker/lib/utils/guest-utils';
 
@@ -15,6 +15,7 @@ export default function PlayerJoinSlot() {
   const isLandscape = useScreenOrientation() === 'landscape';
 
   const { players } = usePlayers();
+  const { locked } = useGameState();
   const { joinGame } = usePokerActions();
   const { gameId } = useViewers();
   const { socket, isConnected, isRegistered } = useSocket();
@@ -33,7 +34,7 @@ export default function PlayerJoinSlot() {
 
   const handleJoin = useCallback(() => {
     if (!gameId) return;
-    setIsQueued(true);
+    if (locked) setIsQueued(true);
     if (!user) {
       const username = pendingUsername.current;
       const guestUser = createGuestUser();
@@ -47,7 +48,7 @@ export default function PlayerJoinSlot() {
     }
     if (user.isGuest) joinGame(gameId, user.username);
     else joinGame(gameId);
-  }, [gameId, user, setUser, joinGame, socket]);
+  }, [gameId, locked, user, setUser, joinGame, socket]);
 
   return (
     <div className='poker-player-row flex flex-col w-[30%] min-w-0 px-2'>
