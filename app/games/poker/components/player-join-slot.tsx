@@ -10,7 +10,7 @@ import { useSocket } from '@/app/lib/providers/socket-provider';
 import TimerRing from './timer-ring';
 import { createGuestUser, saveGuestCredentials, generateGuestUsername } from '@/app/games/poker/lib/utils/guest-utils';
 
-export default function PreJoinPlayerRow() {
+export default function PlayerJoinSlot() {
   const { user, setUser } = useUser();
   const chipCount = usePokerBalance();
   const isLandscape = useScreenOrientation() === 'landscape';

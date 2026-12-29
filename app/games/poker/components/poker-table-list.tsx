@@ -17,7 +17,7 @@ import { useNotifications } from '@/app/games/poker/lib/providers/notification-p
 import { usePlayerNotifications } from '@/app/games/poker/lib/providers/player-notification-provider';
 import { usePokerEventHandler } from '@/app/games/poker/lib/hooks/use-poker-event-handler';
 import { useScreenOrientation } from '@/app/games/lib/hooks/use-screen-orientation';
-import PreJoinPlayerRow from './pre-join-player-row';
+import PlayerJoinSlot from './player-join-slot';
 import { DEAL_INTERVAL_MS } from './player-row';
 
 const ACTION_TYPES = new Set(Object.keys(ACTION_BADGE_MAP));
@@ -220,7 +220,7 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
   );
 
   const slotElements = useMemo(() => slots.map(slot => {
-    if (slot.type === 'prejoin') return <PreJoinPlayerRow key='prejoin' />;
+    if (slot.type === 'prejoin') return <PlayerJoinSlot key='prejoin' />;
     if (slot.type === 'empty') return null;
     const isCurrentUser = user?.id === slot.player.id;
     const stateClasses = clsx({ 'opacity-50': slot.player.isAway || slot.player.folded });
