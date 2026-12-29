@@ -57,7 +57,6 @@ async function initializeGameAtLock(gameId: string): Promise<void> {
         gameToLock.players = gameToLock.players.map((p: Player) => ({ ...p, hand: [] }));
         gameToLock.markModified('players');
 
-        // Initialize dealer button position if not set (first hand starts at position 0)
         if (gameToLock.dealerButtonPosition === undefined) {
           gameToLock.dealerButtonPosition = 0;
           gameToLock.markModified('dealerButtonPosition');
@@ -85,7 +84,6 @@ async function initializeGameAtLock(gameId: string): Promise<void> {
             delete legacyPlayer.chips;
             migrationNeeded = true;
           } else if (typeof player.chipCount !== 'number') {
-            // No chipCount set, default to starting chips
             const { POKER_GAME_CONFIG } = await import('@/app/games/poker/lib/config/poker-constants');
             player.chipCount = POKER_GAME_CONFIG.DEFAULT_STARTING_CHIPS;
             migrationNeeded = true;

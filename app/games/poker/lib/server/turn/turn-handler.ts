@@ -42,7 +42,6 @@ export async function handleReadyForNextTurn(gameId: string, lockedGame?: PokerG
     const saved = await saveGameSafe(game, 'early completion');
     if (!saved) return;
 
-    // Signal step orchestrator to skip to winner
     await completeRequirement(gameId, RequirementType.ALL_PLAYERS_ACTED);
     const { onBettingCycleComplete } = await import('../flow/step-orchestrator');
     await onBettingCycleComplete(gameId);
@@ -72,8 +71,6 @@ export async function handleReadyForNextTurn(gameId: string, lockedGame?: PokerG
     return; // Step orchestrator handles all advancement logic now
 
   } else {
-    // Round continues - advance to next player
-
     const previousPlayerIndex = game.currentPlayerIndex;
     const { advanceToNextPlayer } = await import('../actions/bet-processor');
     advanceToNextPlayer(game, previousPlayerIndex);
@@ -91,7 +88,6 @@ export async function handleReadyForNextTurn(gameId: string, lockedGame?: PokerG
       currentPlayerIndex: game.currentPlayerIndex,
     });
 
-    // Get current player (after advancement)
     const currentPlayer = game.players[game.currentPlayerIndex];
     if (!currentPlayer || currentPlayer.isAllIn || currentPlayer.folded) {
 
@@ -108,7 +104,6 @@ export async function handleReadyForNextTurn(gameId: string, lockedGame?: PokerG
     // We trust the current player.isAway value without checking socket connection
     // because socket connection ≠ being on the poker page
 
-    // Start timer for current player (both human and AI)
     await startActionTimer(
       gameId,
       POKER_TIMERS.ACTION_DURATION_SECONDS,
@@ -116,7 +111,6 @@ export async function handleReadyForNextTurn(gameId: string, lockedGame?: PokerG
       currentPlayer.id
     );
 
-    // If player is away (disconnected), pre-set timer action to fold or check
     // This gives them a chance to reconnect before timer expires
     if (!currentPlayer.isAI && currentPlayer.isAway) {
       const playerBet = game.playerBets[game.currentPlayerIndex] || 0;
@@ -134,7 +128,6 @@ export async function handleReadyForNextTurn(gameId: string, lockedGame?: PokerG
       });
     }
 
-    // If current player is AI, trigger action immediately after timer starts
     if (currentPlayer.isAI) {
       const { executeAIActionIfReady } = await import('../ai/ai-player-manager');
       executeAIActionIfReady(gameId).catch(() => {

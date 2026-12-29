@@ -105,7 +105,6 @@ async function processQueue(gameId: string): Promise<void> {
         if (timeoutId) {
           clearTimeout(timeoutId);
         }
-        // Resolve the promise to continue processing
         if (resolvePromise) {
           resolvePromise();
         }

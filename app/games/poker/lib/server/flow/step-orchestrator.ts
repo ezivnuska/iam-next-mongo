@@ -40,7 +40,6 @@ export async function executeCurrentStep(gameId: string): Promise<void> {
       const { StageManager } = await import('./stage-manager');
 
       if (StageManager.shouldAutoAdvance(game)) {
-        // Complete the betting cycle immediately since no one can act
         await completeRequirement(gameId, RequirementType.ALL_PLAYERS_ACTED);
         await tryAdvanceStep(gameId);
         return;

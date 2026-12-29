@@ -62,7 +62,6 @@ export function formatNotificationMessage(payload: PokerNotificationPayload): st
       } else if (payload.stageName === 'RIVER') {
         return 'Dealing the river...';
       } else {
-        // Default: hole cards (preflop)
         return 'Dealing hole cards...';
       }
 

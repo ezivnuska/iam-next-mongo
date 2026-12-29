@@ -25,10 +25,7 @@ export default function TileBoard() {
     const dragDirection = useMemo(() => draggedTile && draggedTile.direction, [draggedTile])
     const horizontalLayout = useHorizontalLayout()
 
-    // Calculate square size based on parent dimensions
     const size = useResponsiveSquareSize(containerRef, [horizontalLayout])
-
-    // Calculate item size based on container size
     const itemSize = size > 0 ? (size - 2) / level : 0
 
     useEffect(() => {
