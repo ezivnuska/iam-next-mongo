@@ -18,7 +18,7 @@ import { useSocket } from '@/app/lib/providers/socket-provider';
 import { useUser } from '@/app/lib/providers/user-provider';
 import { useNotifications } from '../providers/notification-provider';
 import { usePlayerNotifications } from '../providers/player-notification-provider';
-import { usePotSync } from './use-pot-sync';
+import { usePotSync, shouldSyncPot } from './use-pot-sync';
 import { usePokerActions, usePlayers } from '../providers/poker-provider';
 import { SOCKET_EVENTS, type PokerNotificationPayload } from '@/app/lib/socket/events';
 import { formatNotificationMessage } from '../utils/notification-formatter';
@@ -35,7 +35,7 @@ export function usePokerEventHandler(gameId: string | null) {
   useEffect(() => { playersRef.current = players; }, [players]);
   const { showNotification, clearNotification, resetNotifications } = useNotifications();
   const { clearAllPlayerNotifications } = usePlayerNotifications();
-  const { syncPotFromNotification, shouldSyncPot } = usePotSync();
+  const { syncPotFromNotification } = usePotSync();
   const { clearTimerOptimistically, playSound } = usePokerActions();
 
   useEffect(() => {
@@ -175,5 +175,5 @@ export function usePokerEventHandler(gameId: string | null) {
       socket.off(SOCKET_EVENTS.POKER_NOTIFICATION, handlePokerNotification);
       socket.off(SOCKET_EVENTS.POKER_NOTIFICATION_CANCELED, handleNotificationCanceled);
     };
-  }, [socket, gameId, user, showNotification, clearNotification, resetNotifications, syncPotFromNotification, shouldSyncPot, clearTimerOptimistically, clearAllPlayerNotifications, playSound]);
+  }, [socket, gameId, user, showNotification, clearNotification, resetNotifications, syncPotFromNotification, clearTimerOptimistically, clearAllPlayerNotifications, playSound]);
 }
