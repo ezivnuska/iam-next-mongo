@@ -1,5 +1,3 @@
-// app/poker/lib/hooks/use-poker-sounds.ts
-
 'use client';
 
 import { useCallback, useRef } from 'react';
@@ -45,7 +43,6 @@ export function usePokerSounds() {
   }, [getAudioContext]);
 
   const playSound = useCallback((type: PokerSoundType) => {
-
     if (!enabledRef.current) {
       return;
     }
@@ -85,16 +82,16 @@ export function usePokerSounds() {
   const initSounds = useCallback(async () => {
     const base = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
     const soundMap: Record<PokerSoundType, string> = {
-      'card-deal':   `${base}/sounds/poker/card-deal.mp3`,
+      'card-deal': `${base}/sounds/poker/card-deal.mp3`,
       'single-card': `${base}/sounds/poker/single-card.mp3`,
       'card-reveal': `${base}/sounds/poker/single-card.mp3`,
-      'check':       `${base}/sounds/poker/check.mp3`,
-      'call':        `${base}/sounds/poker/call.mp3`,
-      'raise':       `${base}/sounds/poker/raise.mp3`,
-      'fold':        `${base}/sounds/poker/fold.mp3`,
-      'chips':       `${base}/sounds/poker/chips.mp3`,
-      'winner':      `${base}/sounds/poker/winner.mp3`,
-      'blind':       `${base}/sounds/poker/blind.mp3`,
+      'check': `${base}/sounds/poker/check.mp3`,
+      'call': `${base}/sounds/poker/call.mp3`,
+      'raise': `${base}/sounds/poker/raise.mp3`,
+      'fold': `${base}/sounds/poker/fold.mp3`,
+      'chips': `${base}/sounds/poker/chips.mp3`,
+      'winner': `${base}/sounds/poker/winner.mp3`,
+      'blind': `${base}/sounds/poker/blind.mp3`,
     };
 
     await Promise.all(
