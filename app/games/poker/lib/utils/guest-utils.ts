@@ -1,33 +1,14 @@
 import { UserRole } from '@iam/shared-types';
 import type { User } from '@/app/lib/definitions/user';
 
-const ADJECTIVES = [
-  'Swift', 'Lucky', 'Bold', 'Clever', 'Brave',
-  'Quick', 'Sharp', 'Bright', 'Wise', 'Cool',
-  'Fierce', 'Noble', 'Mighty', 'Silent', 'Wild',
-  'Keen', 'Sly', 'Daring', 'Proud', 'Stealth'
-];
-
-const NOUNS = [
-  'Eagle', 'Tiger', 'Wolf', 'Fox', 'Hawk',
-  'Bear', 'Lion', 'Shark', 'Falcon', 'Dragon',
-  'Panther', 'Cobra', 'Raven', 'Lynx', 'Viper',
-  'Jaguar', 'Puma', 'Orca', 'Phoenix', 'Griffin'
-];
-
 function generateUUID(): string {
-  // Browser environment
   if (typeof window !== 'undefined' && window.crypto?.randomUUID) {
     return window.crypto.randomUUID();
   }
-
-  // Node.js environment
   if (typeof require !== 'undefined') {
     const { randomUUID } = require('crypto');
     return randomUUID();
   }
-
-  // Fallback for older browsers (simple UUID v4 implementation)
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
     const r = (Math.random() * 16) | 0;
     const v = c === 'x' ? r : (r & 0x3) | 0x8;
@@ -40,11 +21,7 @@ export function generateGuestId(): string {
 }
 
 export function generateGuestUsername(): string {
-  const adjective = ADJECTIVES[Math.floor(Math.random() * ADJECTIVES.length)];
-  const noun = NOUNS[Math.floor(Math.random() * NOUNS.length)];
-  const number = Math.floor(Math.random() * 900) + 100; // 100-999
-
-  return `${adjective}${noun}${number}`;
+  return `Guest ${Math.floor(Math.random() * 9000) + 1000}`;
 }
 
 const GUEST_KEYS = {
