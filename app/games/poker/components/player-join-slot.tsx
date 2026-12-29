@@ -7,7 +7,6 @@ import { usePokerBalance } from '@/app/games/poker/lib/hooks/use-poker-balance';
 import { useScreenOrientation } from '@/app/games/lib/hooks/use-screen-orientation';
 import { usePlayers, usePokerActions, useViewers } from '@/app/games/poker/lib/providers/poker-provider';
 import { useSocket } from '@/app/lib/providers/socket-provider';
-import TimerRing from './timer-ring';
 import { createGuestUser, saveGuestCredentials, generateGuestUsername } from '@/app/games/poker/lib/utils/guest-utils';
 
 export default function PlayerJoinSlot() {
@@ -69,20 +68,23 @@ export default function PlayerJoinSlot() {
         )}
       </div>
 
-      {isQueued ? (
-        <TimerRing>
-          <span className='text-white/50 text-xs font-medium text-center leading-tight px-1'>Next<br/>Round</span>
-        </TimerRing>
-      ) : canJoinNow ? (
-        <TimerRing onClick={handleJoin}>
-          <span className='text-white text-sm font-semibold'>Play</span>
-        </TimerRing>
-      ) : (
-        <div className='h-28 flex items-end justify-center gap-1 pb-1'>
-          <div className='w-[42px] h-[58px] bg-white/10 rounded animate-pulse' />
-          <div className='w-[42px] h-[58px] bg-white/10 rounded animate-pulse' />
-        </div>
-      )}
+      <div className='h-28 flex items-end justify-center pb-1'>
+        {isQueued ? (
+          <span className='text-white/40 text-xs font-medium'>Next Round</span>
+        ) : canJoinNow ? (
+          <button
+            onClick={handleJoin}
+            className='text-white text-sm font-semibold px-4 py-2 rounded-full bg-yellow-500/20 hover:bg-yellow-500/30 ring-1 ring-yellow-500/40 transition-colors'
+          >
+            Play
+          </button>
+        ) : (
+          <>
+            <div className='w-[42px] h-[58px] bg-white/10 rounded animate-pulse mr-1' />
+            <div className='w-[42px] h-[58px] bg-white/10 rounded animate-pulse' />
+          </>
+        )}
+      </div>
     </div>
   );
 }
