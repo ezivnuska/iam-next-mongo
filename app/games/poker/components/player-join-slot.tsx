@@ -5,7 +5,7 @@ import clsx from 'clsx';
 import { useUser } from '@/app/lib/providers/user-provider';
 import { usePokerBalance } from '@/app/games/poker/lib/hooks/use-poker-balance';
 import { useScreenOrientation } from '@/app/games/lib/hooks/use-screen-orientation';
-import { usePlayers, useGameState, usePokerActions, useViewers } from '@/app/games/poker/lib/providers/poker-provider';
+import { usePlayers, usePokerActions, useViewers } from '@/app/games/poker/lib/providers/poker-provider';
 import { useSocket } from '@/app/lib/providers/socket-provider';
 import TimerRing from './timer-ring';
 import { createGuestUser, saveGuestCredentials, generateGuestUsername } from '@/app/games/poker/lib/utils/guest-utils';
@@ -16,16 +16,15 @@ export default function PlayerJoinSlot() {
   const isLandscape = useScreenOrientation() === 'landscape';
 
   const { players } = usePlayers();
-  const { locked } = useGameState();
   const { joinGame } = usePokerActions();
   const { gameId } = useViewers();
-  const { isConnected, isRegistered } = useSocket();
+  const { socket, isConnected, isRegistered } = useSocket();
 
   const pendingUsername = useRef(generateGuestUsername());
 
   const socketReady = user ? isRegistered : isConnected;
   const isUserInGame = players.some(p => p.id === user?.id);
-  const canJoinNow = !isUserInGame && !!gameId && players.length < 5 && socketReady && !locked;
+  const canJoinNow = !isUserInGame && !!gameId && players.length < 5 && socketReady;
 
   const handleJoin = useCallback(() => {
     if (!gameId) return;
@@ -35,12 +34,14 @@ export default function PlayerJoinSlot() {
       guestUser.username = username;
       saveGuestCredentials(guestUser.id, username);
       setUser(guestUser);
+      // Register before joining so socket.data.userId is set when join arrives
+      socket?.emit('register', { userId: guestUser.id, username });
       joinGame(gameId, username);
       return;
     }
     if (user.isGuest) joinGame(gameId, user.username);
     else joinGame(gameId);
-  }, [gameId, user, setUser, joinGame]);
+  }, [gameId, user, setUser, joinGame, socket]);
 
   return (
     <div className='poker-player-row flex flex-col w-[30%] min-w-0 px-2'>

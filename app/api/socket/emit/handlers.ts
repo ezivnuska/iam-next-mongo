@@ -73,7 +73,6 @@ export async function handleJoinGame(body: SignalBody): Promise<NextResponse> {
 
     if (!result.success) {
         const msg = result.error || 'Failed to join game'
-        if (msg.includes('locked')) return NextResponse.json({ error: 'Game is locked - no new players allowed' }, { status: 409 })
         if (msg.includes('full'))   return NextResponse.json({ error: 'Game is full' }, { status: 409 })
         if (msg.includes('not found')) return NextResponse.json({ error: 'Game not found' }, { status: 404 })
         if (msg.includes('already taken')) return NextResponse.json({ error: msg }, { status: 409 })

@@ -167,7 +167,7 @@ function PlayerControlsBar({ enabled, onActionTaken, message }: PlayerControlsBa
         </div>
 
         {locked ? (
-          <Pot />
+          <Pot onClick={enabled ? handleGo : undefined} />
         ) : isUserInGame ? (
           <button
             onClick={scheduleLeaveAfterRound}

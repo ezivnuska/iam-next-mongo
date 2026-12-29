@@ -5,7 +5,7 @@ import { usePlayers, useGameState, usePot } from '@/app/games/poker/lib/provider
 import { calculateSidePots } from '@/app/games/poker/lib/utils/side-pot-calculator';
 import GameStatusCircle from './game-status-circle';
 
-function Pot() {
+function Pot({ onClick }: { onClick?: () => void }) {
   const { potTotal } = usePot();
   const { players } = usePlayers();
   const { playerBets, locked } = useGameState();
@@ -31,7 +31,7 @@ function Pot() {
     );
   }
 
-  return <GameStatusCircle />;
+  return <GameStatusCircle onClick={onClick} />;
 }
 
 export default memo(Pot);

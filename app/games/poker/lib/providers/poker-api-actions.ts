@@ -53,14 +53,8 @@ export const createJoinGameAction = (
         SOCKET_EVENTS.POKER_JOIN_ERROR,
         () => {},
         (data) => {
-          const errorMessage = data.error || 'Failed to join game';
-          if (errorMessage.includes('locked')) {
-            console.warn('[Join Game] Game is currently locked (in progress). Please wait for the current round to finish.');
-            alert('Game is currently in progress. Please wait for the current round to finish and try again.');
-          } else {
-            console.error('[Join Game]', errorMessage);
-            alert(`Failed to join game: ${errorMessage}`);
-          }
+          console.error('[Join Game]', data.error || 'Failed to join game');
+          alert(`Failed to join game: ${data.error || 'Unknown error'}`);
           setGameId(null);
         }
       );

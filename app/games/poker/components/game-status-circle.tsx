@@ -6,7 +6,7 @@ import { useCountdownPercentage } from '@/app/games/poker/lib/hooks/use-countdow
 import { useActionTimerPercentage } from '@/app/games/poker/lib/hooks/use-action-timer-percentage';
 import TimerRing from './timer-ring';
 
-function GameStatusCircle() {
+function GameStatusCircle({ onClick }: { onClick?: () => void }) {
   const { potTotal } = usePot();
   const { currentNotification } = useNotifications();
   const { locked, actionTimer } = useGameState();
@@ -20,7 +20,7 @@ function GameStatusCircle() {
   const activePercent = isCountdown ? countdownPercent : timerPercent;
 
   return (
-    <TimerRing timerPercent={activePercent}>
+    <TimerRing timerPercent={activePercent} onClick={onClick}>
       {!isCountdown && potTotal > 0 && <span className='text-2xl font-bold text-white'>${potTotal}</span>}
     </TimerRing>
   );
