@@ -46,14 +46,12 @@ export default function CommentPanel({
 		currentUserId: user?.id,
 	})
 
-	// Reset when item changes
 	useEffect(() => {
 		closeInput()
 		setCommentText('')
 		resetComments()
 	}, [itemId, resetComments, closeInput])
 
-	// Collapse input when panel closes
 	useEffect(() => {
 		if (!expanded) {
 			closeInput()
@@ -61,7 +59,6 @@ export default function CommentPanel({
 		}
 	}, [expanded, closeInput])
 
-	// Load comments when panel first opens
 	useEffect(() => {
 		if (expanded && !commentsLoaded) loadComments()
 	}, [expanded, commentsLoaded, loadComments])

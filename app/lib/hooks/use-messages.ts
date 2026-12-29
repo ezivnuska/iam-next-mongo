@@ -33,7 +33,6 @@ export function useMessages({ initialThreads = [] }: UseMessagesOptions = {}) {
     )
   }, [])
 
-  // New message from another user — bump thread to top and increment unread
   useSocketListener<MessageSentPayload>(socket, SOCKET_EVENTS.MESSAGE_SENT, (payload) => {
     setThreads((prev) => {
       const existing = prev.find((t) => t.threadId === payload.threadId)
