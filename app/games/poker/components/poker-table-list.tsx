@@ -12,19 +12,11 @@ import { StaleGameModal } from './stale-game-modal';
 import { useNotifications } from '@/app/games/poker/lib/providers/notification-provider';
 import { usePlayerNotifications } from '@/app/games/poker/lib/providers/player-notification-provider';
 import { usePokerEventHandler } from '@/app/games/poker/lib/hooks/use-poker-event-handler';
-import { useActionTimerPercentage } from '@/app/games/poker/lib/hooks/use-action-timer-percentage';
 import { useScreenOrientation } from '@/app/games/lib/hooks/use-screen-orientation';
 import PreJoinPlayerRow from './pre-join-player-row';
 import { DEAL_INTERVAL_MS } from './player-row';
 
-const ACTION_MAP: Partial<Record<string, { label: string; badge: string }>> = {
-  player_bet:   { label: 'Bet',     badge: 'bg-orange-500/20 text-orange-300' },
-  player_raise: { label: 'Raised',  badge: 'bg-orange-500/20 text-orange-300' },
-  player_call:  { label: 'Called',  badge: 'bg-blue-500/20 text-blue-300' },
-  player_check: { label: 'Checked', badge: 'bg-green-500/20 text-green-300' },
-  player_fold:  { label: 'Folded',  badge: 'bg-red-500/20 text-red-400' },
-  player_all_in: { label: 'All-In', badge: 'bg-red-500/20 text-red-300' },
-};
+const ACTION_TYPES = new Set(['player_bet', 'player_raise', 'player_call', 'player_check', 'player_fold', 'player_all_in']);
 
 const MAX_SLOTS = 5;
 
@@ -34,7 +26,6 @@ interface PokerTableListProps {
     showStaleModal: boolean;
     onStaleReset: () => void;
     canJoin: boolean;
-    onJoin: () => void;
     theme?: 'default' | 'neumorph';
 }
 
@@ -44,7 +35,6 @@ export default function PokerTableList({
     showStaleModal,
     onStaleReset,
     canJoin,
-    onJoin,
     theme,
 }: PokerTableListProps) {
     const { players } = usePlayers();
@@ -63,8 +53,7 @@ export default function PokerTableList({
     const { user } = useUser();
     const { playSound } = usePokerActions();
 
-    const timerPercentage = useActionTimerPercentage(actionTimer, user?.id);
-    const isLandscape = useScreenOrientation() === 'landscape';
+const isLandscape = useScreenOrientation() === 'landscape';
     const { showPlayerNotification, getPlayerNotification } = usePlayerNotifications();
 
     // Bridge: sync action notifications to per-player state (stores event key for ACTION_MAP lookup)
@@ -72,7 +61,7 @@ export default function PokerTableList({
         if (!currentNotification) return;
         const { type, metadata } = currentNotification;
         if (type === 'action' && metadata?.playerId) {
-            if (ACTION_MAP[metadata.notificationType]) {
+            if (ACTION_TYPES.has(metadata.notificationType)) {
                 showPlayerNotification({ playerId: metadata.playerId, message: metadata.notificationType, timestamp: Date.now() });
             } else if (process.env.NODE_ENV !== 'production') {
                 console.warn('[Poker] Unknown action notification type:', metadata.notificationType);
@@ -207,7 +196,6 @@ export default function PokerTableList({
                     seatIndex={slot.slotIndex}
                     showResult={!!winnerMessage}
                 />
-
             </div>
         );
     }), [slots, user?.id, dealerButtonPosition, winningIds, cardsDealt, getPlayerNotification, winnerMessage, locked, currentPlayerIndex, players.length]);

@@ -2,7 +2,6 @@
 
 import clsx from 'clsx';
 import { useMemo, useState, useEffect, useCallback, useRef } from 'react';
-import { createPortal } from 'react-dom';
 import { PageContent } from '@iam/ui';
 import GameBoard from '@/app/games/ui/game-board';
 import { SwatchIcon } from '@heroicons/react/24/outline';
@@ -10,9 +9,8 @@ import { useSetTitle, useSetScreenLayout, useSetHeaderExtra } from '@/app/games/
 import WatcherCount from './watcher-count';
 import { usePlayers, useGameState, usePokerActions, useViewers, useNotifications } from '@/app/games/poker/lib/providers/poker-provider';
 import { useUser } from '@/app/lib/providers/user-provider';
-import { createGuestUser, saveGuestCredentials, loadGuestCredentials, clearGuestCredentials } from '@/app/games/poker/lib/utils/guest-utils';
+import { loadGuestCredentials, clearGuestCredentials } from '@/app/games/poker/lib/utils/guest-utils';
 import { useSocket } from '@/app/lib/providers/socket-provider';
-import GuestUsernameModal from './guest-username-modal';
 import { SOCKET_EVENTS } from '@/app/lib/socket/events';
 import type { PokerNotificationPayload } from '@/app/lib/socket/events';
 import type { User } from '@/app/lib/definitions';
@@ -28,7 +26,7 @@ export default function PokerTable() {
   const { players } = usePlayers();
   const { stage, locked, currentPlayerIndex, winner, isLoading, canPlayerAct } = useGameState();
   const { gameId } = useViewers();
-  const { joinGame, leaveGame } = usePokerActions();
+  const { leaveGame } = usePokerActions();
   const { user, status, setUser } = useUser();
   const { socket, isConnected } = useSocket();
   const { currentNotification } = useNotifications();
@@ -125,33 +123,8 @@ export default function PokerTable() {
     });
   }, []);
 
-  // Join game (lifted from EmptySlotRow — guest modal lives here now)
-  const [showGuestModal, setShowGuestModal] = useState(false);
   const hasOpenSlot = players.length < 5;
   const canJoin = !isUserInGame && !!gameId && hasOpenSlot && isConnected && !locked;
-
-  const handleJoinClick = useCallback(() => {
-    if (!gameId) return;
-    const isAuthenticated = status === 'authenticated' || status === 'signing-out';
-    if (isAuthenticated) {
-      joinGame(gameId);
-    } else if (user) {
-      joinGame(gameId, user.username);
-    } else {
-      setShowGuestModal(true);
-    }
-  }, [gameId, status, user, joinGame]);
-
-  const handleGuestSubmit = useCallback(async (username: string) => {
-    if (!gameId) return;
-    const guestUser = createGuestUser();
-    guestUser.username = username;
-    saveGuestCredentials(guestUser.id, username);
-    setUser(guestUser);
-    await new Promise(resolve => setTimeout(resolve, 100));
-    joinGame(gameId, username);
-    setShowGuestModal(false);
-  }, [gameId, setUser, joinGame]);
 
   // Emit poker:watching on mount so the server counts this connection as a viewer
   useEffect(() => {
@@ -272,19 +245,9 @@ export default function PokerTable() {
           showStaleModal={showStaleModal}
           onStaleReset={handleStaleReset}
           canJoin={canJoin}
-          onJoin={handleJoinClick}
           theme={theme}
         />
       </GameBoard>
-      {showGuestModal && createPortal(
-        <GuestUsernameModal
-          isOpen={showGuestModal}
-          onClose={() => setShowGuestModal(false)}
-          onSubmit={handleGuestSubmit}
-          isGameLocked={locked}
-        />,
-        document.body
-      )}
     </PageContent>
   );
 }
