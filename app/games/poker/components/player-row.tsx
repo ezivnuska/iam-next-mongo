@@ -11,7 +11,6 @@ import {
 } from '@heroicons/react/24/outline';
 import { useGameState, usePlayers, usePokerActions } from '@/app/games/poker/lib/providers/poker-provider';
 import { useScreenOrientation } from '@/app/games/lib/hooks/use-screen-orientation';
-import { useActionTimerPercentage } from '@/app/games/poker/lib/hooks/use-action-timer-percentage';
 import type { Card, Player } from '@/app/games/poker/lib/definitions/poker';
 import Hand from './player-hand';
 
@@ -60,7 +59,7 @@ export default function PlayerRow({
   align = 'center',
   actionType,
 }: PlayerRowProps) {
-  const { winner, locked, actionTimer } = useGameState();
+  const { winner, locked } = useGameState();
   const { players } = usePlayers();
   const { playSound, scheduleLeaveAfterRound } = usePokerActions();
   const isLandscape = useScreenOrientation() === 'landscape';
@@ -92,8 +91,6 @@ export default function PlayerRow({
     || (revealHand && hasRealCards);
 
   const handCards = faceUp || isCurrentUser ? player.hand : HIDDEN_HAND;
-
-  const timerPercent = useActionTimerPercentage(actionTimer, player.id);
 
   const actionBadge = actionType ? ACTION_BADGE_MAP[actionType] ?? null : null;
   const actionBadgePos = align === 'left' ? 'bottom-0 right-0'
@@ -150,11 +147,6 @@ export default function PlayerRow({
         >
           {actionBadge && <actionBadge.icon className='size-5' />}
         </span>
-        {!isCurrentUser && timerPercent > 0 && (
-          <div className='absolute bottom-0 left-0 right-0 h-0.5 bg-yellow-500/20 rounded-full overflow-hidden'>
-            <div className='h-full bg-yellow-400 transition-[width] duration-100 rounded-full' style={{ width: `${timerPercent}%` }} />
-          </div>
-        )}
       </div>
       {isCurrentUser && (
         <button

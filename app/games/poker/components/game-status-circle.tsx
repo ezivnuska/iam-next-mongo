@@ -4,16 +4,13 @@ import { memo } from 'react';
 import { useNotifications, useGameState, usePot } from '@/app/games/poker/lib/providers/poker-provider';
 import { useCountdownPercentage } from '@/app/games/poker/lib/hooks/use-countdown-percentage';
 import { useActionTimerPercentage } from '@/app/games/poker/lib/hooks/use-action-timer-percentage';
-import { useUser } from '@/app/lib/providers/user-provider';
 import TimerRing from './timer-ring';
 
 function GameStatusCircle() {
   const { potTotal } = usePot();
   const { currentNotification } = useNotifications();
   const { locked, actionTimer } = useGameState();
-  const { user } = useUser();
-
-  const timerPercent = useActionTimerPercentage(actionTimer, user?.id);
+  const timerPercent = useActionTimerPercentage(actionTimer);
 
   const isCountdown = !locked && currentNotification?.metadata?.notificationType === 'game_starting';
   const countdownPercent = useCountdownPercentage(
