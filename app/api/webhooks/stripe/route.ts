@@ -1,5 +1,3 @@
-// Stripe webhook handler
-
 import { NextRequest, NextResponse } from 'next/server'
 import { connectToDatabase } from '@/app/lib/mongoose'
 import stripe from '@/app/lib/stripe'

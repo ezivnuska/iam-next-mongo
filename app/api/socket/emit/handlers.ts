@@ -1,6 +1,3 @@
-// Signal handlers for app/api/socket/emit/route.ts
-// Each exported function handles one poker signal type.
-
 import { NextResponse } from 'next/server'
 import { checkSocketRateLimit, SOCKET_RATE_LIMITS } from '@/app/games/lib/api/socket-rate-limiter'
 import { generateGuestUsername, isGuestId } from '@/app/games/poker/lib/utils/guest-utils'
