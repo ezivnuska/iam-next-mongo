@@ -12,8 +12,6 @@ import {
   ProcessingContext,
 } from './poker-contexts';
 
-// ============= Hooks =============
-
 export function useGameState() {
   const context = useContext(GameStateContext);
   if (!context) {
