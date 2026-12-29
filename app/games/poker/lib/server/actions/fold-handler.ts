@@ -10,6 +10,7 @@ import { awardPotToWinners } from '../flow/poker-game-flow';
 import { logFoldAction } from '@/app/games/poker/lib/utils/action-history-helpers';
 import { acquireGameLock, releaseGameLock } from '../locking/game-lock-utils';
 import { finalizeActionAndContinue, finalizeActionAndEndGame } from './action-helpers';
+import { setStageEnd } from '../flow/step-manager';
 import { randomBytes } from 'crypto';
 
 async function validateFoldRequest(
@@ -19,10 +20,13 @@ async function validateFoldRequest(
   playerIndex: number;
   foldingPlayer: Player;
 }> {
+  if (game.stage >= GameStage.Showdown) {
+    throw new Error('Cannot fold after showdown');
+  }
+
   const playerIndex = validatePlayerExists(game.players, playerId);
   const foldingPlayer = game.players[playerIndex];
 
-  // Check that player hasn't already folded
   if (foldingPlayer.folded) {
     throw new Error('Player has already folded');
   }
@@ -119,17 +123,8 @@ async function finalizeFoldAndTriggerRestart(
   });
   game.markModified('actionHistory');
 
-  // Advance to End stage — sync both systems
-  game.stage = GameStage.End;
-  game.markModified('stage');
-  game.currentStep = {
-    stageNumber: 5,
-    stepNumber: 1,
-    stepId: 'stage_5_step_1',
-    startedAt: new Date(),
-    completedRequirements: [],
-  };
-  game.markModified('currentStep');
+  // Advance to End stage — syncs game.stage and game.currentStep together
+  setStageEnd(game);
 
   // Schedule safety reset before saving so it's always set even if save throws
   const { StageManager } = await import('@/app/games/poker/lib/server/flow/stage-manager');

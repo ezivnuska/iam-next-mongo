@@ -468,7 +468,7 @@ async function manageLockTimerAfterRemoval(game: PokerGameDocument, gameId: stri
     const { cancelGameLock } = await import('../locking/game-lock-manager');
     cancelGameLock(gameId);
     game.lockTime = undefined;
-    await PokerGame.findByIdAndUpdate(gameId, { lockTime: undefined });
+    // Note: lockTime cleared on the in-memory doc; persisted by the caller's game.save()
 
     // CRITICAL: Clear the notification queue and cancel any active notification
     const { clearQueue } = await import('../notifications/notification-queue-manager');
@@ -478,7 +478,7 @@ async function manageLockTimerAfterRemoval(game: PokerGameDocument, gameId: stri
     // Reset lockTime flag if 2+ human players remain
     const lockTime = new Date(Date.now() + POKER_GAME_CONFIG.AUTO_LOCK_DELAY_MS);
     game.lockTime = lockTime;
-    await PokerGame.findByIdAndUpdate(gameId, { lockTime });
+    // Note: lockTime set on the in-memory doc; persisted by the caller's game.save()
   }
 }
 

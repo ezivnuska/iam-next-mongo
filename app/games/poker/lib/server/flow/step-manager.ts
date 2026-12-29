@@ -228,6 +228,19 @@ export async function skipToWinner(gameId: string): Promise<void> {
   );
 }
 
+export function setStageEnd(game: PokerGameDocument): void {
+  game.stage = 5; // End
+  game.markModified('stage');
+  game.currentStep = {
+    stageNumber: 5,
+    stepNumber: 1,
+    stepId: 'stage_5_step_1',
+    startedAt: new Date(),
+    completedRequirements: [],
+  };
+  game.markModified('currentStep');
+}
+
 export async function executeStepAction(
   gameId: string,
   stepType: StepType
@@ -575,7 +588,7 @@ async function executeResetGame(gameId: string): Promise<number> {
   const { PokerGame } = await import('../../models/poker-game');
   const game = await PokerGame.findById(gameId);
 
-  if (game && game.winner && game.players.length >= 2) {
+  if (game && game.winner) {
     const { StageManager } = await import('./stage-manager');
     await StageManager.resetGameForNextRound(game);
   }
