@@ -435,6 +435,20 @@ export class StageManager {
         // This ensures clients clear all game state when restart is cancelled
         await PokerSocketEmitter.emitStateUpdate(gameToReset);
 
+        // If exactly 1 human remains without an AI opponent, add AI and start countdown
+        const remainingHumans = gameToReset.players.filter((p: Player) => !p.isAI);
+        const hasAI = gameToReset.players.some((p: Player) => p.isAI);
+        if (remainingHumans.length === 1 && !hasAI) {
+          const { addAIPlayerToGame } = await import('../ai/ai-player-manager');
+          await addAIPlayerToGame(gameId);
+          const withAI = await PokerGame.findById(gameId);
+          if (withAI) {
+            await PokerSocketEmitter.emitStateUpdate(withAI);
+            const { queueGameStartingNotification } = await import('../notifications/notification-queue-manager');
+            await queueGameStartingNotification(gameId);
+          }
+        }
+
         return; // Exit early - no restart
       }
 

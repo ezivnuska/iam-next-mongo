@@ -204,11 +204,7 @@ export async function handlePlayerJoin(
     const humanCount = (gameState.players as Player[]).filter((p: Player) => !p.isAI).length;
     const hasAI = (gameState.players as Player[]).some((p: Player) => p.isAI);
 
-    if (humanCount === 1) {
-      if (hasAI) {
-        const { removeAIPlayerFromGame } = await import('../ai/ai-player-manager');
-        await removeAIPlayerFromGame(gameId);
-      }
+    if (humanCount === 1 && !hasAI) {
       const { addAIPlayerToGame } = await import('../ai/ai-player-manager');
       await addAIPlayerToGame(gameId);
     } else if (humanCount >= 2 && hasAI) {

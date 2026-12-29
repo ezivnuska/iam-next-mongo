@@ -27,7 +27,7 @@ interface PlayerControlsBarProps {
 function PlayerControlsBar({ enabled, onActionTaken, message }: PlayerControlsBarProps) {
   const { players } = usePlayers();
   const { currentBet, actionTimer, currentPlayerIndex, stage, locked, winner } = useGameState();
-  const { placeBet, fold, setTurnTimerAction, clearTimerOptimistically, playSound, scheduleLeaveAfterRound } = usePokerActions();
+  const { placeBet, fold, setTurnTimerAction, clearTimerOptimistically, playSound, leaveGame } = usePokerActions();
   const { user } = useUser();
   const { isActionProcessing } = useProcessing();
 
@@ -170,8 +170,8 @@ function PlayerControlsBar({ enabled, onActionTaken, message }: PlayerControlsBa
           <Pot onClick={enabled ? handleGo : undefined} />
         ) : (
           <button
-            onClick={scheduleLeaveAfterRound}
-            className='text-[10px] text-white/30 hover:text-white/70 transition-colors shrink-0'
+            onClick={leaveGame}
+            className='text-xs text-white/60 hover:text-white transition-colors shrink-0 px-3 py-1.5 rounded-full ring-1 ring-white/20 hover:ring-white/50'
           >
             Leave
           </button>
