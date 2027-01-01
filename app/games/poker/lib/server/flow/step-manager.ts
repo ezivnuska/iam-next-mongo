@@ -388,18 +388,9 @@ async function executePostSmallBlind(gameId: string): Promise<number> {
   return 2000;
 }
 
-async function executePostBigBlind(gameId: string): Promise<number> {
-  // Both blinds are posted atomically in executePostSmallBlind — complete requirements inline.
-  await executeWithRetry(
-    async () => {
-      const g = await PokerGame.findById(gameId);
-      if (!g) throw new Error('Game not found');
-      return g;
-    },
-    async (g: PokerGameDocument) => {
-      completeRequirementsInline(g, [RequirementType.BLINDS_POSTED, RequirementType.NOTIFICATION_COMPLETE]);
-    }
-  ).catch(() => null);
+async function executePostBigBlind(_gameId: string): Promise<number> {
+  // Requirements were already committed in executePostSmallBlind's modifyFn.
+  // advanceFromDealStep (duration=0 fast path) skips areRequirementsMet, so no DB op needed.
   return 0;
 }
 
@@ -675,10 +666,11 @@ async function executeDetermineWinner(gameId: string): Promise<number> {
  * The !game.winner guard in both paths prevents double-reset.
  */
 async function executeResetGame(gameId: string): Promise<number> {
-  await completeRequirement(gameId, RequirementType.GAME_RESET);
-
-  const { PokerGame } = await import('../../models/poker-game');
-  const game = await PokerGame.findById(gameId);
+  // Fold completeRequirement + findById into one executeWithRetry — saves a second read.
+  const game = await executeWithRetry(
+    () => PokerGame.findById(gameId),
+    (g: PokerGameDocument) => { completeRequirementsInline(g, [RequirementType.GAME_RESET]); }
+  ).catch(() => null);
 
   // Only reset if the game is still locked (winner set, hand in progress).
   // If locked=false the round was already reset by the client signal or a prior
@@ -687,7 +679,7 @@ async function executeResetGame(gameId: string): Promise<number> {
     // Single-human games wait for the Play Again button — the client will emit
     // POKER_WINNER_NOTIFICATION_COMPLETE when ready, which calls resetGameForNextRound
     // directly. Auto-resetting here would bypass that gate.
-    const humanCount = game.players.filter((p: Player) => !p.isAI).length;
+    const humanCount = (game.players as Player[]).filter((p) => !p.isAI).length;
     if (humanCount === 1) return 0;
 
     const { StageManager } = await import('./stage-manager');
