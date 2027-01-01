@@ -546,6 +546,25 @@ async function executeBettingCycle(gameId: string): Promise<number> {
       currentPlayer.id
     );
 
+    // Mirror turn-handler.ts away-player handling for the first player of each
+    // betting round. startActionTimer defaults away players to 'fold', but they
+    // should check for free when there's no bet to call (Flop/Turn/River openers).
+    if (!currentPlayer.isAI && currentPlayer.isAway) {
+      const { getMaxBet } = await import('@/app/games/poker/lib/utils/betting-helpers');
+      const { setTurnTimerAction } = await import('../actions/poker-game-controller');
+      const playerBet = game.playerBets[game.currentPlayerIndex] || 0;
+      const currentBet = getMaxBet(game.playerBets) - playerBet;
+      const action = currentBet === 0 ? 'check' : 'fold';
+      await setTurnTimerAction(gameId, currentPlayer.id, action);
+      const { PokerSocketEmitter } = await import('@/app/games/lib/utils/socket-helper');
+      await PokerSocketEmitter.emitNotification({
+        notificationType: 'player_away',
+        category: 'info',
+        playerId: currentPlayer.id,
+        playerName: currentPlayer.username,
+      });
+    }
+
     if (currentPlayer.isAI) {
       const { executeAIActionIfReady } = await import('../ai/ai-player-manager');
       setTimeout(() => {
