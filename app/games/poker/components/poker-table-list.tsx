@@ -34,10 +34,22 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
   const { currentNotification } = useNotifications();
   const { gameId } = useViewers();
   const { user } = useUser();
-  const { playSound } = usePokerActions();
+  const { playSound, leaveGame } = usePokerActions();
   const { socket, isConnected } = useSocket();
 
   usePokerEventHandler(gameId);
+
+  const isOneHumanGame = useMemo(
+    () => players.filter(p => !p.isAI).length === 1,
+    [players]
+  );
+  const isOneHumanGameRef = useRef(isOneHumanGame);
+  useEffect(() => { isOneHumanGameRef.current = isOneHumanGame; }, [isOneHumanGame]);
+
+  const isUserInGame = useMemo(
+    () => players.some(p => p.id === user?.id),
+    [players, user]
+  );
 
   const isLandscape = useScreenOrientation() === 'landscape';
   const { showPlayerNotification, getPlayerNotification, clearAllPlayerNotifications } = usePlayerNotifications();
@@ -98,6 +110,8 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
   useEffect(() => {
     if (!winner || !socket || !gameId) return;
     const t = setTimeout(() => {
+      // Single-human game that received the live notification — Play Again button handles it.
+      if (isOneHumanGameRef.current && winnerNotificationSeenRef.current) return;
       const notif = currentNotificationRef.current;
       const isWinnerNotif =
         notif?.metadata?.notificationType === 'winner_determined' ||
@@ -142,13 +156,16 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
   // but no notification fires — without this gate the overlay would render
   // indefinitely with no dismiss path.
   const [winnerNotificationSeen, setWinnerNotificationSeen] = useState(false);
+  const winnerNotificationSeenRef = useRef(false);
   useEffect(() => {
     setWinnerNotificationSeen(false);
+    winnerNotificationSeenRef.current = false;
   }, [winner?.winnerId]);
   useEffect(() => {
     const type = currentNotification?.metadata?.notificationType;
     if (type === 'winner_determined' || type === 'game_tied') {
       setWinnerNotificationSeen(true);
+      winnerNotificationSeenRef.current = true;
       playSound('winner');
     }
   }, [currentNotification?.id, playSound]);
@@ -192,6 +209,32 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
     const t = setTimeout(() => setWinnerMessage(null), 3000);
     return () => clearTimeout(t);
   }, [winnerMessage]);
+
+  // pendingPlayAgain is set when a single-human game reaches the winner display.
+  // It persists until the round resets (winner cleared) so the button stays visible
+  // after the winner message pill auto-hides.
+  const [pendingPlayAgain, setPendingPlayAgain] = useState(false);
+  useEffect(() => {
+    if (winnerNotificationSeen && isOneHumanGame) setPendingPlayAgain(true);
+  }, [winnerNotificationSeen, isOneHumanGame]);
+  useEffect(() => {
+    if (!winner) setPendingPlayAgain(false);
+  }, [winner]);
+
+  // When a second human joins mid-winner-wait, unblock the server automatically.
+  useEffect(() => {
+    if (!pendingPlayAgain || isOneHumanGame || !winner || !socket || !gameId) return;
+    socket.emit(SOCKET_EVENTS.POKER_WINNER_NOTIFICATION_COMPLETE, { gameId });
+  }, [pendingPlayAgain, isOneHumanGame, winner, socket, gameId]);
+
+  const showPlayAgain = pendingPlayAgain && !!winner && isUserInGame;
+
+  const handlePlayAgain = useCallback(() => {
+    if (!socket || !gameId) return;
+    const userChips = players.find(p => p.id === user?.id)?.chipCount ?? 0;
+    socket.emit(SOCKET_EVENTS.POKER_WINNER_NOTIFICATION_COMPLETE, { gameId });
+    if (userChips === 0) leaveGame();
+  }, [socket, gameId, players, user, leaveGame]);
 
   const [blindMessage, setBlindMessage] = useState<string | null>(null);
   useEffect(() => {
@@ -291,6 +334,8 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
         showPlayerControls={showPlayerControls}
         isWaitingForStart={isWaitingForStart}
         onActionTaken={handleActionTaken}
+        showPlayAgain={showPlayAgain}
+        onPlayAgain={handlePlayAgain}
       />
 
       <GameTitleOverlay />

@@ -93,7 +93,9 @@ export function usePokerEventHandler(gameId: string | null) {
 
       const onComplete = isWinnerNotification ? () => {
         clearAllPlayerNotifications();
-        if (socket && gameId) {
+        // Single-human games wait for the Play Again button instead of auto-advancing.
+        const humanCount = playersRef.current.filter(p => !p.isAI).length;
+        if (humanCount !== 1 && socket && gameId) {
           socket.emit(SOCKET_EVENTS.POKER_WINNER_NOTIFICATION_COMPLETE, { gameId });
         }
       } : undefined;
