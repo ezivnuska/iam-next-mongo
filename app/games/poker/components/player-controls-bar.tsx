@@ -15,6 +15,7 @@ import { useTimerActionSync } from '@/app/games/poker/lib/hooks/use-timer-action
 import { POKER_GAME_CONFIG } from '@/app/games/poker/lib/config/poker-constants';
 import Pot from './pot';
 import MessagePill from './message-pill';
+import { usePlayerJoinAnnouncement } from '@/app/games/poker/lib/hooks/use-player-join-announcement';
 
 type PokerAction = 'all_in' | 'check' | 'call' | 'bet' | 'fold';
 
@@ -30,6 +31,7 @@ function PlayerControlsBar({ enabled, onActionTaken, message }: PlayerControlsBa
   const { placeBet, fold, setTurnTimerAction, clearTimerOptimistically, playSound } = usePokerActions();
   const { user } = useUser();
   const { isActionProcessing } = useProcessing();
+  const joinAnnouncement = usePlayerJoinAnnouncement();
 
   const hasBetToCall = currentBet !== undefined && currentBet > 0;
   const canCheck = currentBet === undefined || currentBet === 0;
@@ -166,8 +168,11 @@ function PlayerControlsBar({ enabled, onActionTaken, message }: PlayerControlsBa
           })}
         </div>
 
-        {isUserInGame && (
-          <Pot onClick={locked && !winner && enabled ? handleGo : undefined} />
+        {isUserInGame && locked && (
+          <Pot onClick={!winner && enabled ? handleGo : undefined} />
+        )}
+        {isUserInGame && !locked && (
+          <MessagePill message={joinAnnouncement ?? undefined} />
         )}
         <MessagePill message={message} />
       </div>
