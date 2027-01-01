@@ -1,5 +1,4 @@
 import {
-  initializeStepTracking,
   getCurrentStepInfo,
   executeStepAction,
   advanceToNextStep,
@@ -9,7 +8,7 @@ import {
   completeRequirement,
   executeAllInRunout,
 } from './step-manager';
-import { StepType, RequirementType, type GameStep } from './step-definitions';
+import { StepType, RequirementType, type GameStep, getStepDefinition } from './step-definitions';
 import { PokerGame } from '../../models/poker-game';
 
 // Prevents two concurrent tryAdvanceStep calls from both advancing the same step.
@@ -18,10 +17,10 @@ import { PokerGame } from '../../models/poker-game';
 const advanceInProgress = new Map<string, string>();
 
 export async function startStepFlow(gameId: string): Promise<void> {
-
-  await initializeStepTracking(gameId);
-
-  await executeCurrentStep(gameId);
+  // Pass the known first step directly — executePostSmallBlind initialises currentStep
+  // inline, so initializeStepTracking's separate read+write is no longer needed.
+  const firstStep = getStepDefinition('stage_0_step_1');
+  await executeCurrentStep(gameId, firstStep);
 }
 
 export async function executeCurrentStep(gameId: string, knownStep?: GameStep): Promise<void> {

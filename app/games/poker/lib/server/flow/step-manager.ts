@@ -358,6 +358,17 @@ async function executePostSmallBlind(gameId: string): Promise<number> {
       return g;
     },
     async (g: PokerGameDocument) => {
+      // Initialize step tracking inline — saves the separate initializeStepTracking round-trip.
+      if (!g.currentStep) {
+        g.currentStep = {
+          stageNumber: 0,
+          stepNumber: 1,
+          stepId: 'stage_0_step_1',
+          startedAt: new Date(),
+          completedRequirements: []
+        };
+        g.markModified('currentStep');
+      }
       const { placeSmallBlind, placeBigBlind } = await import('../actions/blinds-manager');
       ctx.sb = placeSmallBlind(g);
       ctx.bb = placeBigBlind(g);

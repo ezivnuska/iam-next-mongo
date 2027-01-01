@@ -62,10 +62,8 @@ export async function handleReadyForNextTurn(gameId: string, lockedGame?: PokerG
     const saved = await saveGameSafe(game, 'betting complete');
     if (!saved) return;
 
-    // Add a small buffer delay to ensure the last action notification has fully completed
-    // This gives clients time to process and display the notification before stage advances
-    await new Promise(resolve => setTimeout(resolve, 500));
-
+    // finalizeActionAndContinue already held the lock for PLAYER_ACTION_NOTIFICATION_DURATION_MS
+    // before calling here, so the last action notification has already completed.
     const { onBettingCycleComplete } = await import('../flow/step-orchestrator');
     await onBettingCycleComplete(gameId);
     return; // Step orchestrator handles all advancement logic now
