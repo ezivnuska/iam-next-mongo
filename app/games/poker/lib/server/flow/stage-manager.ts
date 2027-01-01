@@ -31,24 +31,30 @@ function applyRoundResetFields(game: PokerGameDocument, clearCards = true): void
   game.lockTime = undefined;
   game.stageStatus = undefined;
   game.stageCompletionChecks = undefined;
+  game.currentStep = {
+    stageNumber: 0,
+    stepNumber: 1,
+    stepId: 'stage_0_step_1',
+    startedAt: new Date(),
+    completedRequirements: [],
+  };
 }
 
-function markRoundResetModified(game: PokerGameDocument, full = false): void {
+function markRoundResetModified(game: PokerGameDocument): void {
   game.markModified('winner');
   game.markModified('stage');
   game.markModified('communalCards');
   game.markModified('playerBets');
+  game.markModified('currentPlayerIndex');
   game.markModified('pot');
   game.markModified('pots');
   game.markModified('actionHistory');
   game.markModified('players');
+  game.markModified('deck');
+  game.markModified('stages');
   game.markModified('stageStatus');
   game.markModified('stageCompletionChecks');
-  if (full) {
-    game.markModified('currentPlayerIndex');
-    game.markModified('deck');
-    game.markModified('stages');
-  }
+  game.markModified('currentStep');
 }
 
 export class StageManager {
@@ -479,7 +485,7 @@ export class StageManager {
         return;
       }
 
-      markRoundResetModified(gameToReset, true);
+      markRoundResetModified(gameToReset);
 
       let saveAttempts = 0;
       const MAX_SAVE_ATTEMPTS = 3;
@@ -499,7 +505,7 @@ export class StageManager {
               // Reapply all the reset changes to the fresh document
               applyRoundResetFields(freshGame, false);
               freshGame.players = gameToReset.players; // Keep the filtered players
-              markRoundResetModified(freshGame, true);
+              markRoundResetModified(freshGame);
               gameToReset = freshGame;
             } else {
               throw new Error('Game not found during retry');
