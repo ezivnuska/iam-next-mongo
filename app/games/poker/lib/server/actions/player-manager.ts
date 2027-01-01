@@ -333,7 +333,7 @@ export async function handlePlayerLeave(
           const { startActionTimer } = await import('../timers/poker-timer-controller');
           const { POKER_TIMERS } = await import('../../config/poker-constants');
           const { GameActionType } = await import('../../definitions/game-actions');
-          await startActionTimer(gameId, POKER_TIMERS.ACTION_DURATION_SECONDS, GameActionType.PLAYER_BET, nextPlayer.id);
+          await startActionTimer(gameId, POKER_TIMERS.ACTION_DURATION_SECONDS, GameActionType.PLAYER_BET, nextPlayer.id, gameState);
           if (nextPlayer.isAI) {
             const { executeAIActionIfReady } = await import('../ai/ai-player-manager');
             executeAIActionIfReady(gameId).catch(() => {});

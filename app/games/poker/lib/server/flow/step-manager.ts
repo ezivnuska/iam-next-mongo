@@ -617,7 +617,8 @@ async function executeBettingCycle(gameId: string): Promise<number> {
       gameId,
       POKER_TIMERS.ACTION_DURATION_SECONDS,
       GameActionType.PLAYER_BET,
-      currentPlayer.id
+      currentPlayer.id,
+      game
     );
 
     // Mirror turn-handler.ts away-player handling for the first player of each

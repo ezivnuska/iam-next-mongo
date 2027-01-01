@@ -12,9 +12,10 @@ export async function startActionTimer(
   gameId: string,
   duration: number = 10,
   actionType: GameActionType,
-  targetPlayerId?: string
+  targetPlayerId?: string,
+  existingGame?: { players: Player[]; actionTimer?: { currentActionIndex?: number } | null }
 ) {
-  const game = await PokerGame.findById(gameId);
+  const game = existingGame ?? await PokerGame.findById(gameId);
   if (!game) throw new Error('Game not found');
 
   const totalActions = 1 + game.players.length;

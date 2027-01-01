@@ -107,7 +107,8 @@ export async function handleReadyForNextTurn(gameId: string, lockedGame?: PokerG
       gameId,
       POKER_TIMERS.ACTION_DURATION_SECONDS,
       GameActionType.PLAYER_BET,
-      currentPlayer.id
+      currentPlayer.id,
+      game
     );
 
     // This gives them a chance to reconnect before timer expires

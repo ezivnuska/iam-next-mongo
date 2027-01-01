@@ -99,7 +99,7 @@ async function advanceFromDealStep(gameId: string, fromStepId: string): Promise<
   }
 }
 
-async function tryAdvanceStep(gameId: string, fromStepId?: string): Promise<void> {
+async function tryAdvanceStep(gameId: string, fromStepId?: string, knownRequirementsMet?: boolean): Promise<void> {
   // If fromStepId wasn't passed (e.g. called from onBettingCycleComplete), read it now.
   if (!fromStepId) {
     const game = await PokerGame.findById(gameId);
@@ -112,8 +112,10 @@ async function tryAdvanceStep(gameId: string, fromStepId?: string): Promise<void
   advanceInProgress.set(gameId, fromStepId);
 
   try {
-    const requirementsMet = await areRequirementsMet(gameId);
-    if (!requirementsMet) return;
+    if (!knownRequirementsMet) {
+      const requirementsMet = await areRequirementsMet(gameId);
+      if (!requirementsMet) return;
+    }
 
     const earlyCompletion = await checkEarlyCompletion(gameId);
     if (earlyCompletion) {
@@ -147,5 +149,6 @@ export async function onBettingCycleComplete(gameId: string): Promise<void> {
 
   await completeRequirement(gameId, RequirementType.ALL_PLAYERS_ACTED);
 
-  await tryAdvanceStep(gameId);
+  // Requirements are guaranteed met after completeRequirement — skip areRequirementsMet re-read.
+  await tryAdvanceStep(gameId, undefined, true);
 }
