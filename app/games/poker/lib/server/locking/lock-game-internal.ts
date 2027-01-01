@@ -88,12 +88,15 @@ export async function lockGameInternal(gameId: string) {
       const smallBlindPlayerChips = game.players[smallBlindPos]?.chipCount || 0;
       const bigBlindPlayerChips = game.players[bigBlindPos]?.chipCount || 0;
 
-      if (smallBlindPlayerChips < smallBlind || bigBlindPlayerChips < bigBlind) {
-        console.error(`[lockGameInternal] Insufficient chips - SB Player ${smallBlindPos}: ${smallBlindPlayerChips}/${smallBlind}, BB Player ${bigBlindPos}: ${bigBlindPlayerChips}/${bigBlind}`);
+      // Players with chips > 0 but < blind amount go all-in for the partial amount —
+      // blinds-manager handles this with Math.min(blind, chips). Only 0-chip players
+      // are truly unable to post, consistent with game-lock-manager.ts.
+      if (smallBlindPlayerChips === 0 || bigBlindPlayerChips === 0) {
+        console.error(`[lockGameInternal] Zero chips - SB Player ${smallBlindPos}: ${smallBlindPlayerChips}, BB Player ${bigBlindPos}: ${bigBlindPlayerChips}`);
         game.locked = false;
         game.processing = false;
         await game.save();
-        throw new Error(`Cannot start game - players do not have enough chips for blinds`);
+        throw new Error(`Cannot start game - players have zero chips`);
       }
 
       // Emit game locked event
