@@ -323,7 +323,11 @@ export async function executeStepAction(
       return await executeResetGame(gameId);
 
     default:
-      console.warn(`[StepManager] Unknown step type: ${stepType}`);
+      // Unhandled step type — release the lock so the game doesn't deadlock.
+      // This should never happen in production; it indicates a new StepType was added
+      // to the enum without a corresponding case here.
+      console.error(`[StepManager] Unhandled step type: ${stepType} — releasing lock`);
+      await PokerGame.findByIdAndUpdate(gameId, { locked: false, processing: false });
       return 0;
   }
 }
