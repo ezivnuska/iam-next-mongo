@@ -49,16 +49,32 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
     setActionTriggered(false);
   }, [currentPlayerIndex, stage]);
 
-  const showPlayerControls = locked && canPlayerAct && !actionTriggered && !winner && stage < GameStage.Showdown;
+  // Track which players have acted this betting round via direct socket events,
+  // bypassing the notification queue so AI slots shrink before the state update arrives.
+  const [actedPlayerIds, setActedPlayerIds] = useState<Set<string>>(new Set());
 
   useEffect(() => {
-    if (!socket || !user?.id) return;
-    const handleTimerAction = (payload: PokerNotificationPayload) => {
-      if (payload.timerTriggered && payload.playerId === user.id) setActionTriggered(true);
+    setActedPlayerIds(new Set());
+  }, [stage]);
+
+  useEffect(() => {
+    if (!socket) return;
+    const handler = (payload: PokerNotificationPayload) => {
+      if (payload.timerTriggered && payload.playerId === user?.id) setActionTriggered(true);
+      if (payload.category === 'action' && payload.playerId) {
+        setActedPlayerIds(prev => new Set([...prev, payload.playerId!]));
+        // Show badge from the raw socket event (same render cycle as actedPlayerIds update)
+        // so the slot shrink and badge appearance are batched into one render.
+        if (ACTION_TYPES.has(payload.notificationType)) {
+          showPlayerNotification({ playerId: payload.playerId, message: payload.notificationType, timestamp: Date.now(), duration: 2000 });
+        }
+      }
     };
-    socket.on(SOCKET_EVENTS.POKER_NOTIFICATION, handleTimerAction);
-    return () => { socket.off(SOCKET_EVENTS.POKER_NOTIFICATION, handleTimerAction); };
-  }, [socket, user?.id]);
+    socket.on(SOCKET_EVENTS.POKER_NOTIFICATION, handler);
+    return () => { socket.off(SOCKET_EVENTS.POKER_NOTIFICATION, handler); };
+  }, [socket, user?.id, showPlayerNotification]);
+
+  const showPlayerControls = locked && canPlayerAct && !actionTriggered && !winner && stage < GameStage.Showdown;
 
   const [showStaleModal, setShowStaleModal] = useState(false);
   const handleStaleReset = useCallback(() => window.location.reload(), []);
@@ -111,7 +127,7 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
     const { type, metadata } = currentNotification;
     if (type === 'action' && metadata?.playerId) {
       if (ACTION_TYPES.has(metadata.notificationType)) {
-        showPlayerNotification({ playerId: metadata.playerId, message: metadata.notificationType, timestamp: Date.now() });
+        showPlayerNotification({ playerId: metadata.playerId, message: metadata.notificationType, timestamp: Date.now(), duration: 2000 });
       } else if (process.env.NODE_ENV !== 'production') {
         console.warn('[Poker] Unknown action notification type:', metadata.notificationType);
       }
@@ -225,7 +241,9 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
     const actionType = slot.player.isAllIn
       ? null
       : getPlayerNotification(slot.player.id)?.message ?? null;
-    const isCurrentTurn = locked && currentPlayerIndex === slot.slotIndex;
+    const isCurrentTurn = locked && currentPlayerIndex === slot.slotIndex
+      && !actedPlayerIds.has(slot.player.id)
+      && !(isCurrentUser && actionTriggered);
     const humanRank = humanSlots.findIndex(s => s.type === 'player' && s.player.id === slot.player.id);
     const slotAlign = slot.player.isAI ? 'right' : humanRank === 0 ? 'left' : humanRank === humanSlots.length - 1 ? 'right' : 'center';
     const slotOrigin = slotAlign === 'left' ? 'left top' : slotAlign === 'right' ? 'right top' : 'center top';
@@ -250,7 +268,7 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
         />
       </div>
     );
-  }), [slots, humanSlots, user?.id, dealerButtonPosition, winningIds, cardsDealt, getPlayerNotification, winnerMessage, locked, currentPlayerIndex, players.length]);
+  }), [slots, humanSlots, user?.id, dealerButtonPosition, winningIds, cardsDealt, getPlayerNotification, winnerMessage, locked, currentPlayerIndex, players.length, actionTriggered, actedPlayerIds]);
 
   return (
     <div

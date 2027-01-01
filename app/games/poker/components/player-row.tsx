@@ -1,7 +1,7 @@
 'use client';
 
 import clsx from 'clsx';
-import { useMemo } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import {
   ChevronDoubleUpIcon,
   CheckIcon,
@@ -69,7 +69,7 @@ export default function PlayerRow({
   const hasRealCards = player.hand.length > 0;
 
   const showHand = (isCurrentUser && locked && cardsDealt && hasRealCards && (!winner || showResult))
-    || (!isCurrentUser && locked && cardsDealt)
+    || (!isCurrentUser && locked && cardsDealt && (!winner || showResult))
     || (revealHand && hasRealCards);
 
   const handCards = faceUp ? player.hand : HIDDEN_HAND;
@@ -79,10 +79,43 @@ export default function PlayerRow({
     : align === 'right' ? 'bottom-0 left-0'
     : 'bottom-0 left-1/2';
 
+  const [displayActionBadge, setDisplayActionBadge] = useState(actionBadge);
+  const [isBadgeExiting, setIsBadgeExiting] = useState(false);
+
+  useEffect(() => {
+    if (actionBadge) {
+      setDisplayActionBadge(actionBadge);
+      setIsBadgeExiting(false);
+      return;
+    }
+    setIsBadgeExiting(true);
+    const t = setTimeout(() => { setDisplayActionBadge(null); setIsBadgeExiting(false); }, 300);
+    return () => clearTimeout(t);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [actionBadge]);
+
   const dealDelays = useMemo(() => {
     if (!cardsDealt || revealHand) return undefined;
     return [0, 1].map(i => (i * players.length + seatIndex) * DEAL_INTERVAL_MS);
   }, [cardsDealt, revealHand, players.length, seatIndex]);
+
+  const [handVisible, setHandVisible] = useState(showHand);
+  const [isHandExiting, setIsHandExiting] = useState(false);
+
+  useEffect(() => {
+    if (showHand) {
+      setHandVisible(true);
+      setIsHandExiting(false);
+    }
+  }, [showHand]);
+
+  useEffect(() => {
+    if (showHand) return;
+    setIsHandExiting(true);
+    const t = setTimeout(() => { setHandVisible(false); setIsHandExiting(false); }, DEAL_ANIMATION_MS);
+    return () => clearTimeout(t);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showHand]);
 
   return (
     <div className={clsx(
@@ -109,8 +142,8 @@ export default function PlayerRow({
         locked ? 'opacity-100' : 'opacity-60',
       )}>
         <div className={clsx('flex flex-1 items-center', align === 'left' ? 'justify-start' : align === 'right' ? 'justify-end' : 'justify-center')}>
-          {showHand ? (
-            <div className={handScale}>
+          {(handVisible || isHandExiting) ? (
+            <div className={clsx(handScale, 'transition-[opacity,transform] duration-300', isHandExiting && 'opacity-0 -translate-y-2')}>
               <Hand
                 cards={handCards}
                 hidden={!faceUp}
@@ -124,10 +157,10 @@ export default function PlayerRow({
         </div>
 
         <span
-          className={clsx('absolute w-9 h-9 rounded-full ring-1 flex items-center justify-center transition-all duration-300', actionBadgePos, actionBadge?.badge)}
-          style={{ transform: `${align === 'left' ? 'translate(50%, 50%)' : 'translate(-50%, 50%)'} scale(${actionBadge ? 1 : 0})`, opacity: actionBadge ? 1 : 0 }}
+          className={clsx('absolute w-9 h-9 rounded-full ring-1 flex items-center justify-center transition-all duration-300', actionBadgePos, displayActionBadge?.badge)}
+          style={{ transform: `${align === 'left' ? 'translate(50%, 50%)' : 'translate(-50%, 50%)'} scale(${displayActionBadge && !isBadgeExiting ? 1 : 0})`, opacity: displayActionBadge && !isBadgeExiting ? 1 : 0 }}
         >
-          {actionBadge && <actionBadge.icon className='size-5' />}
+          {displayActionBadge && <displayActionBadge.icon className='size-5' />}
         </span>
       </div>
     </div>
