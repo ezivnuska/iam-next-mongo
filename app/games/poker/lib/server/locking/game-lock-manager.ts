@@ -22,6 +22,24 @@ async function initializeGameAtLock(gameId: string): Promise<void> {
           return;
         }
 
+        // Remove away human players before starting the new round.
+        const awayHumans = gameToLock.players.filter((p: Player) => !p.isAI && p.isAway);
+        if (awayHumans.length > 0) {
+          gameToLock.players = gameToLock.players.filter((p: Player) => p.isAI || !p.isAway);
+          gameToLock.markModified('players');
+          await gameToLock.save();
+
+          const { PokerSocketEmitter } = await import('@/app/games/lib/utils/socket-helper');
+          for (const p of awayHumans) {
+            await PokerSocketEmitter.emitPlayerLeft({
+              playerId: p.id,
+              players: gameToLock.players,
+              playerCount: gameToLock.players.filter((pl: Player) => !pl.isAI).length,
+              actionHistory: [],
+            });
+          }
+        }
+
         // CRITICAL: Check if we have enough players before locking
         // A player may have left during the countdown timer, so we need to verify
         if (gameToLock.players.length < 2) {
