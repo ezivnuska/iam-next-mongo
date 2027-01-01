@@ -388,6 +388,8 @@ export interface PokerCardsDealtPayload {
 	players?: PokerPlayer[]
 	currentPlayerIndex?: number
 	stages?: unknown[]
+	pot?: PokerBet[]
+	playerBets?: number[]
 }
 
 export interface PokerRoundCompletePayload {

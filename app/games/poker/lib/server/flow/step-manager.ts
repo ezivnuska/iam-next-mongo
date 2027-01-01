@@ -457,9 +457,12 @@ async function executeDealFlop(gameId: string): Promise<number> {
       const { dealCommunalCards } = await import('./poker-dealer');
       const { StageManager } = await import('./stage-manager');
 
+      const { initializeBets } = await import('@/app/games/poker/lib/utils/betting-helpers');
       dealCommunalCards(g.deck, g.communalCards, 3);
       g.markModified('deck');
       g.markModified('communalCards');
+      g.playerBets = initializeBets(g.players.length);
+      g.markModified('playerBets');
 
       g.currentPlayerIndex = StageManager.shouldAutoAdvance(g)
         ? -1
@@ -479,6 +482,8 @@ async function executeDealFlop(gameId: string): Promise<number> {
     players: game.players,
     deckCount: game.deck.length,
     currentPlayerIndex: game.currentPlayerIndex,
+    pot: game.pot,
+    playerBets: [...game.playerBets],
   });
 
   return 0;
@@ -495,9 +500,12 @@ async function executeDealTurn(gameId: string): Promise<number> {
       const { dealCommunalCards } = await import('./poker-dealer');
       const { StageManager } = await import('./stage-manager');
 
+      const { initializeBets } = await import('@/app/games/poker/lib/utils/betting-helpers');
       dealCommunalCards(g.deck, g.communalCards, 1);
       g.markModified('deck');
       g.markModified('communalCards');
+      g.playerBets = initializeBets(g.players.length);
+      g.markModified('playerBets');
 
       g.currentPlayerIndex = StageManager.shouldAutoAdvance(g)
         ? -1
@@ -517,6 +525,8 @@ async function executeDealTurn(gameId: string): Promise<number> {
     players: game.players,
     deckCount: game.deck.length,
     currentPlayerIndex: game.currentPlayerIndex,
+    pot: game.pot,
+    playerBets: [...game.playerBets],
   });
 
   return 0;
@@ -533,9 +543,12 @@ async function executeDealRiver(gameId: string): Promise<number> {
       const { dealCommunalCards } = await import('./poker-dealer');
       const { StageManager } = await import('./stage-manager');
 
+      const { initializeBets } = await import('@/app/games/poker/lib/utils/betting-helpers');
       dealCommunalCards(g.deck, g.communalCards, 1);
       g.markModified('deck');
       g.markModified('communalCards');
+      g.playerBets = initializeBets(g.players.length);
+      g.markModified('playerBets');
 
       g.currentPlayerIndex = StageManager.shouldAutoAdvance(g)
         ? -1
@@ -555,6 +568,8 @@ async function executeDealRiver(gameId: string): Promise<number> {
     players: game.players,
     deckCount: game.deck.length,
     currentPlayerIndex: game.currentPlayerIndex,
+    pot: game.pot,
+    playerBets: [...game.playerBets],
   });
 
   return 0;
@@ -584,10 +599,12 @@ async function executeBettingCycle(gameId: string): Promise<number> {
   if (!game) return 0;
 
   const { PokerSocketEmitter } = await import('@/app/games/lib/utils/socket-helper');
-  // Skip state update when an all-in runout is about to follow — executeAllInRunout
-  // will emit POKER_CARDS_DEALT with the authoritative state moments later.
+  // Stages 1-3: playerBets reset + currentPlayerIndex were already sent inside emitCardsDealt
+  // from the preceding deal step — no full state update needed here.
+  // Stage 0 (pre-flop): no preceding deal-step emit covers the betting state, so sync now.
+  // All-in runout: executeAllInRunout emits POKER_CARDS_DEALT with authoritative state shortly.
   const isRunout = game.currentPlayerIndex === -1 && game.communalCards.length < 5;
-  if (!isRunout) {
+  if (!isRunout && game.stage === 0) {
     await PokerSocketEmitter.emitStateUpdate(game.toObject());
   }
 

@@ -94,6 +94,7 @@ export class PokerSocketEmitter {
   static async emitCardsDealt(payload: {
     stage: number; communalCards: PokerCard[]; deckCount: number;
     players?: PokerPlayer[]; currentPlayerIndex?: number;
+    pot?: PokerBet[]; playerBets?: number[];
   }) {
     await emitViaAPI(SOCKET_EVENTS.POKER_CARDS_DEALT, {
       ...payload,

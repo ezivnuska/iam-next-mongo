@@ -233,7 +233,8 @@ export const createCardsDealtHandler = (
   updateStageState: (stage: number, communalCards: Card[], currentPlayerIndex?: number, stages?: GameStageProps[]) => void,
   updatePlayers: (players: Player[]) => void,
   userId?: string,
-  getCurrentPlayers?: () => Player[]
+  getCurrentPlayers?: () => Player[],
+  updateBettingState?: (pot: Bet[], playerBets: number[], currentPlayerIndex?: number) => void
 ) => {
   return (payload: PokerCardsDealtPayload) => {
     if (payload.players) {
@@ -252,6 +253,12 @@ export const createCardsDealtHandler = (
       payload.currentPlayerIndex,
       payload.stages as GameStageProps[] | undefined
     );
+
+    // When the deal step includes a bet reset (flop/turn/river), apply it now so clients
+    // don't see stale bets from the previous betting round waiting for emitStateUpdate.
+    if (updateBettingState && payload.pot !== undefined && payload.playerBets !== undefined) {
+      updateBettingState(payload.pot, payload.playerBets);
+    }
   };
 };
 
