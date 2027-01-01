@@ -555,7 +555,12 @@ async function executeBettingCycle(gameId: string): Promise<number> {
   if (!game) return 0;
 
   const { PokerSocketEmitter } = await import('@/app/games/lib/utils/socket-helper');
-  await PokerSocketEmitter.emitStateUpdate(game.toObject());
+  // Skip state update when an all-in runout is about to follow — executeAllInRunout
+  // will emit POKER_CARDS_DEALT with the authoritative state moments later.
+  const isRunout = game.currentPlayerIndex === -1 && game.communalCards.length < 5;
+  if (!isRunout) {
+    await PokerSocketEmitter.emitStateUpdate(game.toObject());
+  }
 
   const { startActionTimer } = await import('../timers/poker-timer-controller');
   const { GameActionType } = await import('../../definitions/game-actions');
