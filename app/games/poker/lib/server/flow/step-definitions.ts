@@ -21,7 +21,7 @@ export enum RequirementType {
 
 export interface StepRequirement {
   type: RequirementType;
-  duration?: number;  // For timed requirements (ms)
+  duration?: number;
 }
 
 export interface GameStep {
@@ -30,12 +30,13 @@ export interface GameStep {
   stepType: StepType;
   description: string;
   requirements: StepRequirement[];
-  duration?: number;  // Expected duration for the step
+  duration?: number;
 }
 
 export interface GameStage {
   stageNumber: number;
-  steps: GameStep[];
+  dealerPhase: GameStep[];
+  playerPhase: GameStep[];
 }
 
 import { POKER_GAME_CONFIG, POKER_TIMERS } from '../../config/poker-constants';
@@ -47,7 +48,7 @@ export const GAME_STAGES: GameStage[] = [
   // STAGE 0: PRE-FLOP
   {
     stageNumber: 0,
-    steps: [
+    dealerPhase: [
       {
         stepId: 'stage_0_step_1',
         stepNumber: 1,
@@ -81,6 +82,8 @@ export const GAME_STAGES: GameStage[] = [
           { type: RequirementType.NOTIFICATION_COMPLETE, duration: ACTION_NOTIFICATION_DURATION }
         ]
       },
+    ],
+    playerPhase: [
       {
         stepId: 'stage_0_step_4',
         stepNumber: 4,
@@ -96,7 +99,7 @@ export const GAME_STAGES: GameStage[] = [
   // STAGE 1: FLOP
   {
     stageNumber: 1,
-    steps: [
+    dealerPhase: [
       {
         stepId: 'stage_1_step_1',
         stepNumber: 1,
@@ -108,6 +111,8 @@ export const GAME_STAGES: GameStage[] = [
           { type: RequirementType.NOTIFICATION_COMPLETE, duration: ACTION_NOTIFICATION_DURATION }
         ]
       },
+    ],
+    playerPhase: [
       {
         stepId: 'stage_1_step_2',
         stepNumber: 2,
@@ -123,7 +128,7 @@ export const GAME_STAGES: GameStage[] = [
   // STAGE 2: TURN
   {
     stageNumber: 2,
-    steps: [
+    dealerPhase: [
       {
         stepId: 'stage_2_step_1',
         stepNumber: 1,
@@ -135,6 +140,8 @@ export const GAME_STAGES: GameStage[] = [
           { type: RequirementType.NOTIFICATION_COMPLETE, duration: ACTION_NOTIFICATION_DURATION }
         ]
       },
+    ],
+    playerPhase: [
       {
         stepId: 'stage_2_step_2',
         stepNumber: 2,
@@ -150,7 +157,7 @@ export const GAME_STAGES: GameStage[] = [
   // STAGE 3: RIVER
   {
     stageNumber: 3,
-    steps: [
+    dealerPhase: [
       {
         stepId: 'stage_3_step_1',
         stepNumber: 1,
@@ -162,6 +169,8 @@ export const GAME_STAGES: GameStage[] = [
           { type: RequirementType.NOTIFICATION_COMPLETE, duration: ACTION_NOTIFICATION_DURATION }
         ]
       },
+    ],
+    playerPhase: [
       {
         stepId: 'stage_3_step_2',
         stepNumber: 2,
@@ -177,7 +186,7 @@ export const GAME_STAGES: GameStage[] = [
   // STAGE 4: SHOWDOWN
   {
     stageNumber: 4,
-    steps: [
+    dealerPhase: [
       {
         stepId: 'stage_4_step_1',
         stepNumber: 1,
@@ -189,13 +198,14 @@ export const GAME_STAGES: GameStage[] = [
           { type: RequirementType.NOTIFICATION_COMPLETE, duration: WINNER_NOTIFICATION_DURATION }
         ]
       }
-    ]
+    ],
+    playerPhase: []
   },
 
   // STAGE 5: GAME END
   {
     stageNumber: 5,
-    steps: [
+    dealerPhase: [
       {
         stepId: 'stage_5_step_1',
         stepNumber: 1,
@@ -205,9 +215,24 @@ export const GAME_STAGES: GameStage[] = [
           { type: RequirementType.GAME_RESET }
         ]
       }
-    ]
+    ],
+    playerPhase: []
   }
 ];
+
+/** All steps in a stage in execution order (dealer phase first, then player phase). */
+export function getAllSteps(stage: GameStage): GameStep[] {
+  return [...stage.dealerPhase, ...stage.playerPhase];
+}
+
+/** Which phase a step belongs to, identified by stepId. */
+export function getStepPhase(stepId: string): 'dealer' | 'player' | undefined {
+  for (const stage of GAME_STAGES) {
+    if (stage.dealerPhase.some(s => s.stepId === stepId)) return 'dealer';
+    if (stage.playerPhase.some(s => s.stepId === stepId)) return 'player';
+  }
+  return undefined;
+}
 
 export function getStageDefinition(stageNumber: number): GameStage | undefined {
   return GAME_STAGES.find(stage => stage.stageNumber === stageNumber);
@@ -215,7 +240,7 @@ export function getStageDefinition(stageNumber: number): GameStage | undefined {
 
 export function getStepDefinition(stepId: string): GameStep | undefined {
   for (const stage of GAME_STAGES) {
-    const step = stage.steps.find(s => s.stepId === stepId);
+    const step = getAllSteps(stage).find(s => s.stepId === stepId);
     if (step) return step;
   }
   return undefined;
@@ -224,14 +249,14 @@ export function getStepDefinition(stepId: string): GameStep | undefined {
 export function getCurrentStep(stageNumber: number, stepNumber: number): GameStep | undefined {
   const stage = getStageDefinition(stageNumber);
   if (!stage) return undefined;
-  return stage.steps.find(s => s.stepNumber === stepNumber);
+  return getAllSteps(stage).find(s => s.stepNumber === stepNumber);
 }
 
 export function getNextStep(currentStageNumber: number, currentStepNumber: number): { stage: number; step: number; stepId: string } | null {
   const currentStage = getStageDefinition(currentStageNumber);
   if (!currentStage) return null;
 
-  const nextStepInStage = currentStage.steps.find(s => s.stepNumber === currentStepNumber + 1);
+  const nextStepInStage = getAllSteps(currentStage).find(s => s.stepNumber === currentStepNumber + 1);
   if (nextStepInStage) {
     return {
       stage: currentStageNumber,
@@ -241,19 +266,23 @@ export function getNextStep(currentStageNumber: number, currentStepNumber: numbe
   }
 
   const nextStage = getStageDefinition(currentStageNumber + 1);
-  if (nextStage && nextStage.steps.length > 0) {
-    return {
-      stage: nextStage.stageNumber,
-      step: nextStage.steps[0].stepNumber,
-      stepId: nextStage.steps[0].stepId
-    };
+  if (nextStage) {
+    const firstStep = getAllSteps(nextStage)[0];
+    if (firstStep) {
+      return {
+        stage: nextStage.stageNumber,
+        step: firstStep.stepNumber,
+        stepId: firstStep.stepId
+      };
+    }
   }
 
-  return null; // No more steps
+  return null;
 }
 
 export function isLastStepInStage(stageNumber: number, stepNumber: number): boolean {
   const stage = getStageDefinition(stageNumber);
   if (!stage) return false;
-  return stepNumber === stage.steps.length;
+  const steps = getAllSteps(stage);
+  return stepNumber === steps[steps.length - 1]?.stepNumber;
 }
