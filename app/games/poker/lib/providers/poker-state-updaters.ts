@@ -15,6 +15,7 @@ export interface StateSetters {
   setWinner: (winner?: PokerWinner) => void;
   setActionHistory: (history: unknown[]) => void;
   setActionTimer: (timer?: SerializedActionTimer) => void;
+  setCurrentStepId: (stepId: string | undefined) => void;
 }
 
 export const createResetGameState = (setters: StateSetters) => {
@@ -32,6 +33,7 @@ export const createResetGameState = (setters: StateSetters) => {
     setters.setWinner(undefined);
     setters.setActionHistory([]);
     setters.setActionTimer(undefined);
+    setters.setCurrentStepId(undefined);
   };
 };
 
@@ -53,7 +55,8 @@ export const createUpdateGameState = (
   updateGameStatus: (locked: boolean, winner?: PokerWinner) => void,
   setActionHistory: (history: unknown[]) => void,
   setActionTimer: (timer?: SerializedActionTimer) => void,
-  setDealerButtonPosition: (position: number) => void
+  setDealerButtonPosition: (position: number) => void,
+  setCurrentStepId: (stepId: string | undefined) => void
 ) => {
   return (state: PokerStateUpdatePayload) => {
     if (state._id) {
@@ -76,5 +79,6 @@ export const createUpdateGameState = (
     if (state.dealerButtonPosition !== undefined) {
       setDealerButtonPosition(state.dealerButtonPosition);
     }
+    setCurrentStepId(state.currentStepId);
   };
 };

@@ -25,6 +25,7 @@ export interface GameStateContextValue {
   isLoading: boolean;
   canPlayerAct: boolean; // True only when it's player's turn AND all notifications have completed
   leaveAfterRound: boolean;
+  currentPhase: 'dealer' | 'player' | null;
 }
 
 export interface PotContextValue {

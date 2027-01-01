@@ -225,14 +225,7 @@ export function getAllSteps(stage: GameStage): GameStep[] {
   return [...stage.dealerPhase, ...stage.playerPhase];
 }
 
-/** Which phase a step belongs to, identified by stepId. */
-export function getStepPhase(stepId: string): 'dealer' | 'player' | undefined {
-  for (const stage of GAME_STAGES) {
-    if (stage.dealerPhase.some(s => s.stepId === stepId)) return 'dealer';
-    if (stage.playerPhase.some(s => s.stepId === stepId)) return 'player';
-  }
-  return undefined;
-}
+export { getStepPhase } from '../../utils/phase-utils';
 
 export function getStageDefinition(stageNumber: number): GameStage | undefined {
   return GAME_STAGES.find(stage => stage.stageNumber === stageNumber);

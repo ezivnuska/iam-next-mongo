@@ -9,7 +9,7 @@ import TimerRing from './timer-ring';
 function GameStatusCircle({ onClick }: { onClick?: () => void }) {
   const { potTotal } = usePot();
   const { currentNotification } = useNotifications();
-  const { locked, actionTimer } = useGameState();
+  const { locked, actionTimer, currentPhase } = useGameState();
   const timerPercent = useActionTimerPercentage(actionTimer);
 
   const winner = useGameState().winner;
@@ -24,7 +24,7 @@ function GameStatusCircle({ onClick }: { onClick?: () => void }) {
   if (!isMidHand && !isCountdown) return null;
 
   return (
-    <TimerRing timerPercent={activePercent} onClick={isMidHand ? onClick : undefined}>
+    <TimerRing timerPercent={activePercent} onClick={isMidHand ? onClick : undefined} phase={currentPhase}>
       {isMidHand && potTotal > 0 ? (
         <span className='text-2xl font-bold text-white'>${potTotal}</span>
       ) : null}

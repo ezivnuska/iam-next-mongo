@@ -310,6 +310,7 @@ export interface PokerStateUpdatePayload {
 	actionHistory?: unknown[]
 	actionTimer?: unknown
 	autoAdvanceMode?: boolean
+	currentStepId?: string
 }
 
 export interface PokerGameDeletedPayload {

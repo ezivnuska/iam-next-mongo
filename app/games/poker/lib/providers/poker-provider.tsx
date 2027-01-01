@@ -7,6 +7,7 @@ import { useUser } from '@/app/lib/providers/user-provider';
 import { SOCKET_EVENTS } from '@/app/lib/socket/events';
 import type { PokerStateUpdatePayload } from '@/app/lib/socket/events';
 import { calculateCurrentBet } from '@/app/games/poker/lib/utils/betting-helpers';
+import { getStepPhase } from '@/app/games/poker/lib/utils/phase-utils';
 
 import {
   GameStateContext,
@@ -74,6 +75,7 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
 
   const [actionTimer, setActionTimer] = useState<SerializedActionTimer | undefined>();
   const [actionHistory, setActionHistory] = useState<unknown[]>([]);
+  const [currentStepId, setCurrentStepId] = useState<string | undefined>();
   const [isLoading, setIsLoading] = useState(true);
 
   const [isActionProcessing, setIsActionProcessing] = useState(false);
@@ -140,6 +142,7 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
       setWinner,
       setActionHistory,
       setActionTimer,
+      setCurrentStepId,
     })();
     resetNotifications();
     resetCoordinator();
@@ -193,7 +196,8 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
         updateGameStatus,
         setActionHistory,
         setActionTimer,
-        setDealerButtonPosition
+        setDealerButtonPosition,
+        setCurrentStepId
       )(state);
     },
     [updateBettingState, updateStageState, updateGameStatus]
@@ -416,6 +420,11 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     setCommunalCards,
   });
 
+  const currentPhase = useMemo(
+    () => (locked && !winner ? getStepPhase(currentStepId) : null),
+    [locked, winner, currentStepId]
+  );
+
   const gameStateValue = useMemo(() => ({
     stage,
     stages: gameStages,
@@ -431,7 +440,8 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     isLoading,
     canPlayerAct,
     leaveAfterRound,
-  }), [stage, gameStages, locked, currentPlayerIndex, dealerButtonPosition, currentBet, playerBets, communalCards, winner, actionTimer, actionHistory, isLoading, canPlayerAct, leaveAfterRound]);
+    currentPhase,
+  }), [stage, gameStages, locked, currentPlayerIndex, dealerButtonPosition, currentBet, playerBets, communalCards, winner, actionTimer, actionHistory, isLoading, canPlayerAct, leaveAfterRound, currentPhase]);
 
   const potValue = useMemo(() => {
     const { potTotal, playerContributions } = pot.reduce(

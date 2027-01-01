@@ -20,6 +20,7 @@ export interface SerializedGame {
   actionHistory: SerializedGameActionHistory[];
   winner?: WinnerInfo;
   actionTimer?: SerializedActionTimer;
+  currentStepId?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -31,10 +32,13 @@ export function serializeGame(game: RawGame): SerializedGame {
     ? game.toObject()
     : (game as unknown as Record<string, unknown>);
 
+  const currentStep = obj.currentStep as { stepId?: string } | undefined;
+
   return {
     ...obj,
     _id: (obj._id as { toString(): string }).toString(),
     lockTime: obj.lockTime ? (obj.lockTime as Date).toISOString() : undefined,
+    currentStepId: currentStep?.stepId,
     createdAt: (obj.createdAt as Date)?.toISOString?.() ?? (obj.createdAt as string),
     updatedAt: (obj.updatedAt as Date)?.toISOString?.() ?? (obj.updatedAt as string),
     actionHistory: ((obj.actionHistory as Array<{ timestamp?: Date } & Record<string, unknown>>) ?? []).map((action) => ({
