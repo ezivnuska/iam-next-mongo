@@ -110,8 +110,8 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
   useEffect(() => {
     if (!winner || !socket || !gameId) return;
     const t = setTimeout(() => {
-      // Single-human game that received the live notification — Play Again button handles it.
-      if (isOneHumanGameRef.current && winnerNotificationSeenRef.current) return;
+      // Single-human games always use the Play Again button — never auto-emit.
+      if (isOneHumanGameRef.current) return;
       const notif = currentNotificationRef.current;
       const isWinnerNotif =
         notif?.metadata?.notificationType === 'winner_determined' ||
@@ -217,12 +217,13 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
   // after the winner message pill auto-hides.
   const [pendingPlayAgain, setPendingPlayAgain] = useState(false);
   useEffect(() => {
-    if (!winnerNotificationSeen || !isOneHumanGame) return;
+    // hadWinner persists after winnerNotificationSeen resets (winner state update clears it).
+    if (!hadWinner || !isOneHumanGame) return;
     const type = currentNotification?.metadata?.notificationType;
     if (type !== 'winner_determined' && type !== 'game_tied') {
       setPendingPlayAgain(true);
     }
-  }, [winnerNotificationSeen, isOneHumanGame, currentNotification?.id]);
+  }, [hadWinner, isOneHumanGame, currentNotification?.id]);
   useEffect(() => {
     if (!winner) setPendingPlayAgain(false);
   }, [winner]);
