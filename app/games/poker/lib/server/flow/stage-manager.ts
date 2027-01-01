@@ -328,17 +328,8 @@ export class StageManager {
     // Use findByIdAndUpdate to avoid VersionError from concurrent saves between fetch and here
     const newDealerPos = ((game.dealerButtonPosition || 0) + 1) % game.players.length;
     await PokerGame.findByIdAndUpdate(gameId, {
-      $set: { dealerButtonPosition: newDealerPos, locked: false },
+      $set: { dealerButtonPosition: newDealerPos },
     });
-
-    // Process any queued players now that the game is unlocked
-    try {
-      const { processQueuedPlayers } = await import('../actions/poker-game-controller');
-      await processQueuedPlayers(String(game._id));
-    } catch (queueError) {
-      console.error('[StageManager] Failed to process queued players:', queueError);
-      // Don't fail game completion if queue processing fails
-    }
 
     try {
       const { clearActionTimer } = await import('../timers/poker-timer-controller');
@@ -487,6 +478,9 @@ export class StageManager {
         return;
       }
 
+      // Release the lock atomically with the full reset — keeps the game locked until
+      // all reset fields are committed so no concurrent operation sees a partial state.
+      gameToReset.locked = false;
       markRoundResetModified(gameToReset);
 
       let saveAttempts = 0;
@@ -507,6 +501,7 @@ export class StageManager {
               // Reapply all the reset changes to the fresh document
               applyRoundResetFields(freshGame, false);
               freshGame.players = gameToReset.players; // Keep the filtered players
+              freshGame.locked = false;
               markRoundResetModified(freshGame);
               gameToReset = freshGame;
             } else {
@@ -525,6 +520,16 @@ export class StageManager {
       // Emit full state update to sync all reset fields with clients
       // This ensures clients clear communal cards, hands, pot, etc. BEFORE game_starting notification
       await PokerSocketEmitter.emitStateUpdate(savedGame);
+
+      // Process queued players now that the game is unlocked and the reset is committed.
+      // Moved here (after save) so processQueuedPlayers sees locked=false and the correct
+      // reset state, eliminating the race where a queued join could race the reset save.
+      try {
+        const { processQueuedPlayers } = await import('../actions/poker-game-controller');
+        await processQueuedPlayers(gameId);
+      } catch (queueError) {
+        console.error('[StageManager] Failed to process queued players:', queueError);
+      }
 
       // Auto-start for any number of human players — the "Leave after game" and "Sit out"
       // buttons provide exit paths without requiring a manual Play click between rounds.
