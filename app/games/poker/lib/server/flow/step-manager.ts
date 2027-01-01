@@ -477,7 +477,7 @@ async function executeDealFlop(gameId: string): Promise<number> {
 
   await completeRequirements(gameId, [RequirementType.CARDS_DEALT, RequirementType.NOTIFICATION_COMPLETE]);
 
-  return POKER_TIMERS.PLAYER_ACTION_NOTIFICATION_DURATION_MS;
+  return POKER_TIMERS.STREET_TRANSITION_DELAY_MS;
 }
 
 async function executeDealTurn(gameId: string): Promise<number> {
@@ -515,7 +515,7 @@ async function executeDealTurn(gameId: string): Promise<number> {
 
   await completeRequirements(gameId, [RequirementType.CARDS_DEALT, RequirementType.NOTIFICATION_COMPLETE]);
 
-  return POKER_TIMERS.PLAYER_ACTION_NOTIFICATION_DURATION_MS;
+  return POKER_TIMERS.STREET_TRANSITION_DELAY_MS;
 }
 
 async function executeDealRiver(gameId: string): Promise<number> {
@@ -553,7 +553,7 @@ async function executeDealRiver(gameId: string): Promise<number> {
 
   await completeRequirements(gameId, [RequirementType.CARDS_DEALT, RequirementType.NOTIFICATION_COMPLETE]);
 
-  return POKER_TIMERS.PLAYER_ACTION_NOTIFICATION_DURATION_MS;
+  return POKER_TIMERS.STREET_TRANSITION_DELAY_MS;
 }
 
 async function executeBettingCycle(gameId: string): Promise<number> {
