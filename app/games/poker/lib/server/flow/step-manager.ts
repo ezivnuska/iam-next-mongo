@@ -576,27 +576,30 @@ async function executeDealRiver(gameId: string): Promise<number> {
 }
 
 async function executeBettingCycle(gameId: string): Promise<number> {
-  const game = await executeWithRetry(
-    async () => {
-      const g = await PokerGame.findById(gameId);
-      if (!g) throw new Error('Game not found');
-      return g;
-    },
-    async (g: PokerGameDocument) => {
-      if (g.stage > 0) {
-        const { initializeBets } = await import('@/app/games/poker/lib/utils/betting-helpers');
-        g.playerBets = initializeBets(g.players.length);
-        g.markModified('playerBets');
-      }
-      const { StageManager } = await import('./stage-manager');
-      g.currentPlayerIndex = StageManager.shouldAutoAdvance(g)
-        ? -1
-        : calculateFirstToActForBettingRound(g);
-      g.markModified('currentPlayerIndex');
-    }
-  ).catch(() => null);
+  // Stages 1–3: playerBets + currentPlayerIndex already committed by the preceding
+  // deal step mutation — a plain read is sufficient, no write needed.
+  // Stage 0 (pre-flop): currentPlayerIndex has not been set yet — must persist it.
+  const initialGame = await PokerGame.findById(gameId);
+  if (!initialGame) return 0;
 
-  if (!game) return 0;
+  let game: PokerGameDocument;
+
+  if (initialGame.stage === 0) {
+    const updated = await executeWithRetry(
+      () => PokerGame.findById(gameId),
+      async (g: PokerGameDocument) => {
+        const { StageManager } = await import('./stage-manager');
+        g.currentPlayerIndex = StageManager.shouldAutoAdvance(g)
+          ? -1
+          : calculateFirstToActForBettingRound(g);
+        g.markModified('currentPlayerIndex');
+      }
+    ).catch(() => null);
+    if (!updated) return 0;
+    game = updated;
+  } else {
+    game = initialGame;
+  }
 
   const { PokerSocketEmitter } = await import('@/app/games/lib/utils/socket-helper');
   // Stages 1-3: playerBets reset + currentPlayerIndex were already sent inside emitCardsDealt
@@ -654,11 +657,9 @@ async function executeBettingCycle(gameId: string): Promise<number> {
 }
 
 async function executeDetermineWinner(gameId: string): Promise<number> {
+  // Requirements are completed inline inside endGame's modifyFn — no separate write needed.
   const { StageManager } = await import('./stage-manager');
   await StageManager.endGame(gameId);
-
-  await completeRequirements(gameId, [RequirementType.WINNER_DETERMINED, RequirementType.NOTIFICATION_COMPLETE]);
-
   return POKER_GAME_CONFIG.WINNER_NOTIFICATION_DURATION_MS;
 }
 

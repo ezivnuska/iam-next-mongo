@@ -12,6 +12,19 @@ import { getActivePlayers, getPlayersWhoCanAct } from '../../utils/player-helper
 import { StageValidators } from './stage-validators';
 import { TurnManager } from '../turn/turn-manager';
 import type { ValidationResult } from '../../definitions/validation';
+import { RequirementType } from './step-definitions';
+
+function completeRequirementsInline(game: PokerGameDocument, types: RequirementType[]): void {
+  if (!game.currentStep) return;
+  let modified = false;
+  for (const type of types) {
+    if (!game.currentStep.completedRequirements.includes(type)) {
+      game.currentStep.completedRequirements.push(type);
+      modified = true;
+    }
+  }
+  if (modified) game.markModified('currentStep');
+}
 
 // Cancellable safety-reset timers keyed by gameId
 const pendingResetTimers = new Map<string, NodeJS.Timeout>();
@@ -250,6 +263,8 @@ export class StageManager {
           tiedPlayers: winnerInfo.tiedPlayers,
         });
         game.markModified('actionHistory');
+
+        completeRequirementsInline(game, [RequirementType.WINNER_DETERMINED, RequirementType.NOTIFICATION_COMPLETE]);
 
         capturedWinnerInfo = winnerInfo;
         capturedPlayers = game.players as unknown as Player[];
