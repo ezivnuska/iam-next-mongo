@@ -1,5 +1,3 @@
-'use client';
-
 // Player-phase steps are the betting cycles; every other step is dealer-phase.
 const PLAYER_STEP_IDS = new Set<string>([
   'stage_0_step_4',

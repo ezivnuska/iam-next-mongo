@@ -156,16 +156,13 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
   // but no notification fires — without this gate the overlay would render
   // indefinitely with no dismiss path.
   const [winnerNotificationSeen, setWinnerNotificationSeen] = useState(false);
-  const winnerNotificationSeenRef = useRef(false);
   useEffect(() => {
     setWinnerNotificationSeen(false);
-    winnerNotificationSeenRef.current = false;
   }, [winner?.winnerId]);
   useEffect(() => {
     const type = currentNotification?.metadata?.notificationType;
     if (type === 'winner_determined' || type === 'game_tied') {
       setWinnerNotificationSeen(true);
-      winnerNotificationSeenRef.current = true;
       playSound('winner');
     }
   }, [currentNotification?.id, playSound]);
