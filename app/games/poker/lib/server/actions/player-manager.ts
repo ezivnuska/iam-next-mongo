@@ -506,8 +506,11 @@ function adjustCurrentPlayerIndex(
     }
 
     if (!found) {
-      // All remaining players are all-in or folded — early completion will end the round
-      console.warn('[PlayerManager] No active player found after removal; early completion should trigger');
+      // All remaining players are all-in or folded — set -1 so turn-handler guards
+      // (which check !currentPlayer) treat this as no active turn, consistent with
+      // the all-in runout convention. Early completion will end the round.
+      game.currentPlayerIndex = -1;
+      game.markModified('currentPlayerIndex');
     }
   } else if (leavingPlayerIndex < game.currentPlayerIndex) {
     // If leaving player was before current player, adjust index
