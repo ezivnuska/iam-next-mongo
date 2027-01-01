@@ -107,6 +107,7 @@ async function executeScheduledAction(gameId: string) {
 
 
   if (elapsed < expectedDuration - 100) {
+    console.warn(`[Timer] Early fire for game ${gameId}: elapsed=${elapsed}ms expected=${expectedDuration}ms — skipping`);
     return;
   }
 
