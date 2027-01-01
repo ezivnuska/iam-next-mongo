@@ -318,9 +318,10 @@ export class StageManager {
         const freshGame = await PokerGame.findById(gameId);
         // If winner is gone or game is already unlocked, a prior reset already ran — skip.
         if (!freshGame?.winner || !freshGame.locked) return;
-        // Single-human games wait for the Play Again button — never auto-reset.
-        const humanCount = freshGame.players.filter((p: Player) => !p.isAI).length;
-        if (humanCount === 1) return;
+        // Single-human games wait for the Play Again button — unless the human is away,
+        // in which case they can't press it and we should clean up instead.
+        const humans = freshGame.players.filter((p: Player) => !p.isAI);
+        if (humans.length === 1 && !humans[0].isAway) return;
         const totalWithQueued = freshGame.players.length + (freshGame.queuedPlayers?.length ?? 0);
         if (totalWithQueued >= 2) {
           await StageManager.resetGameForNextRound(freshGame);

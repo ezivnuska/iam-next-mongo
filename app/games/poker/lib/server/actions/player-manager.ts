@@ -412,6 +412,16 @@ export async function setPlayerPresence(
     playerId: actualPlayerId,
     isAway,
   });
+
+  // If the only human just went away, cancel any active game-start countdown
+  // so the game doesn't start without a present human player.
+  if (isAway && !game.locked) {
+    const humanPlayers = game.players.filter((p: Player) => !p.isAI);
+    if (humanPlayers.length === 1 && humanPlayers[0].id === actualPlayerId) {
+      const { resetGameStartingOnPlayerLeave } = await import('../notifications/notification-queue-manager');
+      await resetGameStartingOnPlayerLeave(gameId);
+    }
+  }
 }
 
 function removePlayerFromGame(
