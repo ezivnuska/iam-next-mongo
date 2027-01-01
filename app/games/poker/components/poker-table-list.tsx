@@ -98,6 +98,12 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
     return () => { socket.off(SOCKET_EVENTS.POKER_GAME_STALE_RESET, handleStale); };
   }, [socket]);
 
+  // Only show the winner overlay when a live POKER_NOTIFICATION for the winner
+  // has actually arrived.  On page refresh the game state may have winner set
+  // but no notification fires — without this gate the overlay would render
+  // indefinitely with no dismiss path.
+  const [winnerNotificationSeen, setWinnerNotificationSeen] = useState(false);
+
   // ── Winner notification fallback (page-refresh safety) ───────────────────
   // On page refresh the client loads state with winner set but the POKER_NOTIFICATION
   // event never fires, so the onComplete that emits POKER_WINNER_NOTIFICATION_COMPLETE
@@ -153,11 +159,6 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
   const isCountingDown = !winner && !locked &&
     currentNotification?.metadata?.notificationType === 'game_starting';
 
-  // Only show the winner overlay when a live POKER_NOTIFICATION for the winner
-  // has actually arrived.  On page refresh the game state may have winner set
-  // but no notification fires — without this gate the overlay would render
-  // indefinitely with no dismiss path.
-  const [winnerNotificationSeen, setWinnerNotificationSeen] = useState(false);
   useEffect(() => {
     setWinnerNotificationSeen(false);
   }, [winner?.winnerId]);
