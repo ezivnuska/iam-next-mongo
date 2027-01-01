@@ -48,8 +48,8 @@ export const createUpdateGameStatus = (
 export const createUpdateGameState = (
   updateGameId: (id: string) => void,
   updatePlayers: (players: Player[]) => void,
-  updateBettingState: (pot: Bet[], playerBets: number[], currentPlayerIndex: number) => void,
-  updateStageState: (stage: number, communalCards: Card[], stages?: GameStageProps[]) => void,
+  updateBettingState: (pot: Bet[], playerBets: number[], currentPlayerIndex?: number) => void,
+  updateStageState: (stage: number, communalCards: Card[], currentPlayerIndex?: number, stages?: GameStageProps[]) => void,
   updateGameStatus: (locked: boolean, winner?: PokerWinner) => void,
   setActionHistory: (history: unknown[]) => void,
   setActionTimer: (timer?: SerializedActionTimer) => void,
@@ -60,9 +60,13 @@ export const createUpdateGameState = (
       updateGameId(state._id.toString());
     }
     updatePlayers(state.players);
-    updateBettingState(state.pot, state.playerBets ?? [], state.currentPlayerIndex ?? 0);
-    updateStageState(state.stage, state.communalCards, state.stages as GameStageProps[] | undefined);
-    updateGameStatus(state.locked, state.winner);
+    // currentPlayerIndex is routed through updateStageState so it is deferred with
+    // stage/communalCards when an action notification is active (avoids the next
+    // player's slot lighting up before the community card transition completes).
+    updateBettingState(state.pot, state.playerBets ?? []);
+    updateStageState(state.stage, state.communalCards, state.currentPlayerIndex ?? 0, state.stages as GameStageProps[] | undefined);
+    // Clear winner atomically when stage resets to 0 so no render sees stage=0 + winner together.
+    updateGameStatus(state.locked, state.stage === 0 ? undefined : state.winner);
     if (state.actionHistory) {
       setActionHistory(state.actionHistory);
     }

@@ -51,8 +51,8 @@ export interface GameStateSnapshot {
 export interface StateUpdaters {
   updateGameId: (id: string) => void;
   updatePlayers: (players: Player[]) => void;
-  updateBettingState: (pot: Bet[], playerBets: number[], currentPlayerIndex: number) => void;
-  updateStageState: (stage: number, communalCards: Card[], stages?: GameStageProps[]) => void;
+  updateBettingState: (pot: Bet[], playerBets: number[], currentPlayerIndex?: number) => void;
+  updateStageState: (stage: number, communalCards: Card[], currentPlayerIndex?: number, stages?: GameStageProps[]) => void;
   updateGameStatus: (locked: boolean, winner?: PokerWinner) => void;
 }
 
@@ -95,8 +95,8 @@ export const createStateUpdateHandler = (deps: SocketHandlerDeps) => {
     }
 
     deps.updaters.updatePlayers(playersUpdate);
-    deps.updaters.updateBettingState(payload.pot, payload.playerBets || [], payload.currentPlayerIndex || 0);
-    deps.updaters.updateStageState(payload.stage, payload.communalCards, payload.stages as GameStageProps[] | undefined);
+    deps.updaters.updateBettingState(payload.pot, payload.playerBets || []);
+    deps.updaters.updateStageState(payload.stage, payload.communalCards, payload.currentPlayerIndex ?? 0, payload.stages as GameStageProps[] | undefined);
     deps.updaters.updateGameStatus(payload.locked, payload.winner);
 
     if (payload.actionHistory) {
@@ -201,7 +201,7 @@ export const createGameLockedHandler = (
 };
 
 export const createBetPlacedHandler = (
-  updateBettingState: (pot: Bet[], playerBets: number[], currentPlayerIndex: number) => void,
+  updateBettingState: (pot: Bet[], playerBets: number[], currentPlayerIndex?: number) => void,
   setActionHistory: (history: unknown[]) => void,
   setIsActionProcessing: (processing: boolean) => void,
   setPendingAction: (action: { type: 'bet' | 'fold' | 'call' | 'raise'; playerId: string } | null) => void,
@@ -230,17 +230,12 @@ export const createBetPlacedHandler = (
 };
 
 export const createCardsDealtHandler = (
-  updateStageState: (stage: number, communalCards: Card[], stages?: GameStageProps[]) => void,
+  updateStageState: (stage: number, communalCards: Card[], currentPlayerIndex?: number, stages?: GameStageProps[]) => void,
   updatePlayers: (players: Player[]) => void,
-  setCurrentPlayerIndex: (index: number) => void,
   userId?: string,
   getCurrentPlayers?: () => Player[]
 ) => {
   return (payload: PokerCardsDealtPayload) => {
-    if (payload.currentPlayerIndex !== undefined) {
-      setCurrentPlayerIndex(payload.currentPlayerIndex);
-    }
-
     if (payload.players) {
       const playersUpdate = userId && getCurrentPlayers
         ? preserveUserHand(payload.players, userId, getCurrentPlayers)
@@ -248,9 +243,13 @@ export const createCardsDealtHandler = (
       updatePlayers(playersUpdate);
     }
 
+    // Route currentPlayerIndex through updateStageState so it is deferred with the
+    // stage/communalCards transition — prevents the next player's slot lighting up
+    // before the community card is revealed.
     updateStageState(
       payload.stage,
       payload.communalCards || [],
+      payload.currentPlayerIndex,
       payload.stages as GameStageProps[] | undefined
     );
   };
@@ -300,7 +299,7 @@ export const createPlayerPresenceUpdatedHandler = (
 
 export const createGameUnlockedHandler = (
   updateGameStatus: (locked: boolean, winner?: PokerWinner) => void,
-  updateStageState: (stage: number, communalCards: Card[], stages?: GameStageProps[]) => void,
+  updateStageState: (stage: number, communalCards: Card[], currentPlayerIndex?: number, stages?: GameStageProps[]) => void,
   setDealerButtonPosition: (position: number) => void
 ) => {
   return (payload: { locked: false; stage: number; dealerButtonPosition: number }) => {

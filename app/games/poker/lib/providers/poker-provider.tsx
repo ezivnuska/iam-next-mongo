@@ -148,16 +148,17 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
   const updateBettingState = useCallback((
     pot: Bet[],
     playerBets: number[],
-    currentPlayerIndex: number
+    currentPlayerIndex?: number
   ) => {
     setPot(pot);
     setPlayerBets(playerBets);
-    setCurrentPlayerIndex(currentPlayerIndex);
+    if (currentPlayerIndex !== undefined) setCurrentPlayerIndex(currentPlayerIndex);
   }, []);
 
   const updateStageState = useCallback((
     stage: number,
     communalCards: Card[],
+    currentPlayerIndex?: number,
     stages?: GameStageProps[]
   ) => {
     const currentStage = stateRef.current.stage;
@@ -170,9 +171,10 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     if (stages) setGameStages(stages);
 
     applyStageUpdate(
-      { stage, communalCards },
+      { stage, communalCards, currentPlayerIndex },
       setStage,
       setCommunalCards,
+      setCurrentPlayerIndex,
     );
   }, [applyStageUpdate, clearAllPlayerNotifications]);
 
@@ -385,10 +387,7 @@ function PokerProviderInner({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => {
-    if (winner && stage === 0) setWinner(undefined);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stage]);
+
 
   const updaters = useMemo(() => ({
     updateGameId: setGameId,
