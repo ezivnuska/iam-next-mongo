@@ -31,20 +31,13 @@ export async function finalizeActionAndContinue(
   await PokerSocketEmitter.emitStateUpdate(game.toObject());
 
   // Schedule turn advancement after notification completes.
-  // The lock (processing=true) is kept held throughout the notification window
-  // so no other operation can interleave. We pass the re-fetched game directly
-  // to handleReadyForNextTurn, eliminating the release-then-reacquire race window.
+  // The lock (processing=true) is held throughout, so the doc cannot be modified
+  // during the wait — pass `game` directly and skip the redundant findById.
   setTimeout(async () => {
     const { releaseGameLock } = await import('../locking/game-lock-utils');
     try {
-      const { PokerGame } = await import('@/app/games/poker/lib/models/poker-game');
-      const freshGame = await PokerGame.findById(gameId);
-      if (!freshGame) {
-        await releaseGameLock(gameId);
-        return;
-      }
       const { handleReadyForNextTurn } = await import('../turn/turn-handler');
-      await handleReadyForNextTurn(gameId, freshGame);
+      await handleReadyForNextTurn(gameId, game);
     } catch (error: unknown) {
       await releaseGameLock(gameId).catch(() => {});
       if (error instanceof Error && (error.name === 'VersionError' || error.message?.includes('version'))) {
