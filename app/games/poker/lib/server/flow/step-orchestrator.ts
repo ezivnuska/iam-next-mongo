@@ -9,7 +9,7 @@ import {
   completeRequirement,
   executeAllInRunout,
 } from './step-manager';
-import { StepType, RequirementType } from './step-definitions';
+import { StepType, RequirementType, type GameStep } from './step-definitions';
 import { PokerGame } from '../../models/poker-game';
 
 // Prevents two concurrent tryAdvanceStep calls from both advancing the same step.
@@ -24,12 +24,11 @@ export async function startStepFlow(gameId: string): Promise<void> {
   await executeCurrentStep(gameId);
 }
 
-export async function executeCurrentStep(gameId: string): Promise<void> {
-  const step = await getCurrentStepInfo(gameId);
+export async function executeCurrentStep(gameId: string, knownStep?: GameStep): Promise<void> {
+  const step = knownStep ?? await getCurrentStepInfo(gameId);
   if (!step) {
     return;
   }
-
 
   const duration = await executeStepAction(gameId, step.stepType);
 
@@ -44,12 +43,12 @@ export async function executeCurrentStep(gameId: string): Promise<void> {
         if (game.communalCards.length < 5) {
           // All players are all-in with cards still to deal: fast-forward to showdown
           // in one shot rather than stepping through each deal + betting stage.
-          const duration = await executeAllInRunout(gameId);
+          const runoutDuration = await executeAllInRunout(gameId);
           setTimeout(() => {
             executeCurrentStep(gameId).catch(err => {
               console.error('[StepOrchestrator] executeCurrentStep error after runout:', err);
             });
-          }, duration);
+          }, runoutDuration);
           return;
         }
         // All 5 community cards already dealt; advance normally to determine winner.
@@ -63,22 +62,51 @@ export async function executeCurrentStep(gameId: string): Promise<void> {
   }
 
   if (duration > 0) {
+    // Capture fromStepId now so the setTimeout closure doesn't need a DB read.
+    const fromStepId = step.stepId;
     setTimeout(async () => {
-      await tryAdvanceStep(gameId).catch(err => {
+      await tryAdvanceStep(gameId, fromStepId).catch(err => {
         console.error('[StepOrchestrator] tryAdvanceStep error after timeout:', err);
       });
     }, duration);
   } else {
-    await tryAdvanceStep(gameId);
+    // Fast path for deal steps: requirements were completed inline inside executeStepAction,
+    // and deal steps have no player actions so early-completion is never triggered.
+    // Skip areRequirementsMet + checkEarlyCompletion reads — advance directly.
+    await advanceFromDealStep(gameId, step.stepId);
   }
 }
 
-async function tryAdvanceStep(gameId: string): Promise<void> {
-  // Read the step we're advancing FROM so the guard is specific to this step.
-  // Re-entrant calls for a DIFFERENT stepId (the next step) are allowed through.
-  const game = await PokerGame.findById(gameId);
-  if (!game?.currentStep) return;
-  const fromStepId = game.currentStep.stepId;
+// Fast-path advance for non-betting steps where requirements are already complete
+// (inlined into the step mutation) and early-completion is not possible.
+// Saves three DB reads vs tryAdvanceStep: fromStepId, areRequirementsMet, checkEarlyCompletion.
+async function advanceFromDealStep(gameId: string, fromStepId: string): Promise<void> {
+  if (advanceInProgress.get(gameId) === fromStepId) return;
+  advanceInProgress.set(gameId, fromStepId);
+
+  try {
+    const { advanced, nextStep } = await advanceToNextStep(gameId);
+    if (!advanced) return;
+
+    await executeCurrentStep(gameId, nextStep).catch(err => {
+      console.error('[StepOrchestrator] executeCurrentStep failed after deal step advance, retrying:', err);
+      setTimeout(() => executeCurrentStep(gameId).catch(e => console.error('[StepOrchestrator] retry failed:', e)), 1000);
+    });
+  } finally {
+    if (advanceInProgress.get(gameId) === fromStepId) {
+      advanceInProgress.delete(gameId);
+    }
+  }
+}
+
+async function tryAdvanceStep(gameId: string, fromStepId?: string): Promise<void> {
+  // If fromStepId wasn't passed (e.g. called from onBettingCycleComplete), read it now.
+  if (!fromStepId) {
+    const game = await PokerGame.findById(gameId);
+    if (!game?.currentStep) return;
+    fromStepId = game.currentStep.stepId;
+  }
+  if (!fromStepId) return; // narrow type for TypeScript
 
   if (advanceInProgress.get(gameId) === fromStepId) return;
   advanceInProgress.set(gameId, fromStepId);
@@ -87,7 +115,7 @@ async function tryAdvanceStep(gameId: string): Promise<void> {
     const requirementsMet = await areRequirementsMet(gameId);
     if (!requirementsMet) return;
 
-    const earlyCompletion = await checkEarlyCompletion(gameId, game);
+    const earlyCompletion = await checkEarlyCompletion(gameId);
     if (earlyCompletion) {
       await skipToWinner(gameId);
       // State mutated — if execution fails, retry after a short delay so the game
@@ -99,11 +127,12 @@ async function tryAdvanceStep(gameId: string): Promise<void> {
       return;
     }
 
-    const { advanced } = await advanceToNextStep(gameId);
+    const { advanced, nextStep } = await advanceToNextStep(gameId);
     if (!advanced) return;
 
-    // Execute the next step — state already advanced, so retry on failure
-    await executeCurrentStep(gameId).catch(err => {
+    // Execute the next step — state already advanced, so retry on failure.
+    // Pass nextStep to skip the getCurrentStepInfo re-read inside executeCurrentStep.
+    await executeCurrentStep(gameId, nextStep).catch(err => {
       console.error('[StepOrchestrator] executeCurrentStep failed after advance, retrying:', err);
       setTimeout(() => executeCurrentStep(gameId).catch(e => console.error('[StepOrchestrator] retry failed:', e)), 1000);
     });
@@ -120,4 +149,3 @@ export async function onBettingCycleComplete(gameId: string): Promise<void> {
 
   await tryAdvanceStep(gameId);
 }
-

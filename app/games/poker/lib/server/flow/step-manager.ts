@@ -13,6 +13,19 @@ import { POKER_TIMERS, POKER_GAME_CONFIG } from '../../config/poker-constants';
 import { executeWithRetry } from '@/app/games/lib/utils/retry';
 import { calculateFirstToActForBettingRound } from '../../utils/betting-round-helpers';
 
+/** Mutates the in-memory doc inside an executeWithRetry callback — no extra DB round-trip. */
+function completeRequirementsInline(game: PokerGameDocument, types: RequirementType[]): void {
+  if (!game.currentStep) return;
+  let modified = false;
+  for (const type of types) {
+    if (!game.currentStep.completedRequirements.includes(type)) {
+      game.currentStep.completedRequirements.push(type);
+      modified = true;
+    }
+  }
+  if (modified) game.markModified('currentStep');
+}
+
 export async function initializeStepTracking(gameId: string): Promise<void> {
   await executeWithRetry(
     async () => {
@@ -348,6 +361,7 @@ async function executePostSmallBlind(gameId: string): Promise<number> {
       const { placeSmallBlind, placeBigBlind } = await import('../actions/blinds-manager');
       ctx.sb = placeSmallBlind(g);
       ctx.bb = placeBigBlind(g);
+      completeRequirementsInline(g, [RequirementType.BLINDS_POSTED, RequirementType.NOTIFICATION_COMPLETE]);
     }
   ).catch(() => null);
 
@@ -371,14 +385,21 @@ async function executePostSmallBlind(gameId: string): Promise<number> {
     currentPlayerIndex: -1,
   });
 
-  await completeRequirements(gameId, [RequirementType.BLINDS_POSTED, RequirementType.NOTIFICATION_COMPLETE]);
-
   return 2000;
 }
 
 async function executePostBigBlind(gameId: string): Promise<number> {
-  // Both blinds are posted atomically in executePostSmallBlind — this step is a no-op.
-  await completeRequirements(gameId, [RequirementType.BLINDS_POSTED, RequirementType.NOTIFICATION_COMPLETE]);
+  // Both blinds are posted atomically in executePostSmallBlind — complete requirements inline.
+  await executeWithRetry(
+    async () => {
+      const g = await PokerGame.findById(gameId);
+      if (!g) throw new Error('Game not found');
+      return g;
+    },
+    async (g: PokerGameDocument) => {
+      completeRequirementsInline(g, [RequirementType.BLINDS_POSTED, RequirementType.NOTIFICATION_COMPLETE]);
+    }
+  ).catch(() => null);
   return 0;
 }
 
@@ -406,6 +427,8 @@ async function executeDealHoleCards(gameId: string): Promise<number> {
         cardsDealt: 2,
       });
       g.markModified('actionHistory');
+
+      completeRequirementsInline(g, [RequirementType.CARDS_DEALT, RequirementType.NOTIFICATION_COMPLETE]);
     }
   ).catch(() => null);
 
@@ -419,8 +442,6 @@ async function executeDealHoleCards(gameId: string): Promise<number> {
     deckCount: game.deck.length,
     currentPlayerIndex: game.currentPlayerIndex,
   });
-
-  await completeRequirements(gameId, [RequirementType.CARDS_DEALT, RequirementType.NOTIFICATION_COMPLETE]);
 
   return POKER_TIMERS.PLAYER_ACTION_NOTIFICATION_DURATION_MS;
 }
@@ -444,6 +465,8 @@ async function executeDealFlop(gameId: string): Promise<number> {
         ? -1
         : calculateFirstToActForBettingRound(g);
       g.markModified('currentPlayerIndex');
+
+      completeRequirementsInline(g, [RequirementType.CARDS_DEALT, RequirementType.NOTIFICATION_COMPLETE]);
     }
   ).catch(() => null);
 
@@ -457,8 +480,6 @@ async function executeDealFlop(gameId: string): Promise<number> {
     deckCount: game.deck.length,
     currentPlayerIndex: game.currentPlayerIndex,
   });
-
-  await completeRequirements(gameId, [RequirementType.CARDS_DEALT, RequirementType.NOTIFICATION_COMPLETE]);
 
   return 0;
 }
@@ -482,6 +503,8 @@ async function executeDealTurn(gameId: string): Promise<number> {
         ? -1
         : calculateFirstToActForBettingRound(g);
       g.markModified('currentPlayerIndex');
+
+      completeRequirementsInline(g, [RequirementType.CARDS_DEALT, RequirementType.NOTIFICATION_COMPLETE]);
     }
   ).catch(() => null);
 
@@ -495,8 +518,6 @@ async function executeDealTurn(gameId: string): Promise<number> {
     deckCount: game.deck.length,
     currentPlayerIndex: game.currentPlayerIndex,
   });
-
-  await completeRequirements(gameId, [RequirementType.CARDS_DEALT, RequirementType.NOTIFICATION_COMPLETE]);
 
   return 0;
 }
@@ -520,6 +541,8 @@ async function executeDealRiver(gameId: string): Promise<number> {
         ? -1
         : calculateFirstToActForBettingRound(g);
       g.markModified('currentPlayerIndex');
+
+      completeRequirementsInline(g, [RequirementType.CARDS_DEALT, RequirementType.NOTIFICATION_COMPLETE]);
     }
   ).catch(() => null);
 
@@ -533,8 +556,6 @@ async function executeDealRiver(gameId: string): Promise<number> {
     deckCount: game.deck.length,
     currentPlayerIndex: game.currentPlayerIndex,
   });
-
-  await completeRequirements(gameId, [RequirementType.CARDS_DEALT, RequirementType.NOTIFICATION_COMPLETE]);
 
   return 0;
 }
