@@ -41,6 +41,7 @@ export function usePokerEventHandler(gameId: string | null) {
         || payload.notificationType === 'player_away';
 
       const isPreGameNotification = payload.notificationType === 'blind_posted'
+        || payload.notificationType === 'blinds_posted'
         || payload.notificationType === 'cards_dealt';
 
       if ((payload.notificationType === 'game_starting' || payload.notificationType === 'waiting_for_humans') && payload.countdownSeconds) {
@@ -66,7 +67,8 @@ export function usePokerEventHandler(gameId: string | null) {
 
       if (payload.notificationType === 'game_starting' && payload.stage === 0) resetNotifications();
 
-      const isBlindNotification = payload.notificationType === 'blind_posted';
+      const isBlindNotification = payload.notificationType === 'blind_posted'
+        || payload.notificationType === 'blinds_posted';
       const isWinnerNotification = payload.notificationType === 'winner_determined'
         || payload.notificationType === 'game_tied';
 

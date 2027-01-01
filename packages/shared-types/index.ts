@@ -478,6 +478,7 @@ export type PokerNotificationType =
 	| 'player_away'
 	| 'player_queued'
 	| 'blind_posted'
+	| 'blinds_posted'
 	| 'cards_dealt'
 	| 'all_in_runout'
 	| 'winner_determined'
@@ -497,6 +498,8 @@ export interface PokerNotificationPayload {
 	timerTriggered?: boolean;  // Indicates if the action was triggered by timer expiration
 
 	blindType?: 'small' | 'big';
+	bigBlindPlayerName?: string;
+	bigBlindAmount?: number;
 
 	winnerId?: string;
 	winnerName?: string;

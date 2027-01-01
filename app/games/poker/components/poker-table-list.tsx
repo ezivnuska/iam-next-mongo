@@ -238,10 +238,17 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
 
   const [blindMessage, setBlindMessage] = useState<string | null>(null);
   useEffect(() => {
-    if (currentNotification?.metadata?.notificationType !== 'blind_posted') return;
-    const { blindType, chipAmount } = currentNotification.metadata;
-    const label = blindType === 'small' ? 'Small blind' : 'Big blind';
-    setBlindMessage(chipAmount != null ? `${label}: $${chipAmount}` : label);
+    const type = currentNotification?.metadata?.notificationType;
+    if (type === 'blinds_posted') {
+      const { chipAmount, bigBlindAmount } = currentNotification!.metadata!;
+      setBlindMessage(chipAmount != null && bigBlindAmount != null
+        ? `Blinds: $${chipAmount} / $${bigBlindAmount}`
+        : 'Blinds posted');
+    } else if (type === 'blind_posted') {
+      const { blindType, chipAmount } = currentNotification!.metadata!;
+      const label = blindType === 'small' ? 'Small blind' : 'Big blind';
+      setBlindMessage(chipAmount != null ? `${label}: $${chipAmount}` : label);
+    }
   }, [currentNotification?.id]);
   useEffect(() => {
     if (!blindMessage) return;

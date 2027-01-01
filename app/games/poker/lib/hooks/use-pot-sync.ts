@@ -10,6 +10,7 @@ const POT_SYNC_TYPES = new Set([
   'player_call',
   'player_all_in',
   'blind_posted',
+  'blinds_posted',
 ]);
 
 export function shouldSyncPot(notificationType: string): boolean {

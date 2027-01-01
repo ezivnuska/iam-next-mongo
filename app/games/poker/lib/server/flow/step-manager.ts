@@ -329,8 +329,10 @@ export async function executeStepAction(
 }
 
 async function executePostSmallBlind(gameId: string): Promise<number> {
-  // Container object: TypeScript tracks property mutations in closures correctly
-  const ctx: { blindInfo: { player: { id: string; username: string }; amount: number; position: number } | null } = { blindInfo: null };
+  const ctx: {
+    sb: { player: { id: string; username: string }; amount: number } | null;
+    bb: { player: { id: string; username: string }; amount: number } | null;
+  } = { sb: null, bb: null };
 
   const game = await executeWithRetry(
     async () => {
@@ -339,21 +341,23 @@ async function executePostSmallBlind(gameId: string): Promise<number> {
       return g;
     },
     async (g: PokerGameDocument) => {
-      const { placeSmallBlind } = await import('../actions/blinds-manager');
-      ctx.blindInfo = placeSmallBlind(g);
+      const { placeSmallBlind, placeBigBlind } = await import('../actions/blinds-manager');
+      ctx.sb = placeSmallBlind(g);
+      ctx.bb = placeBigBlind(g);
     }
   ).catch(() => null);
 
-  if (!game || !ctx.blindInfo) return 0;
+  if (!game || !ctx.sb || !ctx.bb) return 0;
 
   const { PokerSocketEmitter } = await import('@/app/games/lib/utils/socket-helper');
   await PokerSocketEmitter.emitNotification({
-    notificationType: 'blind_posted',
+    notificationType: 'blinds_posted',
     category: 'blind',
-    playerId: ctx.blindInfo.player.id,
-    playerName: ctx.blindInfo.player.username,
-    chipAmount: ctx.blindInfo.amount,
-    blindType: 'small',
+    playerId: ctx.sb.player.id,
+    playerName: ctx.sb.player.username,
+    chipAmount: ctx.sb.amount,
+    bigBlindPlayerName: ctx.bb.player.username,
+    bigBlindAmount: ctx.bb.amount,
     pot: game.pot,
     playerBets: [...game.playerBets],
     currentPlayerIndex: -1,
@@ -365,38 +369,9 @@ async function executePostSmallBlind(gameId: string): Promise<number> {
 }
 
 async function executePostBigBlind(gameId: string): Promise<number> {
-  const ctx: { blindInfo: { player: { id: string; username: string }; amount: number; position: number } | null } = { blindInfo: null };
-
-  const game = await executeWithRetry(
-    async () => {
-      const g = await PokerGame.findById(gameId);
-      if (!g) throw new Error('Game not found');
-      return g;
-    },
-    async (g: PokerGameDocument) => {
-      const { placeBigBlind } = await import('../actions/blinds-manager');
-      ctx.blindInfo = placeBigBlind(g);
-    }
-  ).catch(() => null);
-
-  if (!game || !ctx.blindInfo) return 0;
-
-  const { PokerSocketEmitter } = await import('@/app/games/lib/utils/socket-helper');
-  await PokerSocketEmitter.emitNotification({
-    notificationType: 'blind_posted',
-    category: 'blind',
-    playerId: ctx.blindInfo.player.id,
-    playerName: ctx.blindInfo.player.username,
-    chipAmount: ctx.blindInfo.amount,
-    blindType: 'big',
-    pot: game.pot,
-    playerBets: [...game.playerBets],
-    currentPlayerIndex: -1,
-  });
-
+  // Both blinds are posted atomically in executePostSmallBlind — this step is a no-op.
   await completeRequirements(gameId, [RequirementType.BLINDS_POSTED, RequirementType.NOTIFICATION_COMPLETE]);
-
-  return 2000;
+  return 0;
 }
 
 async function executeDealHoleCards(gameId: string): Promise<number> {
