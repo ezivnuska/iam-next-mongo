@@ -654,20 +654,12 @@ async function executeBettingCycle(gameId: string): Promise<number> {
 }
 
 async function executeDetermineWinner(gameId: string): Promise<number> {
-  const game = await PokerGame.findById(gameId);
-  if (!game) return 0;
-
-  // If winner is already set this is a retry after a partial save failure.
-  // Don't call endGame again (would double-emit the winner notification);
-  // just complete requirements and advance normally.
-  if (!game.winner) {
-    const { StageManager } = await import('./stage-manager');
-    await StageManager.endGame(game);
-  }
+  const { StageManager } = await import('./stage-manager');
+  await StageManager.endGame(gameId);
 
   await completeRequirements(gameId, [RequirementType.WINNER_DETERMINED, RequirementType.NOTIFICATION_COMPLETE]);
 
-  return game.winner ? POKER_GAME_CONFIG.WINNER_NOTIFICATION_DURATION_MS : 0;
+  return POKER_GAME_CONFIG.WINNER_NOTIFICATION_DURATION_MS;
 }
 
 /**

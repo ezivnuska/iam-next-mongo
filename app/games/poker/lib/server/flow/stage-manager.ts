@@ -2,6 +2,7 @@ import type { PokerGameDocument } from '../../models/poker-game';
 import { PokerGame } from '../../models/poker-game';
 import { GameStage, StageStatus, type Player } from '../../definitions/poker';
 import { POKER_GAME_CONFIG } from '../../config/poker-constants';
+import { executeWithRetry } from '@/app/games/lib/utils/retry';
 import { ensureCommunalCardsComplete, initializeDeck } from './poker-dealer';
 import { determineWinner } from '../../utils/poker';
 import { awardPotToWinners, savePlayerBalances } from './poker-game-flow';
@@ -188,63 +189,78 @@ export class StageManager {
     return shouldAuto;
   }
 
-  static async endGame(game: PokerGameDocument): Promise<void> {
-
+  static async endGame(gameId: string): Promise<void> {
     const { PokerSocketEmitter } = await import('@/app/games/lib/utils/socket-helper');
 
-    const activePlayers = getActivePlayers(game.players);
+    type WinnerInfo = ReturnType<typeof determineWinner>;
+    let capturedWinnerInfo: WinnerInfo | null = null;
+    let capturedPlayers: Player[] = [];
 
-    // Ensure we have all 5 communal cards for Showdown.
-    // When only one player remains (others left/folded), communal cards are irrelevant
-    // but determineWinner still needs them, so fill silently.
-    if (game.communalCards.length < 5) {
-      if (activePlayers.length > 1) {
-        console.error(`[Dealer] Missing communal cards at showdown: ${game.communalCards.length} / 5 — dealing ${5 - game.communalCards.length} more`);
+    const savedGame = await executeWithRetry(
+      async () => PokerGame.findById(gameId),
+      async (game: PokerGameDocument) => {
+        if (game.winner) return; // retry safety — winner already committed
+
+        const activePlayers = getActivePlayers(game.players);
+
+        // Ensure we have all 5 communal cards for Showdown.
+        // When only one player remains (others left/folded), communal cards are irrelevant
+        // but determineWinner still needs them, so fill silently.
+        if (game.communalCards.length < 5) {
+          if (activePlayers.length > 1) {
+            console.error(`[Dealer] Missing communal cards at showdown: ${game.communalCards.length} / 5 — dealing ${5 - game.communalCards.length} more`);
+          }
+          ensureCommunalCardsComplete(game.deck, game.communalCards, 5);
+          game.markModified('deck');
+          game.markModified('communalCards');
+        }
+
+        const winnerInfo = determineWinner(
+          activePlayers.map((p: Player) => ({
+            id: p.id,
+            username: p.username,
+            hand: p.hand,
+          })),
+          game.communalCards
+        );
+
+        game.winner = winnerInfo;
+        awardPotToWinners(game, winnerInfo);
+        game.markModified('players');
+
+        game.pot = [];
+        game.pots = [];
+        game.markModified('pot');
+        game.markModified('pots');
+
+        // Clear currentPlayerIndex to remove white border (round is complete, no more turns)
+        game.currentPlayerIndex = -1;
+        game.markModified('currentPlayerIndex');
+
+        // Add action history for game end (for UI display only, not notifications)
+        game.actionHistory.push({
+          id: randomBytes(8).toString('hex'),
+          timestamp: new Date(),
+          stage: game.stage,
+          actionType: ActionHistoryType.GAME_ENDED,
+          winnerId: winnerInfo.winnerId,
+          winnerName: winnerInfo.winnerName,
+          handRank: winnerInfo.handRank,
+          isTie: winnerInfo.isTie,
+          tiedPlayers: winnerInfo.tiedPlayers,
+        });
+        game.markModified('actionHistory');
+
+        capturedWinnerInfo = winnerInfo;
+        capturedPlayers = game.players as unknown as Player[];
       }
-      ensureCommunalCardsComplete(game.deck, game.communalCards, 5);
-      game.markModified('deck');
-      game.markModified('communalCards');
-    }
-
-    const winnerInfo = determineWinner(
-      activePlayers.map((p: Player) => ({
-        id: p.id,
-        username: p.username,
-        hand: p.hand,
-      })),
-      game.communalCards
     );
 
-    game.winner = winnerInfo;
-    awardPotToWinners(game, winnerInfo);
-    game.markModified('players'); // Mark players array as modified so Mongoose saves chip count changes
+    // If modifyFn returned early (winner already set by a concurrent path), read from saved doc.
+    const winnerInfo = capturedWinnerInfo ?? (savedGame.winner as WinnerInfo);
+    const playersToSave = capturedPlayers.length > 0 ? capturedPlayers : (savedGame.players as unknown as Player[]);
 
-    game.pot = [];
-    game.pots = [];
-    game.markModified('pot');
-    game.markModified('pots');
-
-    await savePlayerBalances(game.players);
-
-    // Clear currentPlayerIndex to remove white border (round is complete, no more turns)
-    game.currentPlayerIndex = -1;
-    game.markModified('currentPlayerIndex');
-
-    // Add action history for game end (for UI display only, not notifications)
-    game.actionHistory.push({
-      id: randomBytes(8).toString('hex'),
-      timestamp: new Date(),
-      stage: game.stage,
-      actionType: ActionHistoryType.GAME_ENDED,
-      winnerId: winnerInfo.winnerId,
-      winnerName: winnerInfo.winnerName,
-      handRank: winnerInfo.handRank,
-      isTie: winnerInfo.isTie,
-      tiedPlayers: winnerInfo.tiedPlayers,
-    });
-    game.markModified('actionHistory');
-
-    await game.save();
+    await savePlayerBalances(playersToSave);
 
     // Emit notification BEFORE state update so the winner overlay is queued on the
     // client before `winner` lands in React state.  Notifications are displayed via a
@@ -267,9 +283,8 @@ export class StageManager {
       });
     }
 
-    await PokerSocketEmitter.emitStateUpdate(game);
+    await PokerSocketEmitter.emitStateUpdate(savedGame);
 
-    const gameId = String(game._id);
     StageManager.scheduleSafetyReset(gameId);
   }
 
