@@ -107,29 +107,26 @@ export class TurnManager {
     const activePlayers = getActivePlayers(game.players);
 
 
-    // All players who can act should have equal bets (exclude all-in players whose bets are zeroed each round)
+    // Each player who can act must have matched the overall max bet (which includes
+    // all-in amounts). Comparing only within playersWhoCanAct is wrong when there is
+    // just one such player — a single-element array is trivially "all equal".
+    const maxBet = getMaxBet(game.playerBets);
     const activePlayerBets = playersWhoCanAct.map(p => {
       const idx = game.players.findIndex(player => player.id === p.id);
       return game.playerBets[idx] || 0;
     });
 
-
-    const allBetsEqual = activePlayerBets.length > 0 &&
-      activePlayerBets.every(bet => bet === activePlayerBets[0]);
-
+    const allBetsEqualToMax = activePlayerBets.length > 0 &&
+      activePlayerBets.every(bet => bet === maxBet);
 
     // Check if all players who CAN ACT have acted (not just active players)
     // Active players include all-in players who can't act, so we need to check playersWhoCanAct instead
     const playersWhoCanActIds = playersWhoCanAct.map(p => p.id);
     const allPlayersWhoCanActHaveActed = playersWhoCanActIds.every(id => playersActed.has(id));
 
-
-    // Also complete when only one player can act and they've acted, even if their
-    // bet exceeds remaining all-in amounts (no one left to call the overage).
     const bettingComplete =
-      (allBetsEqual && allPlayersWhoCanActHaveActed) ||
-      playersWhoCanAct.length === 0 ||
-      (playersWhoCanAct.length === 1 && allPlayersWhoCanActHaveActed);
+      (allBetsEqualToMax && allPlayersWhoCanActHaveActed) ||
+      playersWhoCanAct.length === 0;
 
 
     return {
