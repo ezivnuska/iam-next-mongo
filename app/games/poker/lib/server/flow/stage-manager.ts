@@ -246,13 +246,10 @@ export class StageManager {
 
     await game.save();
 
-    // Emit state update FIRST to show hands and pot distribution
-    // This allows clients to see the final hands while winner notification displays
-    await PokerSocketEmitter.emitStateUpdate(game);
-
-
-    // Note: This is called after Showdown stage notification completes,
-    // ensuring all previous action notifications have finished displaying
+    // Emit notification BEFORE state update so the winner overlay is queued on the
+    // client before `winner` lands in React state.  Notifications are displayed via a
+    // client-side queue, so the state update (hands revealed, chips updated) will be
+    // applied well before the notification actually renders.
     if (winnerInfo.isTie) {
       await PokerSocketEmitter.emitNotification({
         notificationType: 'game_tied',
@@ -269,6 +266,8 @@ export class StageManager {
         handRank: winnerInfo.handRank,
       });
     }
+
+    await PokerSocketEmitter.emitStateUpdate(game);
 
     const gameId = String(game._id);
     StageManager.scheduleSafetyReset(gameId);
