@@ -644,6 +644,12 @@ async function executeResetGame(gameId: string): Promise<number> {
   // If locked=false the round was already reset by the client signal or a prior
   // step-5 execution — running again would cause a duplicate countdown.
   if (game && game.winner && game.locked) {
+    // Single-human games wait for the Play Again button — the client will emit
+    // POKER_WINNER_NOTIFICATION_COMPLETE when ready, which calls resetGameForNextRound
+    // directly. Auto-resetting here would bypass that gate.
+    const humanCount = game.players.filter((p: Player) => !p.isAI).length;
+    if (humanCount === 1) return 0;
+
     const { StageManager } = await import('./stage-manager');
     await StageManager.resetGameForNextRound(game);
   }

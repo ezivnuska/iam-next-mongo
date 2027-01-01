@@ -21,6 +21,8 @@ function GameStatusCircle({ onClick }: { onClick?: () => void }) {
   );
   const activePercent = isCountdown ? countdownPercent : timerPercent;
 
+  if (!isMidHand && !isCountdown) return null;
+
   return (
     <TimerRing timerPercent={activePercent} onClick={isMidHand ? onClick : undefined}>
       {isMidHand && potTotal > 0 ? (
