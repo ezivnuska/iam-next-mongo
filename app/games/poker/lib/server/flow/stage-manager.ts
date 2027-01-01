@@ -379,8 +379,14 @@ export class StageManager {
       const playersRemoved = playersBeforeRemoval - gameToReset.players.length;
       if (playersRemoved > 0) {
 
-        // Adjust dealer button position if it's now out of range
-        if (gameToReset.players.length > 0 && gameToReset.dealerButtonPosition >= gameToReset.players.length) {
+        // Normalize dealer button position after player removal.
+        if (gameToReset.players.length === 0) {
+          // No players left — reset immediately so the intermediate save below is clean.
+          // The < 2 players branch will also set this, but doing it here prevents
+          // persisting a stale position in the window between the two saves.
+          gameToReset.dealerButtonPosition = 0;
+          gameToReset.markModified('dealerButtonPosition');
+        } else if (gameToReset.dealerButtonPosition >= gameToReset.players.length) {
           gameToReset.dealerButtonPosition = gameToReset.dealerButtonPosition % gameToReset.players.length;
           gameToReset.markModified('dealerButtonPosition');
         }
