@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import clsx from 'clsx';
 import { usePlayers, useGameState, usePokerActions, useViewers } from '@/app/games/poker/lib/providers/poker-provider';
 import { useUser } from '@/app/lib/providers/user-provider';
 import { useSocket } from '@/app/lib/providers/socket-provider';
@@ -46,11 +47,21 @@ export default function GameTitleOverlay() {
     else joinGame(gameId);
   }, [gameId, locked, user, setUser, joinGame, socket]);
 
-  if (!canJoin || isQueued) return null;
+  const visible = canJoin && !isQueued;
 
   return (
-    <div className='absolute inset-0 flex items-center justify-center z-20 bg-black/70'>
-      <div className='flex flex-col items-center gap-6 px-8'>
+    <div
+      className={clsx(
+        'absolute inset-0 flex items-center justify-center z-20 bg-black/70 transition-opacity duration-300',
+        visible ? 'opacity-100' : 'opacity-0 pointer-events-none',
+      )}
+    >
+      <div
+        className={clsx(
+          'flex flex-col items-center gap-6 px-8 transition-transform duration-300',
+          visible ? 'translate-y-0' : 'translate-y-2',
+        )}
+      >
         <h1 className='text-4xl font-black tracking-wide bg-gradient-to-b from-yellow-200 to-amber-500 bg-clip-text text-transparent drop-shadow-lg'>
           Texas Hold&apos;em
         </h1>
