@@ -347,7 +347,11 @@ async function executePostSmallBlind(gameId: string): Promise<number> {
     }
   ).catch(() => null);
 
-  if (!game || !ctx.sb || !ctx.bb) return 0;
+  if (!game || !ctx.sb || !ctx.bb) {
+    // Blind posting failed — release the lock so the game isn't permanently stuck.
+    await PokerGame.findByIdAndUpdate(gameId, { locked: false, processing: false });
+    return 0;
+  }
 
   const { PokerSocketEmitter } = await import('@/app/games/lib/utils/socket-helper');
   await PokerSocketEmitter.emitNotification({
