@@ -119,6 +119,35 @@ async function processQueue(gameId: string): Promise<void> {
 
       activeNotifications.set(gameId, { cancelFn });
 
+      // Remove away humans before the countdown begins. If too few players remain
+      // after removal, cancel this item rather than running a pointless countdown.
+      {
+        const { PokerGame } = await import('../../models/poker-game');
+        type P = { id: string; username: string; isAI?: boolean; isAway?: boolean };
+        const game = await PokerGame.findById(gameId);
+        if (game && !game.locked) {
+          const awayHumans = (game.players as P[]).filter(p => !p.isAI && p.isAway);
+          if (awayHumans.length > 0) {
+            game.players = (game.players as P[]).filter(p => p.isAI || !p.isAway) as typeof game.players;
+            game.markModified('players');
+            await game.save();
+            for (const p of awayHumans) {
+              await PokerSocketEmitter.emitPlayerLeft({
+                playerId: p.id,
+                players: game.players,
+                playerCount: (game.players as P[]).filter(pl => !pl.isAI).length,
+                actionHistory: [],
+              });
+            }
+            if (game.players.length < 2) {
+              activeNotifications.delete(gameId);
+              await PokerSocketEmitter.emitStateUpdate(game);
+              continue;
+            }
+          }
+        }
+      }
+
       const durationSec = item.durationSeconds ?? POKER_GAME_CONFIG.AUTO_LOCK_DELAY_SECONDS;
 
       await PokerSocketEmitter.emitNotification({
