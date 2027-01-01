@@ -210,13 +210,19 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
     return () => clearTimeout(t);
   }, [winnerMessage]);
 
-  // pendingPlayAgain is set when a single-human game reaches the winner display.
+  // pendingPlayAgain is set once the winner notification has finished displaying.
+  // Waiting for the notification to clear (currentNotification no longer winner type)
+  // prevents the button from appearing while the winner announcement is still on screen.
   // It persists until the round resets (winner cleared) so the button stays visible
   // after the winner message pill auto-hides.
   const [pendingPlayAgain, setPendingPlayAgain] = useState(false);
   useEffect(() => {
-    if (winnerNotificationSeen && isOneHumanGame) setPendingPlayAgain(true);
-  }, [winnerNotificationSeen, isOneHumanGame]);
+    if (!winnerNotificationSeen || !isOneHumanGame) return;
+    const type = currentNotification?.metadata?.notificationType;
+    if (type !== 'winner_determined' && type !== 'game_tied') {
+      setPendingPlayAgain(true);
+    }
+  }, [winnerNotificationSeen, isOneHumanGame, currentNotification?.id]);
   useEffect(() => {
     if (!winner) setPendingPlayAgain(false);
   }, [winner]);
