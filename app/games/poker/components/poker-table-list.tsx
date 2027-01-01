@@ -239,6 +239,7 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
   const handlePlayAgain = useCallback(() => {
     if (!socket || !gameId) return;
     const userChips = players.find(p => p.id === user?.id)?.chipCount ?? 0;
+    setPendingPlayAgain(false);
     socket.emit(SOCKET_EVENTS.POKER_WINNER_NOTIFICATION_COMPLETE, { gameId });
     if (userChips === 0) leaveGame();
   }, [socket, gameId, players, user, leaveGame]);
