@@ -17,7 +17,7 @@ import { useNotifications } from '@/app/games/poker/lib/providers/notification-p
 import { usePlayerNotifications } from '@/app/games/poker/lib/providers/player-notification-provider';
 import { usePokerEventHandler } from '@/app/games/poker/lib/hooks/use-poker-event-handler';
 import { useScreenOrientation } from '@/app/games/lib/hooks/use-screen-orientation';
-import PlayerJoinSlot from './player-join-slot';
+import GameTitleOverlay from './game-title-overlay';
 import { DEAL_INTERVAL_MS } from './player-row';
 
 const ACTION_TYPES = new Set(Object.keys(ACTION_BADGE_MAP));
@@ -41,9 +41,6 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
 
   const isLandscape = useScreenOrientation() === 'landscape';
   const { showPlayerNotification, getPlayerNotification, clearAllPlayerNotifications } = usePlayerNotifications();
-
-  const isUserInGame = useMemo(() => players.some(p => p.id === user?.id), [players, user?.id]);
-  const canJoin = !isUserInGame && !!gameId && players.length < 5;
 
   const [actionTriggered, setActionTriggered] = useState(false);
   const handleActionTaken = useCallback(() => setActionTriggered(true), []);
@@ -208,15 +205,13 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
     return () => timers.forEach(clearTimeout);
   }, [cardsDealt, players.length, playSound]);
 
-  const slots = useMemo(() => {
-    const base = Array.from({ length: MAX_SLOTS }, (_, i) => {
+  const slots = useMemo(() =>
+    Array.from({ length: MAX_SLOTS }, (_, i) => {
       const player = players[i];
       if (!player) return { type: 'empty' as const, slotIndex: i };
       return { type: 'player' as const, slotIndex: i, player };
-    });
-    if (canJoin) return [{ type: 'prejoin' as const }, ...base];
-    return base;
-  }, [players, canJoin]);
+    }),
+  [players]);
 
   const humanSlots = useMemo(
     () => slots.filter(s => s.type === 'player' && !s.player.isAI),
@@ -224,7 +219,6 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
   );
 
   const slotElements = useMemo(() => slots.map(slot => {
-    if (slot.type === 'prejoin') return <PlayerJoinSlot key='prejoin' />;
     if (slot.type === 'empty') return null;
     const isCurrentUser = user?.id === slot.player.id;
     const stateClasses = clsx({ 'opacity-50': slot.player.isAway || slot.player.folded });
@@ -263,7 +257,7 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
       data-poker-theme={theme === 'neumorph' ? 'neumorph' : undefined}
       className='relative flex flex-col flex-1 min-h-0'
     >
-      {(players.length > 0 || canJoin) && (
+      {players.length > 0 && (
         <div className={clsx('flex items-start mt-2 gap-2', isLandscape ? 'justify-evenly' : 'justify-between')}>
           {slotElements}
         </div>
@@ -280,6 +274,8 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
         isWaitingForStart={isWaitingForStart}
         onActionTaken={handleActionTaken}
       />
+
+      <GameTitleOverlay />
 
       {showStaleModal && <StaleGameModal onResetTriggered={handleStaleReset} />}
     </div>
