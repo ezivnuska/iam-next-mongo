@@ -6,7 +6,8 @@ import {
   areRequirementsMet,
   checkEarlyCompletion,
   skipToWinner,
-  completeRequirement
+  completeRequirement,
+  executeAllInRunout,
 } from './step-manager';
 import { StepType, RequirementType } from './step-definitions';
 import { PokerGame } from '../../models/poker-game';
@@ -40,6 +41,18 @@ export async function executeCurrentStep(gameId: string): Promise<void> {
       const { StageManager } = await import('./stage-manager');
 
       if (StageManager.shouldAutoAdvance(game)) {
+        if (game.communalCards.length < 5) {
+          // All players are all-in with cards still to deal: fast-forward to showdown
+          // in one shot rather than stepping through each deal + betting stage.
+          const duration = await executeAllInRunout(gameId);
+          setTimeout(() => {
+            executeCurrentStep(gameId).catch(err => {
+              console.error('[StepOrchestrator] executeCurrentStep error after runout:', err);
+            });
+          }, duration);
+          return;
+        }
+        // All 5 community cards already dealt; advance normally to determine winner.
         await completeRequirement(gameId, RequirementType.ALL_PLAYERS_ACTED);
         await tryAdvanceStep(gameId);
         return;

@@ -241,6 +241,54 @@ export function setStageEnd(game: PokerGameDocument): void {
   game.markModified('currentStep');
 }
 
+export async function executeAllInRunout(gameId: string): Promise<number> {
+  const game = await executeWithRetry(
+    async () => {
+      const g = await PokerGame.findById(gameId);
+      if (!g) throw new Error('Game not found');
+      return g;
+    },
+    async (g: PokerGameDocument) => {
+      const { dealCommunalCards } = await import('./poker-dealer');
+      const cardsNeeded = 5 - g.communalCards.length;
+      if (cardsNeeded > 0) {
+        dealCommunalCards(g.deck, g.communalCards, cardsNeeded);
+        g.markModified('deck');
+        g.markModified('communalCards');
+      }
+      g.stage = 4;
+      g.currentPlayerIndex = -1;
+      g.currentStep = {
+        stageNumber: 4,
+        stepNumber: 1,
+        stepId: 'stage_4_step_1',
+        startedAt: new Date(),
+        completedRequirements: []
+      };
+      g.markModified('stage');
+      g.markModified('currentPlayerIndex');
+      g.markModified('currentStep');
+    }
+  ).catch(() => null);
+
+  if (!game) return 0;
+
+  const { PokerSocketEmitter } = await import('@/app/games/lib/utils/socket-helper');
+  await PokerSocketEmitter.emitNotification({
+    notificationType: 'all_in_runout',
+    category: 'info',
+  });
+  await PokerSocketEmitter.emitCardsDealt({
+    stage: game.stage,
+    communalCards: game.communalCards,
+    players: game.players,
+    deckCount: game.deck.length,
+    currentPlayerIndex: game.currentPlayerIndex,
+  });
+
+  return POKER_TIMERS.RUNOUT_DISPLAY_MS;
+}
+
 export async function executeStepAction(
   gameId: string,
   stepType: StepType

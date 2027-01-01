@@ -51,6 +51,9 @@ export function formatNotificationMessage(payload: PokerNotificationPayload): st
         : `${payload.playerName} posted ${label} blind`;
     }
 
+    case 'all_in_runout':
+      return 'All-in — running it out!';
+
     case 'cards_dealt':
       if (payload.stageName === 'FLOP') {
         return 'Dealing the flop...';

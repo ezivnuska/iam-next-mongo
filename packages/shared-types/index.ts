@@ -479,6 +479,7 @@ export type PokerNotificationType =
 	| 'player_queued'
 	| 'blind_posted'
 	| 'cards_dealt'
+	| 'all_in_runout'
 	| 'winner_determined'
 	| 'game_tied'
 	| 'game_starting'

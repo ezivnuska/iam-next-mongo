@@ -47,6 +47,8 @@ export function usePokerEventHandler(gameId: string | null) {
         duration = payload.countdownSeconds * 1000;
       } else if (payload.notificationType === 'winner_determined' || payload.notificationType === 'game_tied') {
         duration = POKER_GAME_CONFIG.WINNER_NOTIFICATION_DURATION_MS;
+      } else if (payload.notificationType === 'all_in_runout') {
+        duration = POKER_TIMERS.RUNOUT_DISPLAY_MS;
       } else if (isPlayerAction || isPreGameNotification) {
         duration = POKER_TIMERS.PLAYER_ACTION_NOTIFICATION_DURATION_MS;
       } else {
