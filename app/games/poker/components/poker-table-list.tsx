@@ -109,6 +109,8 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
 
   useEffect(() => {
     if (!winner || !socket || !gameId) return;
+    // Notification arrived — onComplete owns the signal from here; cancel the fallback.
+    if (winnerNotificationSeen) return;
     const t = setTimeout(() => {
       // Single-human games always use the Play Again button — never auto-emit.
       if (isOneHumanGameRef.current) return;
@@ -122,7 +124,7 @@ export default function PokerTableList({ theme }: PokerTableListProps) {
     }, 1000);
     return () => clearTimeout(t);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [socket, gameId, winner?.winnerId]);
+  }, [socket, gameId, winner?.winnerId, winnerNotificationSeen]);
 
   const winningIds = useMemo(() => {
     if (!winner || winner.isTie || communalCards.length === 0) return undefined;
